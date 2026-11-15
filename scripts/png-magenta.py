@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Count magenta in 8-bit RGB/RGBA non-interlaced PNGs; stdlib only."""
+"""Inspect stored RGB colours in 8-bit, non-interlaced RGB/RGBA PNGs."""
+from collections import Counter
+import re
 import struct
 import sys
 import zlib
 
 
-def ratio(path):
+def read_colors(path):
     with open(path, 'rb') as source:
         data = source.read()
     if data[:8] != b'\x89PNG\r\n\x1a\n':
@@ -14,6 +16,7 @@ def ratio(path):
     compressed = bytearray()
     header = None
     ended = False
+    profile = "none"
     while offset < len(data):
         length, = struct.unpack_from('>I', data, offset)
         kind = data[offset + 4:offset + 8]
@@ -23,6 +26,14 @@ def ratio(path):
             raise ValueError('invalid CRC')
         if kind == b'IHDR':
             header = struct.unpack('>IIBBBBB', body)
+        elif kind == b'iCCP':
+            name, separator, payload = body.partition(b'\0')
+            if not separator or not 1 <= len(name) <= 79 or len(payload) < 2 or payload[0] != 0:
+                raise ValueError('invalid ICC profile')
+            profile = name.decode('latin-1')
+            if any(ord(character) < 32 or 127 <= ord(character) <= 160 for character in profile):
+                raise ValueError('invalid ICC profile name')
+            zlib.decompress(payload[1:])
         elif kind == b'IDAT':
             compressed.extend(body)
         elif kind == b'IEND':
@@ -40,7 +51,7 @@ def ratio(path):
     if len(raw) != height * (stride + 1):
         raise ValueError('invalid image size')
     previous = bytearray(stride)
-    count = 0
+    colors = Counter()
     for y in range(height):
         start = y * (stride + 1)
         filter_type = raw[start]
@@ -64,14 +75,29 @@ def ratio(path):
                 predictor = (left, above, corner)[distances.index(min(distances))]
             row[i] = (row[i] + predictor) & 255
         for i in range(0, stride, channels):
-            if row[i] >= 247 and row[i + 1] <= 8 and row[i + 2] >= 247 and (channels == 3 or row[i + 3] >= 247):
-                count += 1
+            colors[tuple(row[i:i + 3])] += 1
         previous = row
-    return count / (width * height)
+    return colors, width * height, profile
+
+
+def main(args):
+    if len(args) == 2 and args[0] == 'dominant':
+        colors, total, profile = read_colors(args[1])
+        color, count = colors.most_common(1)[0]
+        target = '#' + ''.join(f'{channel:02X}' for channel in color)
+        print(f'target={target} share={count / total:.8f} icc={profile}')
+    elif len(args) == 3 and args[0] == 'ratio' and re.fullmatch(r'#[0-9a-fA-F]{6}', args[2]):
+        target = tuple(int(args[2][i:i + 2], 16) for i in (1, 3, 5))
+        colors, total, _ = read_colors(args[1])
+        count = sum(count for color, count in colors.items()
+                    if all(abs(a - b) <= 8 for a, b in zip(color, target)))
+        print(f'{count / total:.8f}')
+    else:
+        raise ValueError('expected dominant <png> or ratio <png> <#RRGGBB>')
 
 
 if __name__ == '__main__':
     try:
-        print(f'{ratio(sys.argv[1]):.8f}')
+        main(sys.argv[1:])
     except (OSError, ValueError, IndexError, struct.error, zlib.error):
         sys.exit(1)

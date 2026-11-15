@@ -111,7 +111,7 @@ Makefile             # build, app, run, test, install, uninstall, release
   - A random 256-bit **data key** encrypts all content.
   - The data key is wrapped by a **Secure Enclave** P-256 key (key agreement → HKDF-SHA256 → AES-GCM).
   - The SE key's opaque blob and the wrapped data key are stored in the **login Keychain**, usable on this device only.
-- **Fallback (if the M0 spike shows the SE path doesn't work for a self-signed app):** store the data key directly as a login-Keychain generic password whose ACL is limited to Clipnoir's code signature.
+- **Fallback (Macs without a Secure Enclave):** store the data key directly as a login-Keychain generic password whose ACL is limited to Clipnoir's code signature. M0 confirmed that both paths work for the self-signed app and survive rebuilds (§18).
 - If the key is missing or unusable, history can't be decrypted. Clipnoir says so plainly and offers to reset. It never silently starts a new key over old data.
 - Consequence: a Time Machine / Migration Assistant restore onto **another Mac** cannot decrypt the old history (see §17).
 
@@ -154,7 +154,7 @@ Makefile             # build, app, run, test, install, uninstall, release
 - Every Clipnoir window uses `NSWindow.sharingType = .none`. **On by default**; Settings toggle to turn it off (e.g. to take screenshots of the app).
 - Evidence: reported 0 pixels captured on macOS 26.6.2 via ScreenCaptureKit, `screencapture` and `CGWindowListCreateImage`; but Apple DTS states no public API guarantees this, and window title/frame are still listed. Therefore:
   - Window titles are just "Clipnoir" — never content.
-  - `scripts/capture-test.sh` checks captured pixels automatically; re-run after every macOS update and record the result in release notes.
+  - `scripts/capture-test.sh` checks captured pixels automatically (M0: pass on macOS 26.6.2, §18); re-run after every macOS update and record the result in release notes.
   - Manual check in Zoom, Google Meet and Microsoft Teams before each release.
 - Does **not** help with mirrored displays / AirPlay mirroring / projectors (the window is drawn on a real display) — that's what layer 2 is for.
 
@@ -217,7 +217,7 @@ Implemented with Carbon `RegisterEventHotKey` and a home-made recorder control.
 3. Post ⌘V with `CGEvent` (physical key code for V).
 4. For secrets: restore the previous clipboard after ~0.5 s.
 - Requires Accessibility (`AXIsProcessTrusted`). Without it: copy-only + banner.
-- Risk to verify in M0: pasting into fields that enable **Secure Event Input**.
+- Works in fields that enable **Secure Event Input** (password fields): the hotkey still fires and the posted ⌘V is delivered (M0, §18). No delay is needed between closing the panel and posting.
 
 ---
 
@@ -273,6 +273,7 @@ Every release records these numbers in its notes.
   1. Download zip → move to Applications → first launch: System Settings → Privacy & Security → **Open Anyway** (needed again for each downloaded update).
   2. Build from source: `make install` (no Gatekeeper prompt). No certificate needed: without one the build is ad-hoc signed and works, but macOS forgets the Accessibility grant after every rebuild. Contributors who rebuild often can run `scripts/signing-cert.sh create` to make **their own** identity (it never needs to match the release one).
 - Users who download a release need **no certificate**: the app carries the maintainer's signature. TCC and the Keychain should recognise updates through the designated requirement (`identifier … and certificate leaf = H"…"`), which compares the certificate hash and does not need the user to trust it. Verify this from a second macOS user account before v1.0.
+- README troubleshooting: if auto-paste stops working after switching between a self-built copy and a release (different signatures), macOS keeps the old Accessibility entry and turning it on again doesn't help. Remove Clipnoir from the list with **−** and grant again.
 - **Homebrew tap: deferred** until the app is notarized (Homebrew 5 requires signed + notarized casks and removed `--no-quarantine`).
 - Repo is **private until v1.0.0**, then public.
 
@@ -322,8 +323,8 @@ SemVer. `0.x` during development, `1.0.0` at public launch.
 ## 17. Open questions & risks
 
 1. **Moving to a new Mac:** with a device-bound key, restored history (including pins) can't be decrypted on another Mac. v1 accepts this (README says history stays on this Mac); export/import pins is planned for later.
-2. **Secure Input:** auto-paste into password fields may be blocked → M0.
-3. **TCC / Keychain with self-signed signing** → M0.
+2. ~~Secure Input~~ — **resolved in M0:** auto-paste works in password fields (§18).
+3. ~~TCC / Keychain with self-signed signing~~ — **resolved in M0:** both persist across rebuilds signed with the same identity (§18). Still to check before v1.0: the same from a second macOS user account (§14).
 4. **`sharingType = .none` reliability** varies by macOS version → automated test each release; share mode is the guaranteed fallback.
 5. **Name:** USPTO clear, GitHub/Homebrew/`.com`/`.app` free as of 2026-11-15; EUIPO/WIPO/Thai DIP must be checked manually before going public.
 6. ~~Repo owner / bundle id~~ — **decided 2026-11-15:** stay on the personal account (`github.com/yoswiroon/clipnoir`, `io.github.yoswiroon.clipnoir`); no organization. Commits use the GitHub noreply address, and no personal email appears anywhere in the repo.
@@ -335,3 +336,8 @@ SemVer. `0.x` during development, `1.0.0` at public launch.
 | Spike | Result | Decision |
 |---|---|---|
 | Hotkey → panel (M0-1, 2026-11-15) | Cold launch 69–107 ms. Panel shown: first open 20–31 ms, warm p50 7–11 / p95 9–13 ms. Visible (occlusion notification, an upper bound): first 52–77 ms, warm p50 33–46 / p95 48–53 ms. Frontmost app unchanged in 176/176 external samples. | **Pass.** Carbon hotkey + non-activating `NSPanel`, built on the main-loop turn after launch and reused. Check with `make bench`. |
+| Auto-paste (M0-2, 2026-11-16) | Enter → pasteboard + `CGEvent` ⌘V delivered into a Safari text field, with the Thai layout, and into a password field with Secure Input on (`secure_input=true`). Enter → post 15–27 ms. ⌘Enter copies only. | **Pass.** Post ⌘V right after `orderOut`; no delay. |
+| TCC with the self-signed identity (M0-2) | Accessibility grant survived three different binaries (release arm64, universal, debug; each a new cdhash), all signed with `Clipnoir Self-Signed`. Designated requirement: `identifier "io.github.yoswiroon.clipnoir" and certificate leaf = H"…"`. An older grant made for an ad-hoc build did **not** match, and re-toggling it in Settings didn't help (`tccd`: "Failed to match existing code requirement"); removing the entry (`tccutil reset Accessibility <bundle id>`) and granting again fixed it. | **Pass.** One persistent self-signed identity (§14). README troubleshooting covers the stale entry. |
+| Keychain + Secure Enclave (M0-2) | SE available. Create → read OK; a second create is refused (`-25299`); read from a rebuilt, different binary is silent with the same fingerprint. The raw-key fallback behaves the same. Spike items deleted afterwards. | **Pass.** SE-wrapped data key in the legacy login keychain, no entitlements; fallback only without SE (§5). |
+| Launch at login (M0-2) | `SMAppService.mainApp.register()` → `enabled` straight from `build/`, no approval prompt; `unregister()` → `notRegistered`. A real launch after logging in hasn't been observed yet. | **Pass (API).** Confirm a real login launch during M1 daily use. |
+| Capture, layer 1 (M0-2) | macOS 26.6.2, built-in Display P3 screen, `screencapture -R` of the fixture: `.readOnly` control 100 % fixture colour, `.none` 0 %. `screencapture` stores pixels in the display's colour space (sRGB #FF00FF → P3 #EA33F7), so the checker takes its target colour from the control capture. | **Pass.** `sharingType = .none` on every Clipnoir window; share mode stays the fallback. Re-run `scripts/capture-test.sh` after each macOS update. Zoom/Meet/Teams stay manual release checks. |
