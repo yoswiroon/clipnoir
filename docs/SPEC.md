@@ -323,3 +323,11 @@ SemVer. `0.x` during development, `1.0.0` at public launch.
 4. **`sharingType = .none` reliability** varies by macOS version → automated test each release; share mode is the guaranteed fallback.
 5. **Name:** USPTO clear, GitHub/Homebrew/`.com`/`.app` free as of 2026-11-15; EUIPO/WIPO/Thai DIP must be checked manually before going public.
 6. **Repo owner / bundle id:** may move from the personal account to a `clipnoir` GitHub organization (`io.github.clipnoir.*`) — decide before M1.
+
+---
+
+## 18. M0 findings
+
+| Spike | Result | Decision |
+|---|---|---|
+| Hotkey → panel (M0-1, 2026-11-15) | Cold launch 69–107 ms. Panel shown: first open 20–31 ms, warm p50 7–11 / p95 9–13 ms. Visible (occlusion notification, an upper bound): first 52–77 ms, warm p50 33–46 / p95 48–53 ms. Frontmost app unchanged in 176/176 external samples. | **Pass.** Carbon hotkey + non-activating `NSPanel`, built on the main-loop turn after launch and reused. Check with `make bench`. |

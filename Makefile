@@ -1,0 +1,33 @@
+BUNDLE_ID ?= io.github.yoswiroon.clipnoir
+SIGN_IDENTITY ?=
+UNIVERSAL ?= 0
+export CLANG_MODULE_CACHE_PATH := $(CURDIR)/.build/clang-module-cache
+export SWIFTPM_MODULECACHE_OVERRIDE := $(CURDIR)/.build/swift-module-cache
+
+SWIFT_FLAGS = --disable-sandbox --cache-path .build/cache --config-path .build/config --security-path .build/security
+
+.PHONY: build test app run bench clean
+build:
+	swift build $(SWIFT_FLAGS)
+TEST_FRAMEWORKS := $(shell xcode-select -p)/Library/Developer/Frameworks
+TEST_PLUGINS := $(shell xcode-select -p)/usr/lib/swift/host/plugins/testing
+
+test:
+	swift test $(SWIFT_FLAGS) --disable-xctest --enable-swift-testing -Xswiftc -F$(TEST_FRAMEWORKS) -Xswiftc -plugin-path -Xswiftc $(TEST_PLUGINS) -Xlinker -F$(TEST_FRAMEWORKS) -Xlinker -rpath -Xlinker $(TEST_FRAMEWORKS) -Xlinker -rpath -Xlinker $(shell xcode-select -p)/Library/Developer/usr/lib
+app:
+ifeq ($(UNIVERSAL),1)
+	swift build $(SWIFT_FLAGS) -c release --triple arm64-apple-macosx26.0
+	swift build $(SWIFT_FLAGS) -c release --triple x86_64-apple-macosx26.0
+	mkdir -p build
+	lipo -create "$$(swift build $(SWIFT_FLAGS) -c release --triple arm64-apple-macosx26.0 --show-bin-path)/Clipnoir" "$$(swift build $(SWIFT_FLAGS) -c release --triple x86_64-apple-macosx26.0 --show-bin-path)/Clipnoir" -output build/Clipnoir-universal
+	BUNDLE_ID='$(BUNDLE_ID)' SIGN_IDENTITY='$(SIGN_IDENTITY)' scripts/bundle.sh build/Clipnoir-universal
+else
+	swift build $(SWIFT_FLAGS) -c release
+	BUNDLE_ID='$(BUNDLE_ID)' SIGN_IDENTITY='$(SIGN_IDENTITY)' scripts/bundle.sh .build/release/Clipnoir
+endif
+run: app
+	open build/Clipnoir.app
+bench:
+	scripts/bench-panel.sh $(N)
+clean:
+	rm -rf .build build
