@@ -271,14 +271,18 @@ Every release records these numbers in its notes.
 - Release artifact: `Clipnoir-x.y.z.zip` (made with `ditto`) + **SHA-256** checksum in the release notes.
 - README install paths:
   1. Download zip → move to Applications → first launch: System Settings → Privacy & Security → **Open Anyway** (needed again for each downloaded update).
-  2. Build from source: `make install` (no Gatekeeper prompt).
+  2. Build from source: `make install` (no Gatekeeper prompt). No certificate needed: without one the build is ad-hoc signed and works, but macOS forgets the Accessibility grant after every rebuild. Contributors who rebuild often can run `scripts/signing-cert.sh create` to make **their own** identity (it never needs to match the release one).
+- Users who download a release need **no certificate**: the app carries the maintainer's signature. TCC and the Keychain should recognise updates through the designated requirement (`identifier … and certificate leaf = H"…"`), which compares the certificate hash and does not need the user to trust it. Verify this from a second macOS user account before v1.0.
 - **Homebrew tap: deferred** until the app is notarized (Homebrew 5 requires signed + notarized casks and removed `--no-quarantine`).
 - Repo is **private until v1.0.0**, then public.
 
 ### Repo files at v1.0
 `LICENSE` (MIT) · `THIRD_PARTY_NOTICES` (gitleaks) · `README.md` + `README.th.md` (GIF, benchmarks, install, tips) · `SECURITY.md` · `CONTRIBUTING.md` (no CLA — GitHub ToS D.6 inbound = outbound) · `CHANGELOG.md` (Keep a Changelog) · issue templates · GitHub Actions (build + test only).
 
-### SECURITY.md must state what Clipnoir does **not** protect against
+### SECURITY.md
+Vulnerability reports go through GitHub private vulnerability reporting (no email address is published).
+
+It must state what Clipnoir does **not** protect against:
 - Malware running as the same user can read the clipboard.
 - Mirrored displays / AirPlay mirroring / projectors defeat layer 1 — use share mode.
 - macOS updates may change capture behavior; check the release notes' capture-test result.
@@ -322,7 +326,7 @@ SemVer. `0.x` during development, `1.0.0` at public launch.
 3. **TCC / Keychain with self-signed signing** → M0.
 4. **`sharingType = .none` reliability** varies by macOS version → automated test each release; share mode is the guaranteed fallback.
 5. **Name:** USPTO clear, GitHub/Homebrew/`.com`/`.app` free as of 2026-11-15; EUIPO/WIPO/Thai DIP must be checked manually before going public.
-6. **Repo owner / bundle id:** may move from the personal account to a `clipnoir` GitHub organization (`io.github.clipnoir.*`) — decide before M1.
+6. ~~Repo owner / bundle id~~ — **decided 2026-11-15:** stay on the personal account (`github.com/yoswiroon/clipnoir`, `io.github.yoswiroon.clipnoir`); no organization. Commits use the GitHub noreply address, and no personal email appears anywhere in the repo.
 
 ---
 

@@ -27,6 +27,7 @@ Native macOS clipboard manager that hides secrets from screen shares.
 - `ClipnoirCore` must not import AppKit/SwiftUI so it stays unit-testable.
 - Swift 6 language mode, strict concurrency; UI code is `@MainActor`.
 - English for code, comments, docs and UI strings (Thai goes in `th.lproj`).
+- **No personal email addresses** in any file. Point people to GitHub issues or private vulnerability reporting instead.
 
 ## Environment & build notes
 - macOS 26, **Command Line Tools only (no Xcode)**, Swift 6.3, **Swift Testing** (no XCTest).
