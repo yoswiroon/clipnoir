@@ -6,7 +6,7 @@ export SWIFTPM_MODULECACHE_OVERRIDE := $(CURDIR)/.build/swift-module-cache
 
 SWIFT_FLAGS = --disable-sandbox --cache-path .build/cache --config-path .build/config --security-path .build/security
 
-.PHONY: build test app run bench clean
+.PHONY: build test app run bench dev clean
 build:
 	swift build $(SWIFT_FLAGS)
 TEST_FRAMEWORKS := $(shell xcode-select -p)/Library/Developer/Frameworks
@@ -27,6 +27,8 @@ else
 endif
 run: app
 	open build/Clipnoir.app
+dev:
+	scripts/devcmd.sh $(ARGS)
 bench:
 	scripts/bench-panel.sh $(N)
 clean:

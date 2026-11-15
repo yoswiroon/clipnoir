@@ -1,11 +1,13 @@
 import AppKit
 import Carbon
 import ClipnoirCore
+import QuartzCore
 
 @MainActor
 final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NSSearchFieldDelegate {
     private let items = PreviewItem.fakeItems(count: 500)
     private var filtered: [PreviewItem] = []
+    private let banner = NSTextField(labelWithString: "Grant Accessibility to paste automatically")
     private let search = NSSearchField()
     private let table = NSTableView()
     private let preview = NSTextField(wrappingLabelWithString: "")
@@ -47,7 +49,16 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         root.alignment = .top
         root.spacing = 20
         root.edgeInsets = NSEdgeInsets(top: 20, left: 16, bottom: 16, right: 16)
-        contentView = root
+        banner.textColor = .systemOrange
+        banner.isHidden = PasteEngine.trusted
+        let outer = NSStackView(views: [banner, root])
+        outer.orientation = .vertical
+        outer.alignment = .leading
+        outer.spacing = 0
+        contentView = outer
+        root.translatesAutoresizingMaskIntoConstraints = false
+        root.widthAnchor.constraint(equalTo: outer.widthAnchor).isActive = true
+        banner.leadingAnchor.constraint(equalTo: outer.leadingAnchor, constant: 16).isActive = true
         for view in [search, scroll, left, right] { view.translatesAutoresizingMaskIntoConstraints = false }
         NSLayoutConstraint.activate([
             left.widthAnchor.constraint(equalToConstant: 340),
@@ -68,6 +79,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     }
 
     func present() {
+        banner.isHidden = PasteEngine.trusted
         let cursor = NSEvent.mouseLocation
         let screen = NSScreen.screens.first { $0.frame.contains(cursor) } ?? NSScreen.main
         if let visible = screen?.visibleFrame {
@@ -98,6 +110,19 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
                     let row = max(0, min(filtered.count - 1, table.selectedRow + delta))
                     table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
                     table.scrollRowToVisible(row)
+                }
+                return
+            case kVK_Return, kVK_ANSI_KeypadEnter:
+                let start = CACurrentMediaTime()
+                guard filtered.indices.contains(table.selectedRow) else { return }
+                let copied = PasteEngine.copy(filtered[table.selectedRow].preview)
+                if event.modifierFlags.contains(.command) {
+                    orderOut(nil)
+                } else if !PasteEngine.trusted {
+                    banner.isHidden = false
+                } else if copied {
+                    orderOut(nil)
+                    _ = PasteEngine.post(start: start)
                 }
                 return
             case kVK_Escape:

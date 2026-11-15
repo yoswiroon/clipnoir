@@ -6,10 +6,12 @@ import QuartzCore
 @main
 @MainActor
 struct ClipnoirApp {
-    static func main() {
+    static func main() async {
+        let command = DevCommands.parse(Array(CommandLine.arguments.dropFirst()))
+        await DevCommands.runHeadless(command)
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
-        let delegate = AppDelegate()
+        let delegate = AppDelegate(command: command)
         app.delegate = delegate
         withExtendedLifetime(delegate) { app.run() }
     }
@@ -17,6 +19,8 @@ struct ClipnoirApp {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private let command: DevCommands.Command
+    init(command: DevCommands.Command) { self.command = command }
     private var statusItem: NSStatusItem?
     private var hotKey: GlobalHotKey?
     private var panel: ClipboardPanel?
@@ -29,6 +33,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Clipnoir", category: "perf")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if case .capture(let mode) = command {
+            CaptureFixture.run(mode: mode)
+            return
+        }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         let image = NSImage(systemSymbolName: "clipboard", accessibilityDescription: "Clipnoir")
         image?.isTemplate = true
@@ -36,6 +44,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         let open = menu.addItem(withTitle: "Open Clipnoir", action: #selector(openPanel), keyEquivalent: "")
         open.target = self
+        let grant = menu.addItem(withTitle: "Grant Accessibility…", action: #selector(grantAccessibility), keyEquivalent: "")
+        grant.target = self
         menu.addItem(.separator())
         let quit = menu.addItem(withTitle: "Quit Clipnoir", action: #selector(quitApp), keyEquivalent: "q")
         quit.target = self
@@ -50,16 +60,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } catch {
             logger.error("Global hotkey registration failed")
         }
-        let arguments = ProcessInfo.processInfo.arguments
         var benchmarkCount: Int?
-        if let index = arguments.firstIndex(of: "--bench-panel") {
-            guard arguments.indices.contains(index + 1), let count = Int(arguments[index + 1]), count > 0 else {
-                logger.error("Benchmark requires a positive iteration count")
-                NSApplication.shared.terminate(nil)
-                return
-            }
-            benchmarkCount = count
-        }
+        if case .benchmark(let count) = command { benchmarkCount = count }
         // Keep status-item readiness independent of panel construction. This block
         // runs on the next main-loop turn, without ever ordering the panel onscreen.
         let count = benchmarkCount
@@ -70,6 +72,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if let count { Task { await benchmark(count: count) } }
         }
     }
+
+    @objc private func grantAccessibility() { PasteEngine.prompt() }
 
     @objc private func openPanel() {
         let start = CACurrentMediaTime()
@@ -126,21 +130,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let warm = Array(samples.dropFirst())
         let warmShown = warm.map(\.shownMS)
         let warmVisible = warm.compactMap(\.visibleMS)
-        func summary(_ values: [Double]) -> String {
+        func summary(_ values: [Double], prefix: String) -> String {
             let sorted = values.sorted()
-            guard !sorted.isEmpty else { return "p50/p95/max=nan/nan/nan" }
+            guard !sorted.isEmpty else { return "\(prefix)_p50_ms=nan \(prefix)_p95_ms=nan \(prefix)_max_ms=nan" }
             func percentile(_ fraction: Double) -> Double {
                 sorted[max(0, Int(ceil(Double(sorted.count) * fraction)) - 1)]
             }
-            return String(format: "p50/p95/max=%.3f/%.3f/%.3f", percentile(0.5), percentile(0.95), sorted[sorted.count - 1])
+            return String(format: "\(prefix)_p50_ms=%.3f \(prefix)_p95_ms=%.3f \(prefix)_max_ms=%.3f", percentile(0.5), percentile(0.95), sorted[sorted.count - 1])
         }
         let timeouts = samples.filter { $0.visibleMS == nil }.count
         // Missing visibility samples are nan, never fabricated 500 ms timings.
         print(String(format: "first_shown_ms=%.3f first_visible_ms=%.3f", first?.shownMS ?? .nan, first?.visibleMS ?? .nan),
-              "warm: n=\(warm.count) shown \(summary(warmShown)) visible n=\(warmVisible.count) \(summary(warmVisible))",
+              "warm_n=\(warm.count) \(summary(warmShown, prefix: "shown")) visible_n=\(warmVisible.count) \(summary(warmVisible, prefix: "visible"))",
               "timeouts=\(timeouts) hide_timeouts=\(hideTimeouts) completed=\(samples.count)/\(count)",
               String(format: "cold_launch_ms=%.3f", coldLaunchMS))
-        NSApplication.shared.terminate(nil)
+        exit(samples.count == count && timeouts == 0 && hideTimeouts == 0 ? 0 : 1)
     }
 
     private static func processAgeMS() -> Double {
