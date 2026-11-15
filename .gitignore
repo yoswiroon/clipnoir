@@ -1,0 +1,16 @@
+.DS_Store
+.build/
+.swiftpm/
+/build/
+/dist/
+*.app
+*.zip
+
+# Signing material must never be committed
+*.p12
+*.cer
+*.pem
+*.keychain-db
+
+# Task briefs for Codex (local only)
+.handoff/
