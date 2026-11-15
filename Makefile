@@ -6,7 +6,7 @@ export SWIFTPM_MODULECACHE_OVERRIDE := $(CURDIR)/.build/swift-module-cache
 
 SWIFT_FLAGS = --disable-sandbox --cache-path .build/cache --config-path .build/config --security-path .build/security
 
-.PHONY: build test app run bench dev clean
+.PHONY: build test app run bench dev clean cert-status
 build:
 	swift build $(SWIFT_FLAGS)
 TEST_FRAMEWORKS := $(shell xcode-select -p)/Library/Developer/Frameworks
@@ -33,3 +33,6 @@ bench:
 	scripts/bench-panel.sh $(N)
 clean:
 	rm -rf .build build
+
+cert-status:
+	scripts/signing-cert.sh status
