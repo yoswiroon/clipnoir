@@ -176,6 +176,7 @@ Makefile             # build, app, run, test, install, uninstall, release
 - **Type filter** cycles with Tab / ⇧Tab: All → Text → Images → Files → Secrets.
 - If Accessibility isn't granted: a banner explains it, and Enter falls back to copy-only.
 - Look: native macOS 26 (Liquid Glass, SF Pro / SF Mono, system accent, light/dark). Respects Reduce Transparency (solid background instead of glass), Reduce Motion, Increase Contrast.
+- Visual design: **"Frosted pane"**, recorded in `DESIGN.md`; approved mocks of every panel state and the menu bar in `design/mocks/` (2026-11-16). Every row shows the source-app icon and relative time; the full app name and size appear only in the preview header.
 
 ### Keys (panel)
 All shortcuts use **physical key codes**, so they work with the Thai keyboard layout.
@@ -306,7 +307,7 @@ SemVer. `0.x` during development, `1.0.0` at public launch.
 | | Scope | Exit criteria |
 |---|---|---|
 | **M0 — spikes** | hotkey + panel < 50 ms; auto-paste incl. password fields (Secure Input); TCC persists across rebuilds with the self-signed cert; `SMAppService`; capture pixel test; Secure Enclave + Keychain from a self-signed app | each risk has a yes/no answer + chosen approach written into this spec |
-| **Design** | `impeccable`: init → shape → HTML mocks → `DESIGN.md`; logo via `logo-design` (app icon + 3-state menu bar icon) | mocks approved |
+| **Design** | `impeccable`: init → shape → HTML mocks → `DESIGN.md`; logo via `logo-design` (app icon + 3-state menu bar icon) | mocks approved — **panel + menu bar done 2026-11-16**; logo pending; Settings and first-run mocks follow in the same system |
 | **M1 — core** | capture, encrypted storage (from day one), panel, search, filters, paste/copy/plain-text, menu bar, launch at login | daily-usable on dev hotkey |
 | **M2 — organize** | pins (section, reorder), labels, delete/clear | pins & labels usable daily |
 | **M3 — secrets & share** | secret sources & rules, masking, reveal, clipboard hygiene, expiry, layer 1 + share mode | switch hotkey to ⇧⌘C, retire Maccy |

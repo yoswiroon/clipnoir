@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-16T09:23:32Z",
+  "title": "Design System: Clipnoir",
+  "extensions": {
+    "colorMeta": {
+      "neutral-0": { "role": "neutral", "displayName": "Paper White", "canonical": "#ffffff", "tonalRamp": ["#101114", "#1c1e22", "#30363e", "#454e59", "#7c8794", "#d5dce5", "#f3f5f8", "#ffffff"] },
+      "neutral-1": { "role": "neutral", "displayName": "Cool Mist", "canonical": "#f3f5f8", "tonalRamp": ["#101114", "#1c1e22", "#30363e", "#454e59", "#7c8794", "#d5dce5", "#f3f5f8", "#ffffff"] },
+      "neutral-3": { "role": "neutral", "displayName": "Hairline Gray", "canonical": "#d5dce5", "tonalRamp": ["#101114", "#1c1e22", "#30363e", "#454e59", "#7c8794", "#d5dce5", "#f3f5f8", "#ffffff"] },
+      "neutral-7": { "role": "neutral", "displayName": "Slate Muted", "canonical": "#454e59", "tonalRamp": ["#101114", "#1c1e22", "#30363e", "#454e59", "#7c8794", "#d5dce5", "#f3f5f8", "#ffffff"] },
+      "neutral-9": { "role": "neutral", "displayName": "Graphite Ink", "canonical": "#1c1e22", "tonalRamp": ["#101114", "#1c1e22", "#30363e", "#454e59", "#7c8794", "#d5dce5", "#f3f5f8", "#ffffff"] },
+      "neutral-10": { "role": "neutral", "displayName": "Night Graphite", "canonical": "#101114", "tonalRamp": ["#101114", "#1c1e22", "#30363e", "#454e59", "#7c8794", "#d5dce5", "#f3f5f8", "#ffffff"] },
+      "system-accent-light": { "role": "primary", "displayName": "System Accent (light stand-in)", "canonical": "NSColor.controlAccentColor", "tonalRamp": ["#001a3a", "#00336f", "#004ea6", "#0068d9", "#3d8bea", "#7db0f2", "#bcd6f9", "#e6f0fd"] },
+      "system-accent-dark": { "role": "primary", "displayName": "System Accent (dark stand-in)", "canonical": "NSColor.controlAccentColor", "tonalRamp": ["#001a3a", "#00336f", "#004ea6", "#0068d9", "#409cff", "#7db9ff", "#bcdbff", "#e6f1ff"] },
+      "share-amber": { "role": "secondary", "displayName": "Share Amber", "canonical": "#f2a23a", "tonalRamp": ["#3a2205", "#62390a", "#8d5310", "#bd7118", "#f2a23a", "#f6be73", "#fad9ad", "#fdf1e0"] },
+      "glass-light": { "role": "neutral", "displayName": "Light Glass", "canonical": "rgb(243 245 248 / 0.78)" },
+      "glass-dark": { "role": "neutral", "displayName": "Graphite Glass", "canonical": "rgb(28 30 34 / 0.78)" },
+      "veil-light": { "role": "neutral", "displayName": "White Veil", "canonical": "rgb(255 255 255 / 0.48)" },
+      "veil-dark": { "role": "neutral", "displayName": "Graphite Veil", "canonical": "rgb(48 54 62 / 0.48)" },
+      "veil-on-selection": { "role": "neutral", "displayName": "Selection Veil", "canonical": "rgb(0 0 0 / 0.18)" },
+      "frost-edge-light": { "role": "neutral", "displayName": "Frost Edge", "canonical": "rgb(255 255 255 / 0.55)" },
+      "frost-edge-dark": { "role": "neutral", "displayName": "Frost Edge (dark)", "canonical": "rgb(255 255 255 / 0.12)" }
+    },
+    "semanticRoles": {
+      "light": { "paper": "neutral-0", "base": "neutral-1", "ink": "neutral-9", "muted": "neutral-7", "line": "neutral-3", "edge": "neutral-0", "selection-ink": "neutral-0", "glass": "glass-light", "veil": "veil-light", "frost-edge": "frost-edge-light" },
+      "dark": { "paper": "neutral-9", "base": "neutral-8", "ink": "neutral-1", "muted": "neutral-3", "line": "neutral-6", "edge": "neutral-6", "selection-ink": "neutral-10", "glass": "glass-dark", "veil": "veil-dark", "frost-edge": "frost-edge-dark" },
+      "reduce-transparency": { "glass": "base", "veil": "line", "decoys": "hidden", "backdropBlur": "none" },
+      "increase-contrast": { "muted": "ink", "glass": "paper", "veil": "paper", "controlOutline": "1pt ink" }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Title", "purpose": "Preview headings and empty-state headings." },
+      "body": { "displayName": "Body", "purpose": "Row content, preview text, menu items. 28pt line in preview paragraphs." },
+      "row-label": { "displayName": "Row Label", "purpose": "Pinned item labels in rows; share strip text." },
+      "callout": { "displayName": "Callout", "purpose": "Veil copy, empty-state body, menu key equivalents, file metadata." },
+      "secondary": { "displayName": "Secondary", "purpose": "Relative times, preview header, footer hints, segmented filter, banner. macOS small-control size." },
+      "mask-label": { "displayName": "Mask Label", "purpose": "The •••• · N characters label on frost; section headers." },
+      "code": { "displayName": "Code", "purpose": "URLs, SQL and other code-like snippets only." }
+    },
+    "shadows": [
+      { "name": "panel", "value": "0 16px 40px rgb(0 0 0 / 0.24), inset 0 0 0 1px var(--edge)", "purpose": "Floating panel; native window shadow and glass edge in AppKit." },
+      { "name": "menu", "value": "0 8px 24px rgb(0 0 0 / 0.22)", "purpose": "Menu bar menu; native NSMenu." },
+      { "name": "control", "value": "0 1px 2px rgb(0 0 0 / 0.12)", "purpose": "Push buttons and the selected segment; native." },
+      { "name": "search-focus", "value": "0 0 0 3px color-mix(in srgb, accent 28%, transparent), 0 0 3px 3px color-mix(in srgb, accent 12%, transparent)", "purpose": "Search field focus ring; the system focus ring in AppKit." }
+    ],
+    "materials": [
+      { "name": "glass", "value": "backdrop-filter: blur(24px) over glass tint", "purpose": "Panel and menu backdrop; system glass / NSVisualEffectView in AppKit." },
+      { "name": "frost-inline", "value": "decoys 15pt/600, letter-spacing 1pt, blur 2.5pt, trailing fade 16pt; veil + 1pt top frost-edge", "purpose": "Secret content in rows." },
+      { "name": "frost-pane", "value": "decoys 17pt/500, blur 14pt, opacity 0.4; veil mixed 78% toward paper; 1pt top frost-edge", "purpose": "Secret or share-mode content in the preview pane." }
+    ],
+    "motion": [
+      { "name": "defrost-wipe", "value": "180ms cubic-bezier(0.16, 1, 0.3, 1), clip from left to right", "purpose": "⌘Y reveal of one item." },
+      { "name": "reveal-hold", "value": "5s linear, 2pt hairline drains to scaleX(0) from the left", "purpose": "Countdown while revealed content is visible; then frost returns." },
+      { "name": "defrost-reduced", "value": "180ms ease-out opacity crossfade; hairline static", "purpose": "Defrost under Reduce Motion." }
+    ],
+    "fixedSizes": [
+      { "name": "panel", "value": "720 × 460pt" },
+      { "name": "list-column", "value": "304pt" },
+      { "name": "row", "value": "32pt" },
+      { "name": "footer", "value": "32pt" },
+      { "name": "share-strip", "value": "28pt" },
+      { "name": "preview-header", "value": "40pt" },
+      { "name": "menu", "value": "280pt wide, 28pt items" }
+    ],
+    "placeholders": [
+      "App icons in rows are colored rounded-square placeholders until real NSWorkspace icons are used.",
+      "The menu bar glyph is a placeholder until the logo phase.",
+      "All mock content is synthetic."
+    ]
+  },
+  "components": [
+    {
+      "name": "List Row",
+      "kind": "custom",
+      "refersTo": "row",
+      "description": "32pt history row: app icon, optional label, content, relative time.",
+      "html": "<div class=\"ds-row\" tabindex=\"0\"><svg class=\"ds-row-icon\" viewBox=\"0 0 16 16\"><rect width=\"16\" height=\"16\" rx=\"4\" fill=\"#877969\"/></svg><span class=\"ds-row-label\">Shipping address</span><span class=\"ds-row-content\">99/1 Sukhumvit Rd, Khlong Toei, Bangkok 10110</span><span class=\"ds-row-time\">3 h</span></div>",
+      "css": ".ds-row{width:288px;height:32px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:8px;font:13px/28px -apple-system,'SF Pro Text',sans-serif;color:#1c1e22}.ds-row:focus-visible{outline:none;background:#0068d9;color:#fff}.ds-row:focus-visible .ds-row-time{color:#fff}.ds-row-icon{width:16px;height:16px;flex:none}.ds-row-label{font-weight:600;font-size:12px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-row-content{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-row-time{flex:none;font-size:11px;color:#454e59}"
+    },
+    {
+      "name": "Selected Row",
+      "kind": "custom",
+      "refersTo": "row-selected",
+      "description": "Filled native selection in the system accent.",
+      "html": "<div class=\"ds-row-sel\"><svg class=\"ds-row-icon\" viewBox=\"0 0 16 16\"><rect width=\"16\" height=\"16\" rx=\"4\" fill=\"#5f6b78\"/></svg><span class=\"ds-row-content\">SELECT id, email FROM users LIMIT 20;</span><span class=\"ds-row-time\">2 min</span></div>",
+      "css": ".ds-row-sel{width:288px;height:32px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:8px;background:#0068d9;color:#fff;font:13px/28px -apple-system,'SF Pro Text',sans-serif}.ds-row-icon{width:16px;height:16px;flex:none}.ds-row-content{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'SF Mono',Menlo,monospace;font-size:12px}.ds-row-time{flex:none;font-size:11px}"
+    },
+    {
+      "name": "Inline Frost",
+      "kind": "custom",
+      "refersTo": "frost-inline",
+      "description": "Secret in a row: blurred decoy glyphs under a veil with a light top edge and the length label.",
+      "html": "<div class=\"ds-frost\"><span class=\"ds-decoy\" aria-hidden=\"true\">Kq7 vR2m xT9p Lw4z</span><span class=\"ds-mask\">•••• · 40 characters</span></div>",
+      "css": ".ds-frost{display:grid;position:relative;isolation:isolate;width:200px;height:24px;border-radius:4px;padding:0 4px;line-height:24px;overflow:clip;font-family:-apple-system,'SF Pro Text',sans-serif}.ds-frost::after{content:'';position:absolute;inset:0;z-index:1;background:rgb(255 255 255 / .48);border-top:1px solid rgb(255 255 255 / .55)}.ds-decoy{grid-area:1/1;filter:blur(2.5px);color:#454e59;font-size:15px;font-weight:600;letter-spacing:1px;white-space:nowrap;overflow:hidden;mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent calc(100% - 6px))}.ds-mask{grid-area:1/1;position:relative;z-index:2;font-size:11px;font-weight:600;color:#1c1e22}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Native search field, focused on open.",
+      "html": "<label class=\"ds-search\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"7\" cy=\"7\" r=\"4.5\"/><path d=\"M10.5 10.5 14 14\"/></svg><input placeholder=\"Search\"></label>",
+      "css": ".ds-search{width:288px;height:32px;display:flex;align-items:center;gap:8px;padding:0 8px;border:1px solid #d5dce5;border-radius:10px;background:#fff;color:#454e59;font:13px -apple-system,'SF Pro Text',sans-serif}.ds-search svg{width:16px;height:16px}.ds-search input{border:0;outline:0;background:none;flex:1;font:inherit;color:#1c1e22}.ds-search:focus-within{box-shadow:0 0 0 3px rgb(0 104 217 / .28),0 0 3px 3px rgb(0 104 217 / .12)}"
+    },
+    {
+      "name": "Segmented Filter",
+      "kind": "chip",
+      "refersTo": "segmented-filter",
+      "description": "Five-way type filter.",
+      "html": "<div class=\"ds-seg\"><span class=\"on\">All</span><span>Text</span><span>Images</span><span>Files</span><span>Secrets</span></div>",
+      "css": ".ds-seg{width:288px;display:flex;height:24px;padding:2px;border-radius:7px;background:#d5dce5;font:11px/20px -apple-system,'SF Pro Text',sans-serif;color:#1c1e22}.ds-seg span{flex:1;text-align:center;border-radius:5px;cursor:default}.ds-seg span:hover{background:rgb(255 255 255 / .4)}.ds-seg .on{background:#fff;font-weight:600;box-shadow:0 1px 2px rgb(0 0 0 / .12)}"
+    },
+    {
+      "name": "Share Strip",
+      "kind": "custom",
+      "refersTo": "share-strip",
+      "description": "28pt amber band stating what share mode hides, with counts.",
+      "html": "<div class=\"ds-share\"><span>Share mode · previews hidden · 2 secrets</span><span>⌃⇧⌘C Turn off</span></div>",
+      "css": ".ds-share{width:720px;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#f2a23a;color:#101114;font:600 12px -apple-system,'SF Pro Text',sans-serif}"
+    },
+    {
+      "name": "Push Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Native push button, small size.",
+      "html": "<button class=\"ds-btn\" type=\"button\">Open Settings</button>",
+      "css": ".ds-btn{min-height:24px;padding:0 8px;border:1px solid #d5dce5;border-radius:6px;background:#fff;color:#1c1e22;font:13px -apple-system,'SF Pro Text',sans-serif;box-shadow:0 1px 2px rgb(0 0 0 / .12)}.ds-btn:hover{background:#f3f5f8}.ds-btn:active{background:#d5dce5}.ds-btn:focus-visible{outline:2px solid #0068d9;outline-offset:2px}"
+    },
+    {
+      "name": "Footer Key Hints",
+      "kind": "nav",
+      "refersTo": "footer",
+      "description": "32pt footer of key hints.",
+      "html": "<div class=\"ds-footer\"><span><b>↩</b> Paste</span><span><b>⌘↩</b> Copy</span><span><b>⌘Y</b> Reveal</span><span><b>⌥P</b> Pin</span></div>",
+      "css": ".ds-footer{width:720px;height:32px;display:flex;align-items:center;gap:16px;padding:0 16px;border-top:1px solid #d5dce5;font:11px -apple-system,'SF Pro Text',sans-serif;color:#454e59}.ds-footer b{color:#1c1e22;font-weight:600}"
+    },
+    {
+      "name": "Menu",
+      "kind": "nav",
+      "refersTo": "menu",
+      "description": "Menu bar menu with accent highlight.",
+      "html": "<div class=\"ds-menu\"><div class=\"ds-mi hl\">Open Clipnoir<span>⇧⌘C</span></div><hr><div class=\"ds-mi\">✓ Share mode<span>⌃⇧⌘C</span></div><div class=\"ds-mi\">Pause capture</div><hr><div class=\"ds-mi\">Quit</div></div>",
+      "css": ".ds-menu{width:280px;padding:4px;border-radius:8px;background:rgb(243 245 248 / .9);backdrop-filter:blur(24px);box-shadow:0 8px 24px rgb(0 0 0 / .22);font:13px -apple-system,'SF Pro Text',sans-serif;color:#1c1e22}.ds-mi{height:28px;padding:0 8px;display:flex;align-items:center;border-radius:4px}.ds-mi span{margin-left:auto;font-size:12px;color:#5f6b78}.ds-mi:hover,.ds-mi.hl{background:#0068d9;color:#fff}.ds-mi:hover span,.ds-mi.hl span{color:#fff}.ds-menu hr{border:0;border-top:1px solid #d5dce5;margin:4px 8px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Frosted Pane",
+    "overview": "Secrets sit behind frosted glass: you can tell something is there, you cannot read it. Clipnoir is a macOS 26 Liquid Glass panel built on system materials, and it should read as part of macOS rather than as a web page or a dark \"hacker\" tool. Everything ordinary is the system: SF Pro, the system Thai face, the system accent, native controls, native selection. The one invented material is the frost, a white veil (graphite in dark) with a 1 pt light edge laid over blurred decoy glyphs. It is never laid over the real text, so nothing secret is ever rendered beneath it.\n\nDensity is that of a native utility: 32 pt rows, 11 to 13 pt type, an 8 pt module with 4 pt steps inside controls. Most visits last a few seconds and are keyboard only, so the panel shows exactly enough per row to recognise an item (app icon, label or first line, relative time) and moves everything else (full app name, size) into the preview header.\n\nColor is almost absent. One 11-step cool neutral ramp serves both appearances; the system accent means selection and focus; amber means share mode. Nothing else carries hue except app icons.",
+    "keyCharacteristics": [
+      "System materials, system fonts, native controls; the frost is the only custom surface.",
+      "Frost over decoy glyphs, never over real content.",
+      "Two signal colors with one job each: accent for selection and focus, amber for share mode.",
+      "8 pt module; rows 32 pt, footer 32 pt, share strip 28 pt, left column 304 pt.",
+      "The ⌘Y defrost wipe is the signature motion.",
+      "Thai is a first-class script: line heights are set so tone marks and vowels never clip."
+    ],
+    "rules": [
+      { "name": "The One Job Rule", "body": "The accent marks selection and focus only; amber marks share mode only. Neither appears as decoration, as a status color for anything else, or on each other's surfaces.", "section": "colors" },
+      { "name": "The Share Mode Wins Rule", "body": "When share mode and paused are both on, the menu bar icon shows share mode (amber, full opacity), never the dimmed paused state.", "section": "colors" },
+      { "name": "The Frost Is Not Paint Rule", "body": "The veil is translucent over decoy glyphs. Under Reduce Transparency the veil becomes the solid `line` color and the decoys are hidden; under Increase Contrast the veil becomes solid `paper`, muted text becomes ink, and controls gain a 1 pt ink outline.", "section": "colors" },
+      { "name": "The Thai Clearance Rule", "body": "Text lines are never shorter than 24 pt, and single-line rows use a 28 pt line inside the 32 pt row, so Thai above- and below-base marks are never clipped. Truncate horizontally with an ellipsis, never vertically.", "section": "typography" },
+      { "name": "The Units Speak The Language Rule", "body": "Relative times and sizes are localized as units, not translated words around English abbreviations: `3 h` / `3 ชม.`, `20 min` / `20 นาที`, `126 B` / `126 ไบต์`.", "section": "typography" },
+      { "name": "The 8 Point Rule", "body": "Every size and gap is a multiple of 8 pt; 4 pt (and the 2 pt segmented inset) is allowed only inside controls.", "section": "layout" },
+      { "name": "The Flat Inside Rule", "body": "Nothing inside the panel casts a shadow. Rows, frost, preview and footer are flat; separation is hairlines and tone.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** use system fonts, system materials and native controls; the frost is the only custom surface.",
+      "**Do** keep the accent for selection and focus, and amber for share mode, nothing else.",
+      "**Do** lay frost over synthetic decoy glyphs and always state the length: `•••• · N characters` / `•••• · N ตัว`.",
+      "**Do** keep every size and gap on the 8 pt module (4 pt inside controls): rows 32 pt, footer 32 pt, share strip 28 pt, left column 304 pt.",
+      "**Do** show app icon and relative time on every row; keep the full app name and size for the preview header.",
+      "**Do** give Thai text at least a 24 pt line and truncate horizontally only.",
+      "**Do** honor Reduce Transparency (solid veil, no decoys), Increase Contrast (solid surfaces, ink outlines) and Reduce Motion (crossfade, static hairline)."
+    ],
+    "donts": [
+      "**Don't** put the veil over the real text of a secret, at any opacity.",
+      "**Don't** use amber for warnings, pins or anything other than share mode; don't use the accent as decoration.",
+      "**Don't** hard-code system blue; follow the user's accent color.",
+      "**Don't** add shadows inside the panel.",
+      "**Don't** let the panel look like a web page or a dark \"hacker\" tool: no custom display fonts, no neon, no terminal styling."
+    ]
+  }
+}

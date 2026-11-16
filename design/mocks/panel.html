@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="th" data-lang="th">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Clipnoir — Panel states</title>
+<style>
+:root{--n0:#ffffff;--n1:#f3f5f8;--n2:#e4e9ef;--n3:#d5dce5;--n4:#a9b3bf;--n5:#7c8794;--n6:#5f6b78;--n7:#454e59;--n8:#30363e;--n9:#1c1e22;--n10:#101114;--amber:#f2a23a;--accent:#0068d9;--selection-ink:var(--n0);--paper:var(--n0);--base:var(--n1);--ink:var(--n9);--muted:var(--n7);--line:var(--n3);--desktop:var(--n3);--glass:rgb(243 245 248 / .78);--veil:rgb(255 255 255 / .48);--frost-edge:rgb(255 255 255 / .55);--edge:var(--n0);color-scheme:light}
+:root[data-theme=dark]{--accent:#409cff;--selection-ink:var(--n10);--paper:var(--n9);--base:var(--n8);--ink:var(--n1);--muted:var(--n3);--line:var(--n6);--desktop:var(--n10);--glass:rgb(28 30 34 / .78);--veil:rgb(48 54 62 / .48);--frost-edge:rgb(255 255 255 / .12);--edge:var(--n6);color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--accent:#409cff;--selection-ink:var(--n10);--paper:var(--n9);--base:var(--n8);--ink:var(--n1);--muted:var(--n3);--line:var(--n6);--desktop:var(--n10);--glass:rgb(28 30 34 / .78);--veil:rgb(48 54 62 / .48);--frost-edge:rgb(255 255 255 / .12);--edge:var(--n6);color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:13px/24px -apple-system,"SF Pro Text","Thonburi",sans-serif;-webkit-font-smoothing:antialiased}button,input{font:inherit;color:inherit}button{border:1px solid var(--line);border-radius:6px;background:var(--paper);padding:0 8px;min-height:24px;box-shadow:0 1px 2px rgb(0 0 0 / .12);cursor:pointer}button:hover{background:var(--base)}button:active{background:var(--line)}:focus-visible{outline:2px solid var(--ink);outline-offset:3px}::selection{background:var(--accent);color:var(--selection-ink)}*{scrollbar-color:var(--muted) var(--base);scrollbar-width:thin}input{caret-color:var(--ink)}body [lang=en]{display:none}
+html[data-lang=en] body [lang=en]{display:revert}
+html[data-lang=en] body [lang=th]{display:none}
+.board-tools{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;flex-wrap:wrap;gap:16px;background:var(--paper)}
+.board-tools h1{font-size:13px;font-weight:600;margin:0}
+.group{display:flex;gap:4px}
+.group button[aria-pressed=true]{background:var(--line);box-shadow:inset 0 0 0 1px var(--muted)}
+.board-tools label{display:flex;align-items:center;gap:4px;font-size:12px}
+.board-tools input{accent-color:var(--muted)}
+.board-note{margin:8px 24px;color:var(--muted);font-size:12px}
+.board{width:max-content;max-width:none;margin:24px auto 48px}figure{margin:0 0 32px}figcaption{font-size:12px;color:var(--muted);margin:8px 0 0 48px}
+.scene{width:816px;height:548px;position:relative;background:var(--desktop);isolation:isolate}
+.work{position:absolute;inset:16px 16px 24px;background:var(--paper);border:1px solid var(--line);border-radius:12px;color:var(--muted)}
+.work-title{height:32px;border-bottom:1px solid var(--line);padding:0 16px;display:flex;align-items:center;gap:8px;font-size:12px}
+.traffic{display:flex;gap:8px;margin-right:16px}
+.traffic i{width:12px;height:12px;border:1px solid rgb(0 0 0 / .12);border-radius:50%;background:#ff5f57}
+.traffic i:nth-child(2){background:#febc2e}
+.traffic i:nth-child(3){background:#28c840}
+.document{position:relative;padding:24px 32px;line-height:32px;height:calc(100% - 32px);overflow:hidden;background:var(--paper)}
+.document-title{font-size:20px;font-weight:500;margin:0 0 16px}
+.document p{margin:0}
+.panel{position:absolute;left:48px;top:56px;width:720px;height:460px;border-radius:16px;background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 16px 40px rgb(0 0 0 / .24),inset 0 0 0 1px var(--edge);display:flex;flex-direction:column;overflow:clip}
+.panel-body{display:grid;grid-template-columns:304px 1fr;flex:1;min-height:0}
+.list{border-right:1px solid var(--line);padding:8px;display:flex;flex-direction:column;min-height:0}
+.search{height:32px;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--muted)}
+.search svg{width:16px;height:16px}
+.search.focused{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent),0 0 3px 3px color-mix(in srgb,var(--accent) 12%,transparent)}
+.search .query{color:var(--ink)}
+.segments{display:flex;flex-shrink:0;height:24px;margin:8px 0;background:var(--line);padding:2px;border-radius:7px;font-size:11px;line-height:20px}
+.segments span{flex:1;text-align:center;border-radius:5px}
+.segments .current{background:var(--paper);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0 / .12)}
+.rows{overflow:auto;min-height:0;flex:1;padding:2px}
+.section{font-size:11px;font-weight:600;color:var(--muted);height:24px;padding:0 8px}
+.row{height:32px;display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:8px;position:relative}
+.row.selected{--accent:#0068d9;--selection-ink:var(--n0);--ink:var(--selection-ink);--muted:var(--selection-ink);--veil:rgb(0 0 0 / .18);--frost-edge:rgb(255 255 255 / .22);background:var(--accent);color:var(--selection-ink);box-shadow:none}
+.icon{width:16px;height:16px;flex-shrink:0;color:var(--muted)}
+.row-main{display:flex;align-items:center;gap:4px;flex:1;min-width:0;white-space:nowrap;line-height:28px;overflow-x:clip;overflow-y:visible}
+.row-label{flex:0 0 auto;max-width:55%;min-width:0;font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:28px}
+.preview{min-width:0;display:flex;flex-direction:column;position:relative}
+.preview-header{min-height:40px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted);flex-shrink:0;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.preview-content{padding:24px;position:relative;flex:1;min-height:0;overflow:auto}
+.preview-content p{margin:0 0 16px;line-height:28px}
+.preview-content h2{font-size:17px;line-height:28px;margin:0 0 8px;font-weight:600}
+.mono{font-family:"SF Mono",Menlo,monospace;font-size:12px;overflow-wrap:anywhere}
+.footer{height:32px;flex-shrink:0;display:flex;align-items:center;gap:16px;padding:0 16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.footer b{color:var(--ink);font-weight:600}
+.cue{height:28px;flex-shrink:0;background:var(--amber);color:var(--n10);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:12px;font-weight:600}
+.banner{height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:var(--base);border-bottom:1px solid var(--line);font-size:11px}
+.banner button{font-size:11px;min-height:24px}
+.frost{display:grid;isolation:isolate;position:relative;width:100%;min-width:0;height:24px;border-radius:4px;background:transparent;box-shadow:none;padding:0 4px;line-height:24px;overflow:clip}
+.decoy{grid-area:1/1;min-width:0;max-width:100%;overflow:hidden;text-overflow:clip;clip-path:inset(0 6px 0 0);mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent calc(100% - 6px));filter:blur(2.5px);color:var(--muted);font-size:15px;font-weight:600;letter-spacing:1px;user-select:none;white-space:nowrap}
+.mask-label{grid-area:1/1;position:relative;z-index:2;font-size:11px;font-weight:600;color:var(--ink);white-space:nowrap}
+.frost-pane{position:relative;isolation:isolate;height:100%;min-height:216px;background:transparent;box-shadow:none;border-radius:0;padding:24px;display:flex;align-items:center;justify-content:center;text-align:center}
+.pane-decoys{position:absolute;inset:16px;text-align:left;filter:blur(14px);opacity:.4;color:var(--muted);font-size:17px;font-weight:500;line-height:36px;letter-spacing:1px;user-select:none}
+.veil-copy{position:relative;z-index:2;background:none;border-radius:0;padding:16px 8px;width:100%}
+.veil-copy p{font-size:12px;color:var(--muted);line-height:24px;margin:0 0 8px}
+.empty{display:flex;align-items:center;justify-content:center;text-align:center;height:100%;color:var(--muted);padding:24px}
+.empty h2{color:var(--ink);font-size:17px;line-height:28px;margin:0 0 8px}mark{background:var(--line);color:var(--ink);border-radius:2px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.revealed-copy{display:block;animation:defrost .18s cubic-bezier(.16,1,.3,1);overflow-wrap:anywhere}
+.timer{position:absolute;bottom:0;left:8px;right:8px;height:2px;background:var(--muted);transform-origin:left;animation:drain 5s linear forwards}
+.count{font-size:11px;color:var(--muted);margin-left:4px}
+.static-timer{position:absolute;height:2px;background:var(--muted);transform-origin:left;transform:scaleX(.7);pointer-events:none}
+.image-preview{width:100%;height:auto;border:1px solid var(--line);background:var(--paper)}
+.asset-caption{font-size:11px;color:var(--muted)}
+.file{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.file svg{width:48px;height:64px;flex:none}
+.file-name{font-weight:600}dl{font-size:12px;margin:0}dt{color:var(--muted);margin-top:16px}dd{margin:0;overflow-wrap:anywhere}
+.solid-demo{--glass:var(--base);--veil:var(--line)}
+.solid-demo .decoy,.solid-demo .pane-decoys{visibility:hidden}
+.solid-demo.panel{backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-transparency=reduce]{--glass:var(--base);--veil:var(--line)}
+html[data-transparency=reduce] .panel,html[data-transparency=reduce] .menu{backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-transparency=reduce] .decoy,html[data-transparency=reduce] .pane-decoys{visibility:hidden}
+html[data-contrast=more]{--muted:var(--ink);--glass:var(--paper);--veil:var(--paper)}
+html[data-contrast=more] .panel,html[data-contrast=more] .menu,html[data-contrast=more] button,html[data-contrast=more] .search{outline:1px solid var(--ink)}
+@media(prefers-reduced-transparency:reduce){html:not([data-transparency]){--glass:var(--base);--veil:var(--line)}
+html:not([data-transparency]) .decoy,html:not([data-transparency]) .pane-decoys{visibility:hidden}}
+@media(prefers-contrast:more){html:not([data-contrast]){--muted:var(--ink);--glass:var(--paper);--veil:var(--paper)}}
+@keyframes defrost{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes drain{to{transform:scaleX(0)}}
+html[data-motion=reduce] .revealed-copy{animation:fade .18s ease-out}
+html[data-motion=reduce] .timer{animation:none}
+@media(prefers-reduced-motion:reduce){html:not([data-motion]) .revealed-copy{animation:fade .18s ease-out}
+html:not([data-motion]) .timer{animation:none}}
+
+[data-reveal-slot]{position:relative}
+[data-reveal-slot].revealing{display:inline-grid;max-width:100%}
+.revealing>.revealed-copy,.revealing>.defrost-overlay{grid-area:1/1}
+.defrost-overlay{position:relative;pointer-events:none;animation:unveil .18s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes unveil{to{clip-path:inset(0 0 0 100%)}}
+@keyframes dissolve{to{opacity:0}}
+html[data-motion=reduce] .defrost-overlay{animation:dissolve .18s ease-out forwards}
+@media(prefers-reduced-motion:reduce){html:not([data-motion]) .defrost-overlay{animation:dissolve .18s ease-out forwards}}
+
+.row-content{flex:1;min-width:0;display:block;white-space:nowrap;line-height:28px;overflow:hidden;text-overflow:ellipsis}
+.row-content>.revealed-copy{min-width:0;white-space:nowrap;line-height:28px;overflow:hidden;text-overflow:ellipsis}
+.row-time{flex:none;font-size:11px;line-height:24px;color:var(--muted);white-space:nowrap}
+.frost::after,.frost-pane::after{content:"";position:absolute;inset:0;z-index:1;background:var(--veil);border-top:1px solid var(--frost-edge);pointer-events:none}
+.frost-pane::after{background:color-mix(in srgb,var(--paper) 78%,var(--veil))}
+.masked-preview{padding:0;overflow:clip}
+.masked-preview>[data-reveal-slot],.masked-preview>div{height:100%}
+.masked-preview>[data-reveal-slot].revealing{display:grid;width:100%;padding:24px}
+.masked-preview .defrost-overlay{position:absolute;inset:0}
+.key-hint{margin-left:8px;font-size:11px;color:var(--muted)}
+.visibility-status{margin-left:auto;color:var(--ink);font-size:11px}
+.row-timer{bottom:3px;left:3px;right:3px;background:var(--selection-ink);opacity:.55;border-radius:2px}
+.preview-timer{top:0;bottom:auto;left:0;right:0}
+.empty p{font-size:12px;line-height:24px;margin:0 0 12px}
+.solid-demo .frost,.solid-demo .frost-pane{background:var(--line)}
+html[data-transparency=reduce] .frost,html[data-transparency=reduce] .frost-pane{background:var(--line)}
+
+.work-sidebar{position:absolute;left:0;top:0;bottom:0;width:112px;padding:160px 8px 16px;background:#8899b5;color:var(--n10);font-size:12px}
+.work-sidebar p{padding:4px 0}
+.work-details{position:absolute;left:144px;right:16px;top:160px;color:var(--ink);font-size:13px}
+.work-detail-title{font-size:17px;font-weight:600;margin:0 0 8px}
+.work-details table{width:100%;border-collapse:collapse;margin-top:16px;text-align:left}
+.work-details th,.work-details td{border-bottom:1px solid var(--line);padding:4px 8px;font-weight:400}
+.work-details th{background:#b7c4d7;color:var(--n10)}
+.preview-content.revealing{display:block;padding:24px}
+.preview-content.revealing>.defrost-overlay{position:absolute;inset:0}
+.row.selected .frost{background:transparent}
+.row.selected mark{background:rgb(0 0 0 / .2);color:var(--selection-ink)}
+</style></head>
+<body>
+
+<header class="board-tools"><h1>Clipnoir — <span lang="th">สถานะแผง</span><span lang="en">Panel states</span></h1>
+<div class="group" aria-label="Appearance"><button data-theme="light" aria-pressed="false">Light</button><button data-theme="dark" aria-pressed="false">Dark</button></div>
+<div class="group" aria-label="Language"><button data-lang="th" aria-pressed="true">TH</button><button data-lang="en" aria-pressed="false">EN</button></div><label><input type="checkbox" id="transparency">Reduce Transparency</label><label><input type="checkbox" id="contrast">Increase Contrast</label><label><input type="checkbox" id="motion">Reduce Motion</label></header>
+<p class="board-note"><span lang="th">ข้อมูลสมมติ</span><span lang="en">Synthetic data</span> · <span lang="th">แบบจำลอง UI ของ macOS</span><span lang="en">macOS UI mock</span></p>
+<p class="board-note"><span lang="th">ไอคอนแอปเป็นไอคอนชั่วคราว · ปุ่มแสดงจำลองการยืนยัน Touch ID</span><span lang="en">app icons are placeholders · Reveal simulates Touch ID approval</span></p>
+<main class="board">
+<figure>
+<div class="scene">
+<div class="work" aria-hidden="true">
+<div class="work-title"><span class="traffic"><i></i><i></i><i></i></span>TextEdit — <span lang="th">บันทึกการประชุม</span><span lang="en">Meeting notes</span></div>
+<div class="document"><h2 class="document-title"><span lang="th">บันทึกวันจันทร์</span><span lang="en">Monday notes</span></h2><div class="work-sidebar"><p><span lang="th">เอกสาร</span><span lang="en">Documents</span></p><p><span lang="th">การประชุม</span><span lang="en">Meetings</span></p><p><span lang="th">กำหนดส่ง</span><span lang="en">Deadlines</span></p></div><div class="work-details"><h3 class="work-detail-title"><span lang="th">งานสัปดาห์นี้</span><span lang="en">This week</span></h3><p><span lang="th">จันทร์ · สรุปแผนงานและกำหนดส่ง</span><span lang="en">Monday · Review the plan and deadlines</span></p><p><span lang="th">อังคาร · ตรวจเอกสารฉบับร่าง</span><span lang="en">Tuesday · Review the document draft</span></p><p><span lang="th">พุธ · เตรียมหัวข้อสำหรับการประชุม</span><span lang="en">Wednesday · Prepare the meeting agenda</span></p><table><tr><th><span lang="th">งาน</span><span lang="en">Task</span></th><th><span lang="th">กำหนดส่ง</span><span lang="en">Due</span></th></tr><tr><td><span lang="th">ตรวจรายละเอียด</span><span lang="en">Review details</span></td><td>24 Nov</td></tr><tr><td><span lang="th">ส่งเอกสาร</span><span lang="en">Send document</span></td><td>28 Nov</td></tr></table></div>
+<p><span lang="th">น้ำปั่น · ญี่ปุ่น · ฎีกา · ปู่ย่า</span><span lang="en">Planning the next meeting</span></p>
+<p><span lang="th">กำหนดส่ง: 28 พฤศจิกายน</span><span lang="en">Due: 28 November</span></p></div></div>
+<section class="panel " data-state="normal" aria-label="Normal">
+<div class="panel-body">
+<div class="list">
+<div class="search focused"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"></circle>
+<path d="m10 10 4 4"></path></svg><span class=""><span lang="th">ค้นหา</span><span lang="en">Search</span></span></div>
+<div class="segments"><span class="current"><span lang="th">ทั้งหมด</span><span lang="en">All</span></span><span class=""><span lang="th">ข้อความ</span><span lang="en">Text</span></span><span class=""><span lang="th">รูปภาพ</span><span lang="en">Images</span></span><span class=""><span lang="th">ไฟล์</span><span lang="en">Files</span></span><span class=""><span lang="th">ความลับ</span><span lang="en">Secrets</span></span></div>
+<div class="rows">
+<div class="section"><span lang="th">ปักหมุด</span><span lang="en">Pinned</span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">ที่อยู่ส่งของ</span><span class="row-content">99/1 ถ.สุขุมวิท แขวงคลองเตย กรุงเทพฯ 10110</span></div><span class="row-time"><span lang="th">3 ชม.</span><span lang="en">3 h</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">Zoom ID ทีม</span><span class="row-content">812 4471 0093</span></div><span class="row-time"><span lang="th">2 ชม.</span><span lang="en">2 h</span></span></div>
+<div class="section"><span lang="th">ประวัติ</span><span lang="en">History</span></div>
+<div class="row selected"><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">สรุปประชุมวันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.</span></div><span class="row-time"><span lang="th">2 นาที</span><span lang="en">2 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Terminal placeholder"><title>Terminal</title><rect width="16" height="16" rx="4" fill="#59616b"></rect><path d="m4 5 3 3-3 3M9 11h3" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">AWS staging</span><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label"><span lang="th">•••• · 40 ตัว</span><span lang="en">•••• · 40 characters</span></span></span></span></div><span class="row-time"><span lang="th">5 นาที</span><span lang="en">5 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Safari placeholder"><title>Safari</title><rect width="16" height="16" rx="4" fill="#637e89"></rect><path d="M4 5h8M4 8h5M4 11h7" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">https://github.com/yoswiroon/clipnoir</span></div><span class="row-time"><span lang="th">12 นาที</span><span lang="en">12 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Preview placeholder"><title>Preview</title><rect width="16" height="16" rx="4" fill="#81768f"></rect><path d="M4 4h8v8H4zM4 9h8M9 4v8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">Screenshot 1440 × 900</span></div><span class="row-time"><span lang="th">20 นาที</span><span lang="en">20 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="1Password placeholder"><title>1Password</title><rect width="16" height="16" rx="4" fill="#69758b"></rect><path d="M5 4h6v8H5zM8 7v2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label"><span lang="th">•••• · 16 ตัว</span><span lang="en">•••• · 16 characters</span></span></span></span></div><span class="row-time"><span lang="th">31 นาที</span><span lang="en">31 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="TablePlus placeholder"><title>TablePlus</title><rect width="16" height="16" rx="4" fill="#6d8071"></rect><path d="M4 4h8v8H4zM4 7h8M7 4v8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content mono">SELECT * FROM orders WHERE status = 'paid';</span></div><span class="row-time"><span lang="th">1 ชม.</span><span lang="en">1 h</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Finder placeholder"><title>Finder</title><rect width="16" height="16" rx="4" fill="#76818d"></rect><path d="M4 6h8v6H4zM4 6V4h4l2 2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">Q4-budget.xlsx</span></div><span class="row-time"><span lang="th">2 ชม.</span><span lang="en">2 h</span></span></div></div></div>
+<div class="preview">
+<div class="preview-header">Notes · <span lang="th">2 นาที</span><span lang="en">2 min</span> · <span lang="th">126 ไบต์</span><span lang="en">126 B</span></div>
+<div class="preview-content">
+<p>สรุปประชุมวันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.</p></div></div></div>
+<div class="footer"><span><b>↩</b> <span lang="th">วาง</span><span lang="en">Paste</span></span><span><b>⌘↩</b> <span lang="th">คัดลอก</span><span lang="en">Copy</span></span><span><b>⌘Y</b> <span lang="th">ดู</span><span lang="en">Reveal</span></span><span><b>⌥P</b> <span lang="th">ปักหมุด</span><span lang="en">Pin</span></span></div></section></div><figcaption><span lang="th">ปกติ</span><span lang="en">Normal</span></figcaption></figure>
+
+<figure>
+<div class="scene">
+<div class="work" aria-hidden="true">
+<div class="work-title"><span class="traffic"><i></i><i></i><i></i></span>TextEdit — <span lang="th">บันทึกการประชุม</span><span lang="en">Meeting notes</span></div>
+<div class="document"><h2 class="document-title"><span lang="th">บันทึกวันจันทร์</span><span lang="en">Monday notes</span></h2><div class="work-sidebar"><p><span lang="th">เอกสาร</span><span lang="en">Documents</span></p><p><span lang="th">การประชุม</span><span lang="en">Meetings</span></p><p><span lang="th">กำหนดส่ง</span><span lang="en">Deadlines</span></p></div><div class="work-details"><h3 class="work-detail-title"><span lang="th">งานสัปดาห์นี้</span><span lang="en">This week</span></h3><p><span lang="th">จันทร์ · สรุปแผนงานและกำหนดส่ง</span><span lang="en">Monday · Review the plan and deadlines</span></p><p><span lang="th">อังคาร · ตรวจเอกสารฉบับร่าง</span><span lang="en">Tuesday · Review the document draft</span></p><p><span lang="th">พุธ · เตรียมหัวข้อสำหรับการประชุม</span><span lang="en">Wednesday · Prepare the meeting agenda</span></p><table><tr><th><span lang="th">งาน</span><span lang="en">Task</span></th><th><span lang="th">กำหนดส่ง</span><span lang="en">Due</span></th></tr><tr><td><span lang="th">ตรวจรายละเอียด</span><span lang="en">Review details</span></td><td>24 Nov</td></tr><tr><td><span lang="th">ส่งเอกสาร</span><span lang="en">Send document</span></td><td>28 Nov</td></tr></table></div>
+<p><span lang="th">น้ำปั่น · ญี่ปุ่น · ฎีกา · ปู่ย่า</span><span lang="en">Planning the next meeting</span></p>
+<p><span lang="th">กำหนดส่ง: 28 พฤศจิกายน</span><span lang="en">Due: 28 November</span></p></div></div>
+<section class="panel " data-state="search" aria-label="Search with results">
+<div class="panel-body">
+<div class="list">
+<div class="search focused"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"></circle>
+<path d="m10 10 4 4"></path></svg><span class="query">ประชุม</span></div>
+<div class="segments"><span class="current"><span lang="th">ทั้งหมด</span><span lang="en">All</span></span><span class=""><span lang="th">ข้อความ</span><span lang="en">Text</span></span><span class=""><span lang="th">รูปภาพ</span><span lang="en">Images</span></span><span class=""><span lang="th">ไฟล์</span><span lang="en">Files</span></span><span class=""><span lang="th">ความลับ</span><span lang="en">Secrets</span></span></div>
+<div class="rows">
+<div class="section"><span lang="th">ประวัติ</span><span lang="en">History</span></div>
+<div class="row selected"><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">สรุป<mark>ประชุม</mark>วันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.</span></div><span class="row-time"><span lang="th">2 นาที</span><span lang="en">2 min</span></span></div></div></div>
+<div class="preview">
+<div class="preview-header">Notes · <span lang="th">2 นาที</span><span lang="en">2 min</span> · <span lang="th">126 ไบต์</span><span lang="en">126 B</span></div>
+<div class="preview-content">
+<p>สรุป<mark>ประชุม</mark>วันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.</p></div></div></div>
+<div class="footer"><span><b>↩</b> <span lang="th">วาง</span><span lang="en">Paste</span></span><span><b>⌘↩</b> <span lang="th">คัดลอก</span><span lang="en">Copy</span></span><span><b>⌘Y</b> <span lang="th">ดู</span><span lang="en">Reveal</span></span><span><b>⌥P</b> <span lang="th">ปักหมุด</span><span lang="en">Pin</span></span></div></section></div><figcaption><span lang="th">ค้นหา — พบผลลัพธ์</span><span lang="en">Search with results</span></figcaption></figure>
+
+<figure>
+<div class="scene">
+<div class="work" aria-hidden="true">
+<div class="work-title"><span class="traffic"><i></i><i></i><i></i></span>TextEdit — <span lang="th">บันทึกการประชุม</span><span lang="en">Meeting notes</span></div>
+<div class="document"><h2 class="document-title"><span lang="th">บันทึกวันจันทร์</span><span lang="en">Monday notes</span></h2><div class="work-sidebar"><p><span lang="th">เอกสาร</span><span lang="en">Documents</span></p><p><span lang="th">การประชุม</span><span lang="en">Meetings</span></p><p><span lang="th">กำหนดส่ง</span><span lang="en">Deadlines</span></p></div><div class="work-details"><h3 class="work-detail-title"><span lang="th">งานสัปดาห์นี้</span><span lang="en">This week</span></h3><p><span lang="th">จันทร์ · สรุปแผนงานและกำหนดส่ง</span><span lang="en">Monday · Review the plan and deadlines</span></p><p><span lang="th">อังคาร · ตรวจเอกสารฉบับร่าง</span><span lang="en">Tuesday · Review the document draft</span></p><p><span lang="th">พุธ · เตรียมหัวข้อสำหรับการประชุม</span><span lang="en">Wednesday · Prepare the meeting agenda</span></p><table><tr><th><span lang="th">งาน</span><span lang="en">Task</span></th><th><span lang="th">กำหนดส่ง</span><span lang="en">Due</span></th></tr><tr><td><span lang="th">ตรวจรายละเอียด</span><span lang="en">Review details</span></td><td>24 Nov</td></tr><tr><td><span lang="th">ส่งเอกสาร</span><span lang="en">Send document</span></td><td>28 Nov</td></tr></table></div>
+<p><span lang="th">น้ำปั่น · ญี่ปุ่น · ฎีกา · ปู่ย่า</span><span lang="en">Planning the next meeting</span></p>
+<p><span lang="th">กำหนดส่ง: 28 พฤศจิกายน</span><span lang="en">Due: 28 November</span></p></div></div>
+<section class="panel " data-state="none" aria-label="Search with no results">
+<div class="panel-body">
+<div class="list">
+<div class="search focused"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"></circle>
+<path d="m10 10 4 4"></path></svg><span class="query">ไม่มีรายการนี้</span></div>
+<div class="segments"><span class="current"><span lang="th">ทั้งหมด</span><span lang="en">All</span></span><span class=""><span lang="th">ข้อความ</span><span lang="en">Text</span></span><span class=""><span lang="th">รูปภาพ</span><span lang="en">Images</span></span><span class=""><span lang="th">ไฟล์</span><span lang="en">Files</span></span><span class=""><span lang="th">ความลับ</span><span lang="en">Secrets</span></span></div>
+<div class="rows"><div class="empty">
+<div><h2><span lang="th">ไม่พบผลลัพธ์</span><span lang="en">No results</span></h2>
+<p><span lang="th">ลองคำอื่น หรือกด Esc เพื่อล้างการค้นหา</span><span lang="en">Try another word, or press Esc to clear search.</span></p></div></div></div></div>
+<div class="preview">
+<div class="preview-header"></div>
+<div class="preview-content"></div></div></div>
+<div class="footer"><span><b>↩</b> <span lang="th">วาง</span><span lang="en">Paste</span></span><span><b>⌘↩</b> <span lang="th">คัดลอก</span><span lang="en">Copy</span></span><span><b>⌘Y</b> <span lang="th">ดู</span><span lang="en">Reveal</span></span><span><b>⌥P</b> <span lang="th">ปักหมุด</span><span lang="en">Pin</span></span></div></section></div><figcaption><span lang="th">ค้นหา — ไม่พบผลลัพธ์</span><span lang="en">Search with no results</span></figcaption></figure>
+
+<figure>
+<div class="scene">
+<div class="work" aria-hidden="true">
+<div class="work-title"><span class="traffic"><i></i><i></i><i></i></span>TextEdit — <span lang="th">บันทึกการประชุม</span><span lang="en">Meeting notes</span></div>
+<div class="document"><h2 class="document-title"><span lang="th">บันทึกวันจันทร์</span><span lang="en">Monday notes</span></h2><div class="work-sidebar"><p><span lang="th">เอกสาร</span><span lang="en">Documents</span></p><p><span lang="th">การประชุม</span><span lang="en">Meetings</span></p><p><span lang="th">กำหนดส่ง</span><span lang="en">Deadlines</span></p></div><div class="work-details"><h3 class="work-detail-title"><span lang="th">งานสัปดาห์นี้</span><span lang="en">This week</span></h3><p><span lang="th">จันทร์ · สรุปแผนงานและกำหนดส่ง</span><span lang="en">Monday · Review the plan and deadlines</span></p><p><span lang="th">อังคาร · ตรวจเอกสารฉบับร่าง</span><span lang="en">Tuesday · Review the document draft</span></p><p><span lang="th">พุธ · เตรียมหัวข้อสำหรับการประชุม</span><span lang="en">Wednesday · Prepare the meeting agenda</span></p><table><tr><th><span lang="th">งาน</span><span lang="en">Task</span></th><th><span lang="th">กำหนดส่ง</span><span lang="en">Due</span></th></tr><tr><td><span lang="th">ตรวจรายละเอียด</span><span lang="en">Review details</span></td><td>24 Nov</td></tr><tr><td><span lang="th">ส่งเอกสาร</span><span lang="en">Send document</span></td><td>28 Nov</td></tr></table></div>
+<p><span lang="th">น้ำปั่น · ญี่ปุ่น · ฎีกา · ปู่ย่า</span><span lang="en">Planning the next meeting</span></p>
+<p><span lang="th">กำหนดส่ง: 28 พฤศจิกายน</span><span lang="en">Due: 28 November</span></p></div></div>
+<section class="panel " data-state="secret" aria-label="Secret selected">
+<div class="panel-body">
+<div class="list">
+<div class="search focused"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"></circle>
+<path d="m10 10 4 4"></path></svg><span class=""><span lang="th">ค้นหา</span><span lang="en">Search</span></span></div>
+<div class="segments"><span class="current"><span lang="th">ทั้งหมด</span><span lang="en">All</span></span><span class=""><span lang="th">ข้อความ</span><span lang="en">Text</span></span><span class=""><span lang="th">รูปภาพ</span><span lang="en">Images</span></span><span class=""><span lang="th">ไฟล์</span><span lang="en">Files</span></span><span class=""><span lang="th">ความลับ</span><span lang="en">Secrets</span></span></div>
+<div class="rows">
+<div class="section"><span lang="th">ปักหมุด</span><span lang="en">Pinned</span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">ที่อยู่ส่งของ</span><span class="row-content">99/1 ถ.สุขุมวิท แขวงคลองเตย กรุงเทพฯ 10110</span></div><span class="row-time"><span lang="th">3 ชม.</span><span lang="en">3 h</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">Zoom ID ทีม</span><span class="row-content">812 4471 0093</span></div><span class="row-time"><span lang="th">2 ชม.</span><span lang="en">2 h</span></span></div>
+<div class="section"><span lang="th">ประวัติ</span><span lang="en">History</span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">สรุปประชุมวันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.</span></div><span class="row-time"><span lang="th">2 นาที</span><span lang="en">2 min</span></span></div>
+<div class="row selected"><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Terminal placeholder"><title>Terminal</title><rect width="16" height="16" rx="4" fill="#59616b"></rect><path d="m4 5 3 3-3 3M9 11h3" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">AWS staging</span><span class="row-content" data-reveal-slot="row"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label"><span lang="th">•••• · 40 ตัว</span><span lang="en">•••• · 40 characters</span></span></span></span></div><span class="row-time"><span lang="th">5 นาที</span><span lang="en">5 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Safari placeholder"><title>Safari</title><rect width="16" height="16" rx="4" fill="#637e89"></rect><path d="M4 5h8M4 8h5M4 11h7" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">https://github.com/yoswiroon/clipnoir</span></div><span class="row-time"><span lang="th">12 นาที</span><span lang="en">12 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Preview placeholder"><title>Preview</title><rect width="16" height="16" rx="4" fill="#81768f"></rect><path d="M4 4h8v8H4zM4 9h8M9 4v8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">Screenshot 1440 × 900</span></div><span class="row-time"><span lang="th">20 นาที</span><span lang="en">20 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="1Password placeholder"><title>1Password</title><rect width="16" height="16" rx="4" fill="#69758b"></rect><path d="M5 4h6v8H5zM8 7v2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label"><span lang="th">•••• · 16 ตัว</span><span lang="en">•••• · 16 characters</span></span></span></span></div><span class="row-time"><span lang="th">31 นาที</span><span lang="en">31 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="TablePlus placeholder"><title>TablePlus</title><rect width="16" height="16" rx="4" fill="#6d8071"></rect><path d="M4 4h8v8H4zM4 7h8M7 4v8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content mono">SELECT * FROM orders WHERE status = 'paid';</span></div><span class="row-time"><span lang="th">1 ชม.</span><span lang="en">1 h</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Finder placeholder"><title>Finder</title><rect width="16" height="16" rx="4" fill="#76818d"></rect><path d="M4 6h8v6H4zM4 6V4h4l2 2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">Q4-budget.xlsx</span></div><span class="row-time"><span lang="th">2 ชม.</span><span lang="en">2 h</span></span></div></div></div>
+<div class="preview">
+<div class="preview-header">Terminal · <span lang="th">5 นาที</span><span lang="en">5 min</span> · <span lang="th">40 ไบต์</span><span lang="en">40 B</span></div>
+<div class="preview-content masked-preview">
+<div data-reveal-slot="preview">
+<div class="frost-pane">
+<div class="pane-decoys" aria-hidden="true">xxxxxxx xxxxxxxx xxxxx<br>xxxx xxxxxxxx xxxxxx<br>xxxxxxx xxxx xxxxxxxx<br>xxxxx xxxxxxxx xxx xxxxx<br>xxxxxxx xxxxx xxxxxxxx<br>xxxx xxxxxxxx xxxxxx<br>xxxxxxx xxxx xxxxxxxx<br>xxxxx xxxxxxxx xxx xxxxx</div>
+<div class="veil-copy"><h2><span lang="th">•••• · 40 ตัว</span><span lang="en">•••• · 40 characters</span></h2>
+<p><span lang="th">กด ⌘Y เพื่อดูด้วย Touch ID</span><span lang="en">⌘Y to reveal (Touch ID)</span></p>
+<p><span lang="th">ดูทีละรายการได้ 5 วินาที</span><span lang="en">Reveal one item for 5 seconds.</span></p><button class="try" type="button"><span lang="th">แสดง</span><span lang="en">Reveal</span></button><span class="key-hint">⌘Y</span></div></div></div></div></div></div>
+<div class="footer"><span><b>↩</b> <span lang="th">วาง</span><span lang="en">Paste</span></span><span><b>⌘↩</b> <span lang="th">คัดลอก</span><span lang="en">Copy</span></span><span><b>⌘Y</b> <span lang="th">ดู</span><span lang="en">Reveal</span></span><span><b>⌥P</b> <span lang="th">ปักหมุด</span><span lang="en">Pin</span></span></div></section></div><figcaption><span lang="th">เลือกความลับ</span><span lang="en">Secret selected</span></figcaption></figure>
+
+<figure>
+<div class="scene">
+<div class="work" aria-hidden="true">
+<div class="work-title"><span class="traffic"><i></i><i></i><i></i></span>TextEdit — <span lang="th">บันทึกการประชุม</span><span lang="en">Meeting notes</span></div>
+<div class="document"><h2 class="document-title"><span lang="th">บันทึกวันจันทร์</span><span lang="en">Monday notes</span></h2><div class="work-sidebar"><p><span lang="th">เอกสาร</span><span lang="en">Documents</span></p><p><span lang="th">การประชุม</span><span lang="en">Meetings</span></p><p><span lang="th">กำหนดส่ง</span><span lang="en">Deadlines</span></p></div><div class="work-details"><h3 class="work-detail-title"><span lang="th">งานสัปดาห์นี้</span><span lang="en">This week</span></h3><p><span lang="th">จันทร์ · สรุปแผนงานและกำหนดส่ง</span><span lang="en">Monday · Review the plan and deadlines</span></p><p><span lang="th">อังคาร · ตรวจเอกสารฉบับร่าง</span><span lang="en">Tuesday · Review the document draft</span></p><p><span lang="th">พุธ · เตรียมหัวข้อสำหรับการประชุม</span><span lang="en">Wednesday · Prepare the meeting agenda</span></p><table><tr><th><span lang="th">งาน</span><span lang="en">Task</span></th><th><span lang="th">กำหนดส่ง</span><span lang="en">Due</span></th></tr><tr><td><span lang="th">ตรวจรายละเอียด</span><span lang="en">Review details</span></td><td>24 Nov</td></tr><tr><td><span lang="th">ส่งเอกสาร</span><span lang="en">Send document</span></td><td>28 Nov</td></tr></table></div>
+<p><span lang="th">น้ำปั่น · ญี่ปุ่น · ฎีกา · ปู่ย่า</span><span lang="en">Planning the next meeting</span></p>
+<p><span lang="th">กำหนดส่ง: 28 พฤศจิกายน</span><span lang="en">Due: 28 November</span></p></div></div>
+<section class="panel " data-state="revealed" aria-label="Secret revealed">
+<div class="panel-body">
+<div class="list">
+<div class="search focused"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"></circle>
+<path d="m10 10 4 4"></path></svg><span class=""><span lang="th">ค้นหา</span><span lang="en">Search</span></span></div>
+<div class="segments"><span class="current"><span lang="th">ทั้งหมด</span><span lang="en">All</span></span><span class=""><span lang="th">ข้อความ</span><span lang="en">Text</span></span><span class=""><span lang="th">รูปภาพ</span><span lang="en">Images</span></span><span class=""><span lang="th">ไฟล์</span><span lang="en">Files</span></span><span class=""><span lang="th">ความลับ</span><span lang="en">Secrets</span></span></div>
+<div class="rows">
+<div class="section"><span lang="th">ปักหมุด</span><span lang="en">Pinned</span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">ที่อยู่ส่งของ</span><span class="row-content">99/1 ถ.สุขุมวิท แขวงคลองเตย กรุงเทพฯ 10110</span></div><span class="row-time"><span lang="th">3 ชม.</span><span lang="en">3 h</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">Zoom ID ทีม</span><span class="row-content">812 4471 0093</span></div><span class="row-time"><span lang="th">2 ชม.</span><span lang="en">2 h</span></span></div>
+<div class="section"><span lang="th">ประวัติ</span><span lang="en">History</span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">สรุปประชุมวันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.</span></div><span class="row-time"><span lang="th">2 นาที</span><span lang="en">2 min</span></span></div>
+<div class="row selected"><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Terminal placeholder"><title>Terminal</title><rect width="16" height="16" rx="4" fill="#59616b"></rect><path d="m4 5 3 3-3 3M9 11h3" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">AWS staging</span><span class="row-content" data-reveal-slot="row"><span class="mono">DEMO-ONLY-000000000000000000000000000000</span></span></div><span class="row-time"><span lang="th">5 นาที</span><span lang="en">5 min</span></span><span class="static-timer row-timer" aria-hidden="true"></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Safari placeholder"><title>Safari</title><rect width="16" height="16" rx="4" fill="#637e89"></rect><path d="M4 5h8M4 8h5M4 11h7" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">https://github.com/yoswiroon/clipnoir</span></div><span class="row-time"><span lang="th">12 นาที</span><span lang="en">12 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Preview placeholder"><title>Preview</title><rect width="16" height="16" rx="4" fill="#81768f"></rect><path d="M4 4h8v8H4zM4 9h8M9 4v8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">Screenshot 1440 × 900</span></div><span class="row-time"><span lang="th">20 นาที</span><span lang="en">20 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="1Password placeholder"><title>1Password</title><rect width="16" height="16" rx="4" fill="#69758b"></rect><path d="M5 4h6v8H5zM8 7v2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label"><span lang="th">•••• · 16 ตัว</span><span lang="en">•••• · 16 characters</span></span></span></span></div><span class="row-time"><span lang="th">31 นาที</span><span lang="en">31 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="TablePlus placeholder"><title>TablePlus</title><rect width="16" height="16" rx="4" fill="#6d8071"></rect><path d="M4 4h8v8H4zM4 7h8M7 4v8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content mono">SELECT * FROM orders WHERE status = 'paid';</span></div><span class="row-time"><span lang="th">1 ชม.</span><span lang="en">1 h</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Finder placeholder"><title>Finder</title><rect width="16" height="16" rx="4" fill="#76818d"></rect><path d="M4 6h8v6H4zM4 6V4h4l2 2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">Q4-budget.xlsx</span></div><span class="row-time"><span lang="th">2 ชม.</span><span lang="en">2 h</span></span></div></div></div>
+<div class="preview">
+<div class="preview-header">Terminal · <span lang="th">5 นาที</span><span lang="en">5 min</span> · <span lang="th">40 ไบต์</span><span lang="en">40 B</span><span class="visibility-status"><span lang="th">แสดงอยู่ · 4 วิ</span><span lang="en">Visible · 4 s</span></span></div>
+<div class="preview-content"><h2>AWS staging</h2>
+<p class="mono">DEMO-ONLY-000000000000000000000000000000</p>
+
+</div><span class="static-timer preview-timer" aria-hidden="true"></span></div></div>
+<div class="footer"><span><b>↩</b> <span lang="th">วาง</span><span lang="en">Paste</span></span><span><b>⌘↩</b> <span lang="th">คัดลอก</span><span lang="en">Copy</span></span><span><b>⌘Y</b> <span lang="th">ดู</span><span lang="en">Reveal</span></span><span><b>⌥P</b> <span lang="th">ปักหมุด</span><span lang="en">Pin</span></span></div></section></div><figcaption><span lang="th">แสดงความลับ</span><span lang="en">Secret revealed</span></figcaption></figure>
+
+<figure>
+<div class="scene">
+<div class="work" aria-hidden="true">
+<div class="work-title"><span class="traffic"><i></i><i></i><i></i></span>TextEdit — <span lang="th">บันทึกการประชุม</span><span lang="en">Meeting notes</span></div>
+<div class="document"><h2 class="document-title"><span lang="th">บันทึกวันจันทร์</span><span lang="en">Monday notes</span></h2><div class="work-sidebar"><p><span lang="th">เอกสาร</span><span lang="en">Documents</span></p><p><span lang="th">การประชุม</span><span lang="en">Meetings</span></p><p><span lang="th">กำหนดส่ง</span><span lang="en">Deadlines</span></p></div><div class="work-details"><h3 class="work-detail-title"><span lang="th">งานสัปดาห์นี้</span><span lang="en">This week</span></h3><p><span lang="th">จันทร์ · สรุปแผนงานและกำหนดส่ง</span><span lang="en">Monday · Review the plan and deadlines</span></p><p><span lang="th">อังคาร · ตรวจเอกสารฉบับร่าง</span><span lang="en">Tuesday · Review the document draft</span></p><p><span lang="th">พุธ · เตรียมหัวข้อสำหรับการประชุม</span><span lang="en">Wednesday · Prepare the meeting agenda</span></p><table><tr><th><span lang="th">งาน</span><span lang="en">Task</span></th><th><span lang="th">กำหนดส่ง</span><span lang="en">Due</span></th></tr><tr><td><span lang="th">ตรวจรายละเอียด</span><span lang="en">Review details</span></td><td>24 Nov</td></tr><tr><td><span lang="th">ส่งเอกสาร</span><span lang="en">Send document</span></td><td>28 Nov</td></tr></table></div>
+<p><span lang="th">น้ำปั่น · ญี่ปุ่น · ฎีกา · ปู่ย่า</span><span lang="en">Planning the next meeting</span></p>
+<p><span lang="th">กำหนดส่ง: 28 พฤศจิกายน</span><span lang="en">Due: 28 November</span></p></div></div>
+<section class="panel " data-state="share" aria-label="Share mode with one item peeked">
+<div class="cue"><span lang="th">โหมดแชร์ · ซ่อนพรีวิว · ความลับ 2 รายการ</span><span lang="en">Share mode · previews hidden · 2 secrets</span><span><span lang="th">⌃⇧⌘C ปิด</span><span lang="en">⌃⇧⌘C Turn off</span></span></div>
+<div class="panel-body">
+<div class="list">
+<div class="search focused"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"></circle>
+<path d="m10 10 4 4"></path></svg><span class=""><span lang="th">ค้นหา</span><span lang="en">Search</span></span></div>
+<div class="segments"><span class="current"><span lang="th">ทั้งหมด</span><span lang="en">All</span></span><span class=""><span lang="th">ข้อความ</span><span lang="en">Text</span></span><span class=""><span lang="th">รูปภาพ</span><span lang="en">Images</span></span><span class=""><span lang="th">ไฟล์</span><span lang="en">Files</span></span><span class=""><span lang="th">ความลับ</span><span lang="en">Secrets</span></span></div>
+<div class="rows">
+<div class="section"><span lang="th">ปักหมุด</span><span lang="en">Pinned</span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">ที่อยู่ส่งของ</span><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label">••••</span></span></span></div><span class="row-time"><span lang="th">3 ชม.</span><span lang="en">3 h</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">Zoom ID ทีม</span><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label">••••</span></span></span></div><span class="row-time"><span lang="th">2 ชม.</span><span lang="en">2 h</span></span></div>
+<div class="section"><span lang="th">ประวัติ</span><span lang="en">History</span></div>
+<div class="row selected"><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content" data-reveal-slot="row">สรุปประชุมวันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.</span></div><span class="row-time"><span lang="th">2 นาที</span><span lang="en">2 min</span></span><span class="static-timer row-timer" aria-hidden="true"></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Terminal placeholder"><title>Terminal</title><rect width="16" height="16" rx="4" fill="#59616b"></rect><path d="m4 5 3 3-3 3M9 11h3" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">AWS staging</span><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label"><span lang="th">•••• · 40 ตัว</span><span lang="en">•••• · 40 characters</span></span></span></span></div><span class="row-time"><span lang="th">5 นาที</span><span lang="en">5 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Safari placeholder"><title>Safari</title><rect width="16" height="16" rx="4" fill="#637e89"></rect><path d="M4 5h8M4 8h5M4 11h7" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label">••••</span></span></span></div><span class="row-time"><span lang="th">12 นาที</span><span lang="en">12 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Preview placeholder"><title>Preview</title><rect width="16" height="16" rx="4" fill="#81768f"></rect><path d="M4 4h8v8H4zM4 9h8M9 4v8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label">••••</span></span></span></div><span class="row-time"><span lang="th">20 นาที</span><span lang="en">20 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="1Password placeholder"><title>1Password</title><rect width="16" height="16" rx="4" fill="#69758b"></rect><path d="M5 4h6v8H5zM8 7v2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label"><span lang="th">•••• · 16 ตัว</span><span lang="en">•••• · 16 characters</span></span></span></span></div><span class="row-time"><span lang="th">31 นาที</span><span lang="en">31 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="TablePlus placeholder"><title>TablePlus</title><rect width="16" height="16" rx="4" fill="#6d8071"></rect><path d="M4 4h8v8H4zM4 7h8M7 4v8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content mono"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label">••••</span></span></span></div><span class="row-time"><span lang="th">1 ชม.</span><span lang="en">1 h</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Finder placeholder"><title>Finder</title><rect width="16" height="16" rx="4" fill="#76818d"></rect><path d="M4 6h8v6H4zM4 6V4h4l2 2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label">••••</span></span></span></div><span class="row-time"><span lang="th">2 ชม.</span><span lang="en">2 h</span></span></div></div></div>
+<div class="preview">
+<div class="preview-header">Notes · <span lang="th">2 นาที</span><span lang="en">2 min</span> · <span lang="th">126 ไบต์</span><span lang="en">126 B</span><span class="visibility-status"><span lang="th">แสดงอยู่ · 4 วิ</span><span lang="en">Visible · 4 s</span></span></div>
+<div class="preview-content" data-reveal-slot="preview"><p>สรุปประชุมวันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.</p></div><span class="static-timer preview-timer" aria-hidden="true"></span></div></div>
+<div class="footer"><span><b>↩</b> <span lang="th">วาง</span><span lang="en">Paste</span></span><span><b>⌘↩</b> <span lang="th">คัดลอก</span><span lang="en">Copy</span></span><span><b>⌘Y</b> <span lang="th">ดู</span><span lang="en">Reveal</span></span><span><b>⌥P</b> <span lang="th">ปักหมุด</span><span lang="en">Pin</span></span></div></section></div><figcaption><span lang="th">โหมดแชร์ — ดูหนึ่งรายการ</span><span lang="en">Share mode with one item peeked</span></figcaption></figure>
+
+<figure>
+<div class="scene">
+<div class="work" aria-hidden="true">
+<div class="work-title"><span class="traffic"><i></i><i></i><i></i></span>TextEdit — <span lang="th">บันทึกการประชุม</span><span lang="en">Meeting notes</span></div>
+<div class="document"><h2 class="document-title"><span lang="th">บันทึกวันจันทร์</span><span lang="en">Monday notes</span></h2><div class="work-sidebar"><p><span lang="th">เอกสาร</span><span lang="en">Documents</span></p><p><span lang="th">การประชุม</span><span lang="en">Meetings</span></p><p><span lang="th">กำหนดส่ง</span><span lang="en">Deadlines</span></p></div><div class="work-details"><h3 class="work-detail-title"><span lang="th">งานสัปดาห์นี้</span><span lang="en">This week</span></h3><p><span lang="th">จันทร์ · สรุปแผนงานและกำหนดส่ง</span><span lang="en">Monday · Review the plan and deadlines</span></p><p><span lang="th">อังคาร · ตรวจเอกสารฉบับร่าง</span><span lang="en">Tuesday · Review the document draft</span></p><p><span lang="th">พุธ · เตรียมหัวข้อสำหรับการประชุม</span><span lang="en">Wednesday · Prepare the meeting agenda</span></p><table><tr><th><span lang="th">งาน</span><span lang="en">Task</span></th><th><span lang="th">กำหนดส่ง</span><span lang="en">Due</span></th></tr><tr><td><span lang="th">ตรวจรายละเอียด</span><span lang="en">Review details</span></td><td>24 Nov</td></tr><tr><td><span lang="th">ส่งเอกสาร</span><span lang="en">Send document</span></td><td>28 Nov</td></tr></table></div>
+<p><span lang="th">น้ำปั่น · ญี่ปุ่น · ฎีกา · ปู่ย่า</span><span lang="en">Planning the next meeting</span></p>
+<p><span lang="th">กำหนดส่ง: 28 พฤศจิกายน</span><span lang="en">Due: 28 November</span></p></div></div>
+<section class="panel " data-state="empty" aria-label="Empty history">
+<div class="panel-body">
+<div class="list">
+<div class="search focused"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"></circle>
+<path d="m10 10 4 4"></path></svg><span class=""><span lang="th">ค้นหา</span><span lang="en">Search</span></span></div>
+<div class="segments"><span class="current"><span lang="th">ทั้งหมด</span><span lang="en">All</span></span><span class=""><span lang="th">ข้อความ</span><span lang="en">Text</span></span><span class=""><span lang="th">รูปภาพ</span><span lang="en">Images</span></span><span class=""><span lang="th">ไฟล์</span><span lang="en">Files</span></span><span class=""><span lang="th">ความลับ</span><span lang="en">Secrets</span></span></div>
+<div class="rows"><div class="empty">
+<div><h2><span lang="th">เริ่มจากคัดลอกข้อความ</span><span lang="en">Start by copying something</span></h2>
+<p><span lang="th">ข้อความ รูปภาพ และไฟล์ที่คัดลอก<br>จะปรากฏที่นี่</span><span lang="en">Copied text, images and files<br>will appear here.</span></p>
+<p><span lang="th">เปิด Clipnoir ด้วย ⇧⌘C</span><span lang="en">Open Clipnoir with ⇧⌘C</span></p></div></div></div></div>
+<div class="preview">
+<div class="preview-header"></div>
+<div class="preview-content"></div></div></div>
+<div class="footer"><span><b>↩</b> <span lang="th">วาง</span><span lang="en">Paste</span></span><span><b>⌘↩</b> <span lang="th">คัดลอก</span><span lang="en">Copy</span></span><span><b>⌘Y</b> <span lang="th">ดู</span><span lang="en">Reveal</span></span><span><b>⌥P</b> <span lang="th">ปักหมุด</span><span lang="en">Pin</span></span></div></section></div><figcaption><span lang="th">ประวัติว่าง</span><span lang="en">Empty history</span></figcaption></figure>
+
+<figure>
+<div class="scene">
+<div class="work" aria-hidden="true">
+<div class="work-title"><span class="traffic"><i></i><i></i><i></i></span>TextEdit — <span lang="th">บันทึกการประชุม</span><span lang="en">Meeting notes</span></div>
+<div class="document"><h2 class="document-title"><span lang="th">บันทึกวันจันทร์</span><span lang="en">Monday notes</span></h2><div class="work-sidebar"><p><span lang="th">เอกสาร</span><span lang="en">Documents</span></p><p><span lang="th">การประชุม</span><span lang="en">Meetings</span></p><p><span lang="th">กำหนดส่ง</span><span lang="en">Deadlines</span></p></div><div class="work-details"><h3 class="work-detail-title"><span lang="th">งานสัปดาห์นี้</span><span lang="en">This week</span></h3><p><span lang="th">จันทร์ · สรุปแผนงานและกำหนดส่ง</span><span lang="en">Monday · Review the plan and deadlines</span></p><p><span lang="th">อังคาร · ตรวจเอกสารฉบับร่าง</span><span lang="en">Tuesday · Review the document draft</span></p><p><span lang="th">พุธ · เตรียมหัวข้อสำหรับการประชุม</span><span lang="en">Wednesday · Prepare the meeting agenda</span></p><table><tr><th><span lang="th">งาน</span><span lang="en">Task</span></th><th><span lang="th">กำหนดส่ง</span><span lang="en">Due</span></th></tr><tr><td><span lang="th">ตรวจรายละเอียด</span><span lang="en">Review details</span></td><td>24 Nov</td></tr><tr><td><span lang="th">ส่งเอกสาร</span><span lang="en">Send document</span></td><td>28 Nov</td></tr></table></div>
+<p><span lang="th">น้ำปั่น · ญี่ปุ่น · ฎีกา · ปู่ย่า</span><span lang="en">Planning the next meeting</span></p>
+<p><span lang="th">กำหนดส่ง: 28 พฤศจิกายน</span><span lang="en">Due: 28 November</span></p></div></div>
+<section class="panel " data-state="access" aria-label="Accessibility not granted">
+<div class="banner"><span lang="th">อนุญาตการช่วยการเข้าถึงเพื่อวางอัตโนมัติ</span><span lang="en">Grant Accessibility to paste automatically</span><button type="button" aria-disabled="true"><span lang="th">เปิดการตั้งค่า</span><span lang="en">Open Settings</span></button></div>
+<div class="panel-body">
+<div class="list">
+<div class="search focused"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"></circle>
+<path d="m10 10 4 4"></path></svg><span class=""><span lang="th">ค้นหา</span><span lang="en">Search</span></span></div>
+<div class="segments"><span class="current"><span lang="th">ทั้งหมด</span><span lang="en">All</span></span><span class=""><span lang="th">ข้อความ</span><span lang="en">Text</span></span><span class=""><span lang="th">รูปภาพ</span><span lang="en">Images</span></span><span class=""><span lang="th">ไฟล์</span><span lang="en">Files</span></span><span class=""><span lang="th">ความลับ</span><span lang="en">Secrets</span></span></div>
+<div class="rows">
+<div class="section"><span lang="th">ปักหมุด</span><span lang="en">Pinned</span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">ที่อยู่ส่งของ</span><span class="row-content">99/1 ถ.สุขุมวิท แขวงคลองเตย กรุงเทพฯ 10110</span></div><span class="row-time"><span lang="th">3 ชม.</span><span lang="en">3 h</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">Zoom ID ทีม</span><span class="row-content">812 4471 0093</span></div><span class="row-time"><span lang="th">2 ชม.</span><span lang="en">2 h</span></span></div>
+<div class="section"><span lang="th">ประวัติ</span><span lang="en">History</span></div>
+<div class="row selected"><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">สรุปประชุมวันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.</span></div><span class="row-time"><span lang="th">2 นาที</span><span lang="en">2 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Terminal placeholder"><title>Terminal</title><rect width="16" height="16" rx="4" fill="#59616b"></rect><path d="m4 5 3 3-3 3M9 11h3" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">AWS staging</span><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label"><span lang="th">•••• · 40 ตัว</span><span lang="en">•••• · 40 characters</span></span></span></span></div><span class="row-time"><span lang="th">5 นาที</span><span lang="en">5 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Safari placeholder"><title>Safari</title><rect width="16" height="16" rx="4" fill="#637e89"></rect><path d="M4 5h8M4 8h5M4 11h7" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">https://github.com/yoswiroon/clipnoir</span></div><span class="row-time"><span lang="th">12 นาที</span><span lang="en">12 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Preview placeholder"><title>Preview</title><rect width="16" height="16" rx="4" fill="#81768f"></rect><path d="M4 4h8v8H4zM4 9h8M9 4v8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">Screenshot 1440 × 900</span></div><span class="row-time"><span lang="th">20 นาที</span><span lang="en">20 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="1Password placeholder"><title>1Password</title><rect width="16" height="16" rx="4" fill="#69758b"></rect><path d="M5 4h6v8H5zM8 7v2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label"><span lang="th">•••• · 16 ตัว</span><span lang="en">•••• · 16 characters</span></span></span></span></div><span class="row-time"><span lang="th">31 นาที</span><span lang="en">31 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="TablePlus placeholder"><title>TablePlus</title><rect width="16" height="16" rx="4" fill="#6d8071"></rect><path d="M4 4h8v8H4zM4 7h8M7 4v8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content mono">SELECT * FROM orders WHERE status = 'paid';</span></div><span class="row-time"><span lang="th">1 ชม.</span><span lang="en">1 h</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Finder placeholder"><title>Finder</title><rect width="16" height="16" rx="4" fill="#76818d"></rect><path d="M4 6h8v6H4zM4 6V4h4l2 2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">Q4-budget.xlsx</span></div><span class="row-time"><span lang="th">2 ชม.</span><span lang="en">2 h</span></span></div></div></div>
+<div class="preview">
+<div class="preview-header">Notes · <span lang="th">2 นาที</span><span lang="en">2 min</span> · <span lang="th">126 ไบต์</span><span lang="en">126 B</span></div>
+<div class="preview-content">
+<p>สรุปประชุมวันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.</p></div></div></div>
+<div class="footer"><span><b>↩</b> <span lang="th">คัดลอก</span><span lang="en">Copy</span></span><span><b>⌘Y</b> <span lang="th">ดู</span><span lang="en">Reveal</span></span><span><b>⌥P</b> <span lang="th">ปักหมุด</span><span lang="en">Pin</span></span></div></section></div><figcaption><span lang="th">ยังไม่ได้อนุญาตการช่วยการเข้าถึง</span><span lang="en">Accessibility not granted</span></figcaption></figure>
+
+<figure>
+<div class="scene">
+<div class="work" aria-hidden="true">
+<div class="work-title"><span class="traffic"><i></i><i></i><i></i></span>TextEdit — <span lang="th">บันทึกการประชุม</span><span lang="en">Meeting notes</span></div>
+<div class="document"><h2 class="document-title"><span lang="th">บันทึกวันจันทร์</span><span lang="en">Monday notes</span></h2><div class="work-sidebar"><p><span lang="th">เอกสาร</span><span lang="en">Documents</span></p><p><span lang="th">การประชุม</span><span lang="en">Meetings</span></p><p><span lang="th">กำหนดส่ง</span><span lang="en">Deadlines</span></p></div><div class="work-details"><h3 class="work-detail-title"><span lang="th">งานสัปดาห์นี้</span><span lang="en">This week</span></h3><p><span lang="th">จันทร์ · สรุปแผนงานและกำหนดส่ง</span><span lang="en">Monday · Review the plan and deadlines</span></p><p><span lang="th">อังคาร · ตรวจเอกสารฉบับร่าง</span><span lang="en">Tuesday · Review the document draft</span></p><p><span lang="th">พุธ · เตรียมหัวข้อสำหรับการประชุม</span><span lang="en">Wednesday · Prepare the meeting agenda</span></p><table><tr><th><span lang="th">งาน</span><span lang="en">Task</span></th><th><span lang="th">กำหนดส่ง</span><span lang="en">Due</span></th></tr><tr><td><span lang="th">ตรวจรายละเอียด</span><span lang="en">Review details</span></td><td>24 Nov</td></tr><tr><td><span lang="th">ส่งเอกสาร</span><span lang="en">Send document</span></td><td>28 Nov</td></tr></table></div>
+<p><span lang="th">น้ำปั่น · ญี่ปุ่น · ฎีกา · ปู่ย่า</span><span lang="en">Planning the next meeting</span></p>
+<p><span lang="th">กำหนดส่ง: 28 พฤศจิกายน</span><span lang="en">Due: 28 November</span></p></div></div>
+<section class="panel " data-state="image" aria-label="Image selected">
+<div class="panel-body">
+<div class="list">
+<div class="search focused"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"></circle>
+<path d="m10 10 4 4"></path></svg><span class=""><span lang="th">ค้นหา</span><span lang="en">Search</span></span></div>
+<div class="segments"><span class="current"><span lang="th">ทั้งหมด</span><span lang="en">All</span></span><span class=""><span lang="th">ข้อความ</span><span lang="en">Text</span></span><span class=""><span lang="th">รูปภาพ</span><span lang="en">Images</span></span><span class=""><span lang="th">ไฟล์</span><span lang="en">Files</span></span><span class=""><span lang="th">ความลับ</span><span lang="en">Secrets</span></span></div>
+<div class="rows">
+<div class="section"><span lang="th">ปักหมุด</span><span lang="en">Pinned</span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">ที่อยู่ส่งของ</span><span class="row-content">99/1 ถ.สุขุมวิท แขวงคลองเตย กรุงเทพฯ 10110</span></div><span class="row-time"><span lang="th">3 ชม.</span><span lang="en">3 h</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">Zoom ID ทีม</span><span class="row-content">812 4471 0093</span></div><span class="row-time"><span lang="th">2 ชม.</span><span lang="en">2 h</span></span></div>
+<div class="section"><span lang="th">ประวัติ</span><span lang="en">History</span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">สรุปประชุมวันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.</span></div><span class="row-time"><span lang="th">2 นาที</span><span lang="en">2 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Terminal placeholder"><title>Terminal</title><rect width="16" height="16" rx="4" fill="#59616b"></rect><path d="m4 5 3 3-3 3M9 11h3" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">AWS staging</span><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label"><span lang="th">•••• · 40 ตัว</span><span lang="en">•••• · 40 characters</span></span></span></span></div><span class="row-time"><span lang="th">5 นาที</span><span lang="en">5 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Safari placeholder"><title>Safari</title><rect width="16" height="16" rx="4" fill="#637e89"></rect><path d="M4 5h8M4 8h5M4 11h7" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">https://github.com/yoswiroon/clipnoir</span></div><span class="row-time"><span lang="th">12 นาที</span><span lang="en">12 min</span></span></div>
+<div class="row selected"><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Preview placeholder"><title>Preview</title><rect width="16" height="16" rx="4" fill="#81768f"></rect><path d="M4 4h8v8H4zM4 9h8M9 4v8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">Screenshot 1440 × 900</span></div><span class="row-time"><span lang="th">20 นาที</span><span lang="en">20 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="1Password placeholder"><title>1Password</title><rect width="16" height="16" rx="4" fill="#69758b"></rect><path d="M5 4h6v8H5zM8 7v2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label"><span lang="th">•••• · 16 ตัว</span><span lang="en">•••• · 16 characters</span></span></span></span></div><span class="row-time"><span lang="th">31 นาที</span><span lang="en">31 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="TablePlus placeholder"><title>TablePlus</title><rect width="16" height="16" rx="4" fill="#6d8071"></rect><path d="M4 4h8v8H4zM4 7h8M7 4v8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content mono">SELECT * FROM orders WHERE status = 'paid';</span></div><span class="row-time"><span lang="th">1 ชม.</span><span lang="en">1 h</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Finder placeholder"><title>Finder</title><rect width="16" height="16" rx="4" fill="#76818d"></rect><path d="M4 6h8v6H4zM4 6V4h4l2 2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">Q4-budget.xlsx</span></div><span class="row-time"><span lang="th">2 ชม.</span><span lang="en">2 h</span></span></div></div></div>
+<div class="preview">
+<div class="preview-header">Preview · <span lang="th">20 นาที</span><span lang="en">20 min</span> · 1440 × 900 · 248 KB</div>
+<div class="preview-content"><svg class="image-preview" viewBox="0 0 480 300" role="img" aria-label="Synthetic screenshot of a text document"><rect width="480" height="300" fill="var(--base)"></rect><rect x="32" y="24" width="416" height="252" rx="8" fill="var(--paper)" stroke="var(--line)"></rect>
+<path d="M32 56h416" stroke="var(--line)"></path><text x="48" y="46" fill="var(--muted)" font-size="12">Notes — Synthetic screenshot</text><text x="64" y="104" fill="var(--ink)" font-size="20">Monday meeting</text><text x="64" y="140" fill="var(--muted)" font-size="14">Deadline: 28 November</text>
+<path d="M64 168h240m-240 24h320m-320 24h280" stroke="var(--line)" stroke-width="6"></path></svg>
+<p class="asset-caption"><span lang="th">ภาพหน้าจอสมมติ · 1440 × 900</span><span lang="en">Synthetic screenshot · 1440 × 900</span></p></div></div></div>
+<div class="footer"><span><b>↩</b> <span lang="th">วาง</span><span lang="en">Paste</span></span><span><b>⌘↩</b> <span lang="th">คัดลอก</span><span lang="en">Copy</span></span><span><b>⌘Y</b> <span lang="th">ดู</span><span lang="en">Reveal</span></span><span><b>⌥P</b> <span lang="th">ปักหมุด</span><span lang="en">Pin</span></span></div></section></div><figcaption><span lang="th">เลือกรูปภาพ</span><span lang="en">Image selected</span></figcaption></figure>
+
+<figure>
+<div class="scene">
+<div class="work" aria-hidden="true">
+<div class="work-title"><span class="traffic"><i></i><i></i><i></i></span>TextEdit — <span lang="th">บันทึกการประชุม</span><span lang="en">Meeting notes</span></div>
+<div class="document"><h2 class="document-title"><span lang="th">บันทึกวันจันทร์</span><span lang="en">Monday notes</span></h2><div class="work-sidebar"><p><span lang="th">เอกสาร</span><span lang="en">Documents</span></p><p><span lang="th">การประชุม</span><span lang="en">Meetings</span></p><p><span lang="th">กำหนดส่ง</span><span lang="en">Deadlines</span></p></div><div class="work-details"><h3 class="work-detail-title"><span lang="th">งานสัปดาห์นี้</span><span lang="en">This week</span></h3><p><span lang="th">จันทร์ · สรุปแผนงานและกำหนดส่ง</span><span lang="en">Monday · Review the plan and deadlines</span></p><p><span lang="th">อังคาร · ตรวจเอกสารฉบับร่าง</span><span lang="en">Tuesday · Review the document draft</span></p><p><span lang="th">พุธ · เตรียมหัวข้อสำหรับการประชุม</span><span lang="en">Wednesday · Prepare the meeting agenda</span></p><table><tr><th><span lang="th">งาน</span><span lang="en">Task</span></th><th><span lang="th">กำหนดส่ง</span><span lang="en">Due</span></th></tr><tr><td><span lang="th">ตรวจรายละเอียด</span><span lang="en">Review details</span></td><td>24 Nov</td></tr><tr><td><span lang="th">ส่งเอกสาร</span><span lang="en">Send document</span></td><td>28 Nov</td></tr></table></div>
+<p><span lang="th">น้ำปั่น · ญี่ปุ่น · ฎีกา · ปู่ย่า</span><span lang="en">Planning the next meeting</span></p>
+<p><span lang="th">กำหนดส่ง: 28 พฤศจิกายน</span><span lang="en">Due: 28 November</span></p></div></div>
+<section class="panel " data-state="file" aria-label="File selected">
+<div class="panel-body">
+<div class="list">
+<div class="search focused"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"></circle>
+<path d="m10 10 4 4"></path></svg><span class=""><span lang="th">ค้นหา</span><span lang="en">Search</span></span></div>
+<div class="segments"><span class="current"><span lang="th">ทั้งหมด</span><span lang="en">All</span></span><span class=""><span lang="th">ข้อความ</span><span lang="en">Text</span></span><span class=""><span lang="th">รูปภาพ</span><span lang="en">Images</span></span><span class=""><span lang="th">ไฟล์</span><span lang="en">Files</span></span><span class=""><span lang="th">ความลับ</span><span lang="en">Secrets</span></span></div>
+<div class="rows">
+<div class="section"><span lang="th">ปักหมุด</span><span lang="en">Pinned</span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">ที่อยู่ส่งของ</span><span class="row-content">99/1 ถ.สุขุมวิท แขวงคลองเตย กรุงเทพฯ 10110</span></div><span class="row-time"><span lang="th">3 ชม.</span><span lang="en">3 h</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">Zoom ID ทีม</span><span class="row-content">812 4471 0093</span></div><span class="row-time"><span lang="th">2 ชม.</span><span lang="en">2 h</span></span></div>
+<div class="section"><span lang="th">ประวัติ</span><span lang="en">History</span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">สรุปประชุมวันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.</span></div><span class="row-time"><span lang="th">2 นาที</span><span lang="en">2 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Terminal placeholder"><title>Terminal</title><rect width="16" height="16" rx="4" fill="#59616b"></rect><path d="m4 5 3 3-3 3M9 11h3" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">AWS staging</span><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label"><span lang="th">•••• · 40 ตัว</span><span lang="en">•••• · 40 characters</span></span></span></span></div><span class="row-time"><span lang="th">5 นาที</span><span lang="en">5 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Safari placeholder"><title>Safari</title><rect width="16" height="16" rx="4" fill="#637e89"></rect><path d="M4 5h8M4 8h5M4 11h7" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">https://github.com/yoswiroon/clipnoir</span></div><span class="row-time"><span lang="th">12 นาที</span><span lang="en">12 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Preview placeholder"><title>Preview</title><rect width="16" height="16" rx="4" fill="#81768f"></rect><path d="M4 4h8v8H4zM4 9h8M9 4v8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">Screenshot 1440 × 900</span></div><span class="row-time"><span lang="th">20 นาที</span><span lang="en">20 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="1Password placeholder"><title>1Password</title><rect width="16" height="16" rx="4" fill="#69758b"></rect><path d="M5 4h6v8H5zM8 7v2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label"><span lang="th">•••• · 16 ตัว</span><span lang="en">•••• · 16 characters</span></span></span></span></div><span class="row-time"><span lang="th">31 นาที</span><span lang="en">31 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="TablePlus placeholder"><title>TablePlus</title><rect width="16" height="16" rx="4" fill="#6d8071"></rect><path d="M4 4h8v8H4zM4 7h8M7 4v8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content mono">SELECT * FROM orders WHERE status = 'paid';</span></div><span class="row-time"><span lang="th">1 ชม.</span><span lang="en">1 h</span></span></div>
+<div class="row selected"><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Finder placeholder"><title>Finder</title><rect width="16" height="16" rx="4" fill="#76818d"></rect><path d="M4 6h8v6H4zM4 6V4h4l2 2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">Q4-budget.xlsx</span></div><span class="row-time"><span lang="th">2 ชม.</span><span lang="en">2 h</span></span></div></div></div>
+<div class="preview">
+<div class="preview-header">Finder · <span lang="th">2 ชม.</span><span lang="en">2 h</span> · 84 KB</div>
+<div class="preview-content">
+<div class="file"><svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M8 2h22l12 12v48H8zM30 2v14h12M16 28h18M16 36h18M16 44h18M24 24v24"></path></svg>
+<div>
+<div class="file-name">Q4-budget.xlsx</div>
+<div class="asset-caption"><span lang="th">ไฟล์สเปรดชีต</span><span lang="en">Spreadsheet</span></div></div></div><dl><dt><span lang="th">ตำแหน่ง</span><span lang="en">Location</span></dt><dd>~/Documents/Q4-budget.xlsx</dd><dt><span lang="th">ขนาด</span><span lang="en">Size</span></dt><dd>84 KB</dd></dl></div></div></div>
+<div class="footer"><span><b>↩</b> <span lang="th">วาง</span><span lang="en">Paste</span></span><span><b>⌘↩</b> <span lang="th">คัดลอก</span><span lang="en">Copy</span></span><span><b>⌘Y</b> <span lang="th">ดู</span><span lang="en">Reveal</span></span><span><b>⌥P</b> <span lang="th">ปักหมุด</span><span lang="en">Pin</span></span></div></section></div><figcaption><span lang="th">เลือกไฟล์</span><span lang="en">File selected</span></figcaption></figure>
+
+<figure>
+<div class="scene">
+<div class="work" aria-hidden="true">
+<div class="work-title"><span class="traffic"><i></i><i></i><i></i></span>TextEdit — <span lang="th">บันทึกการประชุม</span><span lang="en">Meeting notes</span></div>
+<div class="document"><h2 class="document-title"><span lang="th">บันทึกวันจันทร์</span><span lang="en">Monday notes</span></h2><div class="work-sidebar"><p><span lang="th">เอกสาร</span><span lang="en">Documents</span></p><p><span lang="th">การประชุม</span><span lang="en">Meetings</span></p><p><span lang="th">กำหนดส่ง</span><span lang="en">Deadlines</span></p></div><div class="work-details"><h3 class="work-detail-title"><span lang="th">งานสัปดาห์นี้</span><span lang="en">This week</span></h3><p><span lang="th">จันทร์ · สรุปแผนงานและกำหนดส่ง</span><span lang="en">Monday · Review the plan and deadlines</span></p><p><span lang="th">อังคาร · ตรวจเอกสารฉบับร่าง</span><span lang="en">Tuesday · Review the document draft</span></p><p><span lang="th">พุธ · เตรียมหัวข้อสำหรับการประชุม</span><span lang="en">Wednesday · Prepare the meeting agenda</span></p><table><tr><th><span lang="th">งาน</span><span lang="en">Task</span></th><th><span lang="th">กำหนดส่ง</span><span lang="en">Due</span></th></tr><tr><td><span lang="th">ตรวจรายละเอียด</span><span lang="en">Review details</span></td><td>24 Nov</td></tr><tr><td><span lang="th">ส่งเอกสาร</span><span lang="en">Send document</span></td><td>28 Nov</td></tr></table></div>
+<p><span lang="th">น้ำปั่น · ญี่ปุ่น · ฎีกา · ปู่ย่า</span><span lang="en">Planning the next meeting</span></p>
+<p><span lang="th">กำหนดส่ง: 28 พฤศจิกายน</span><span lang="en">Due: 28 November</span></p></div></div>
+<section class="panel solid-demo" data-state="solid" aria-label="Reduce Transparency">
+<div class="panel-body">
+<div class="list">
+<div class="search focused"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"></circle>
+<path d="m10 10 4 4"></path></svg><span class=""><span lang="th">ค้นหา</span><span lang="en">Search</span></span></div>
+<div class="segments"><span class="current"><span lang="th">ทั้งหมด</span><span lang="en">All</span></span><span class=""><span lang="th">ข้อความ</span><span lang="en">Text</span></span><span class=""><span lang="th">รูปภาพ</span><span lang="en">Images</span></span><span class=""><span lang="th">ไฟล์</span><span lang="en">Files</span></span><span class=""><span lang="th">ความลับ</span><span lang="en">Secrets</span></span></div>
+<div class="rows">
+<div class="section"><span lang="th">ปักหมุด</span><span lang="en">Pinned</span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">ที่อยู่ส่งของ</span><span class="row-content">99/1 ถ.สุขุมวิท แขวงคลองเตย กรุงเทพฯ 10110</span></div><span class="row-time"><span lang="th">3 ชม.</span><span lang="en">3 h</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">Zoom ID ทีม</span><span class="row-content">812 4471 0093</span></div><span class="row-time"><span lang="th">2 ชม.</span><span lang="en">2 h</span></span></div>
+<div class="section"><span lang="th">ประวัติ</span><span lang="en">History</span></div>
+<div class="row selected"><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Notes placeholder"><title>Notes</title><rect width="16" height="16" rx="4" fill="#877969"></rect><path d="M4 5h8M4 8h8M4 11h5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">สรุปประชุมวันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.</span></div><span class="row-time"><span lang="th">2 นาที</span><span lang="en">2 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Terminal placeholder"><title>Terminal</title><rect width="16" height="16" rx="4" fill="#59616b"></rect><path d="m4 5 3 3-3 3M9 11h3" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-label">AWS staging</span><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label"><span lang="th">•••• · 40 ตัว</span><span lang="en">•••• · 40 characters</span></span></span></span></div><span class="row-time"><span lang="th">5 นาที</span><span lang="en">5 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Safari placeholder"><title>Safari</title><rect width="16" height="16" rx="4" fill="#637e89"></rect><path d="M4 5h8M4 8h5M4 11h7" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">https://github.com/yoswiroon/clipnoir</span></div><span class="row-time"><span lang="th">12 นาที</span><span lang="en">12 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Preview placeholder"><title>Preview</title><rect width="16" height="16" rx="4" fill="#81768f"></rect><path d="M4 4h8v8H4zM4 9h8M9 4v8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">Screenshot 1440 × 900</span></div><span class="row-time"><span lang="th">20 นาที</span><span lang="en">20 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="1Password placeholder"><title>1Password</title><rect width="16" height="16" rx="4" fill="#69758b"></rect><path d="M5 4h6v8H5zM8 7v2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content"><span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label"><span lang="th">•••• · 16 ตัว</span><span lang="en">•••• · 16 characters</span></span></span></span></div><span class="row-time"><span lang="th">31 นาที</span><span lang="en">31 min</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="TablePlus placeholder"><title>TablePlus</title><rect width="16" height="16" rx="4" fill="#6d8071"></rect><path d="M4 4h8v8H4zM4 7h8M7 4v8" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content mono">SELECT * FROM orders WHERE status = 'paid';</span></div><span class="row-time"><span lang="th">1 ชม.</span><span lang="en">1 h</span></span></div>
+<div class="row "><svg class="icon" viewBox="0 0 16 16" role="img" aria-label="Finder placeholder"><title>Finder</title><rect width="16" height="16" rx="4" fill="#76818d"></rect><path d="M4 6h8v6H4zM4 6V4h4l2 2" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div class="row-main"><span class="row-content">Q4-budget.xlsx</span></div><span class="row-time"><span lang="th">2 ชม.</span><span lang="en">2 h</span></span></div></div></div>
+<div class="preview">
+<div class="preview-header">Notes · <span lang="th">2 นาที</span><span lang="en">2 min</span> · <span lang="th">126 ไบต์</span><span lang="en">126 B</span></div>
+<div class="preview-content">
+<p>สรุปประชุมวันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.</p></div></div></div>
+<div class="footer"><span><b>↩</b> <span lang="th">วาง</span><span lang="en">Paste</span></span><span><b>⌘↩</b> <span lang="th">คัดลอก</span><span lang="en">Copy</span></span><span><b>⌘Y</b> <span lang="th">ดู</span><span lang="en">Reveal</span></span><span><b>⌥P</b> <span lang="th">ปักหมุด</span><span lang="en">Pin</span></span></div></section></div><figcaption><span lang="th">ลดความโปร่งใส</span><span lang="en">Reduce Transparency</span></figcaption></figure></main>
+<script>
+const root=document.documentElement;
+function syncTheme(){const theme=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.querySelectorAll('button[data-theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===theme));}
+document.querySelectorAll('button[data-theme],button[data-lang]').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.theme?'theme':'lang';root.dataset[key]=b.dataset[key];if(key==='lang'){root.lang=b.dataset.lang;document.querySelectorAll('button[data-lang]').forEach(x=>x.setAttribute('aria-pressed',x===b));}syncTheme();}));
+syncTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTheme);
+for(const [id,query,on,off] of [['transparency','prefers-reduced-transparency: reduce','reduce','normal'],['contrast','prefers-contrast: more','more','normal'],['motion','prefers-reduced-motion: reduce','reduce','normal']]){const field=document.getElementById(id),media=matchMedia('('+query+')');field.checked=media.matches;media.addEventListener('change',()=>{if(!root.dataset[id])field.checked=media.matches});field.addEventListener('change',()=>root.dataset[id]=field.checked?on:off);}
+
+// Only synthetic fixtures. Static revealed frames stay frozen until replayed.
+const originals=new WeakMap(),timers=new WeakMap();
+let activePanel=document.querySelector('[data-state=secret]');
+const secretPanel=activePanel;
+function status(seconds){return '<span lang="th">แสดงอยู่ · '+seconds+' วิ</span><span lang="en">Visible · '+seconds+' s</span>';}
+function hide(panel){
+ clearInterval(timers.get(panel));
+ panel.querySelectorAll('[data-reveal-slot]').forEach(slot=>{
+  slot.classList.remove('revealing');
+  if(originals.has(slot))slot.innerHTML=originals.get(slot);
+ });
+ panel.querySelectorAll('.timer,.static-timer,.visibility-status').forEach(n=>n.remove());
+ if(panel.dataset.state==='revealed'||panel.dataset.state==='share')panel.querySelector('.preview-content').classList.add('masked-preview');
+ panel.dataset.revealed='false';
+}
+function reveal(panel){
+ hide(panel);panel.dataset.revealed='true';
+ const isSecret=panel.dataset.state!=='share';
+ panel.querySelectorAll('[data-reveal-slot]').forEach(slot=>{
+  if(!originals.has(slot))originals.set(slot,slot.innerHTML);
+  slot.replaceChildren();
+  const value=document.createElement('span');
+  value.className='revealed-copy'+(isSecret?' mono':'');
+  value.textContent=isSecret?'DEMO-ONLY-'+'0'.repeat(30):'สรุปประชุมวันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.';
+  slot.classList.add('revealing');slot.append(value);
+  const frost=document.createElement('span');frost.className='defrost-overlay';
+  frost.setAttribute('aria-hidden','true');frost.innerHTML=originals.get(slot);slot.append(frost);
+  setTimeout(()=>frost.remove(),180);
+ });
+ const lines=[];
+ for(const [target,placement] of [[panel.querySelector('.row.selected'),'row-timer'],[panel.querySelector('.preview'),'preview-timer']]){
+  const line=document.createElement('span');line.className='timer '+placement;
+  line.setAttribute('aria-hidden','true');target.append(line);lines.push(line);
+ }
+ const count=document.createElement('span');count.className='visibility-status';
+ panel.querySelector('.preview-header').append(count);
+ const start=performance.now();
+ function tick(){
+  const left=Math.max(0,5-(performance.now()-start)/1000);
+  count.innerHTML=status(Math.ceil(left));
+  if(root.dataset.motion==='reduce'||(!root.dataset.motion&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+   lines.forEach(line=>line.style.transform='scaleX('+(Math.ceil(left)/5)+')');
+  }
+  if(left<=0)hide(panel);
+ }
+ tick();timers.set(panel,setInterval(tick,100));
+}
+// Store only decoys as the return state for the two static revealed snapshots.
+const revealedPanel=document.querySelector('[data-state=revealed]');
+const revealedRow=revealedPanel.querySelector('[data-reveal-slot=row]');
+originals.set(revealedRow,secretPanel.querySelector('[data-reveal-slot=row]').innerHTML);
+const revealedPreview=revealedPanel.querySelector('.preview-content');
+revealedPreview.dataset.revealSlot='preview';
+originals.set(revealedPreview,secretPanel.querySelector('[data-reveal-slot=preview]').innerHTML);
+const shared=document.querySelector('[data-state=share] [data-reveal-slot=row]');
+originals.set(shared,'<span class="frost"><span class="decoy" aria-hidden="true">xx xxxx xxx xxxxxx xxxx xxxxx</span><span class="mask-label">••••</span></span>');
+const sharedPreview=document.querySelector('[data-state=share] [data-reveal-slot=preview]');
+originals.set(sharedPreview,"<div>\n<div class=\"frost-pane\">\n<div class=\"pane-decoys\" aria-hidden=\"true\">xxxxxxx xxxxxxxx xxxxx<br>xxxx xxxxxxxx xxxxxx<br>xxxxxxx xxxx xxxxxxxx<br>xxxxx xxxxxxxx xxx xxxxx<br>xxxxxxx xxxxx xxxxxxxx<br>xxxx xxxxxxxx xxxxxx<br>xxxxxxx xxxx xxxxxxxx<br>xxxxx xxxxxxxx xxx xxxxx</div>\n<div class=\"veil-copy\"><h2><span lang=\"th\">ซ่อนพรีวิวระหว่างแชร์จอ</span><span lang=\"en\">Previews hidden while sharing</span></h2>\n<p><span lang=\"th\">ป้ายชื่อ ชื่อแอป และเวลายังมองเห็นได้</span><span lang=\"en\">Labels, app names and times stay visible.</span></p>\n<p><span lang=\"th\">ดูทีละรายการได้ 5 วินาที</span><span lang=\"en\">Reveal one item for 5 seconds.</span></p><button class=\"try\" type=\"button\"><span lang=\"th\">แสดง</span><span lang=\"en\">Reveal</span></button><span class=\"key-hint\">⌘Y</span></div></div></div>");
+document.querySelectorAll('[data-state=secret],[data-state=share],[data-state=revealed]').forEach(panel=>{
+ panel.addEventListener('click',e=>{activePanel=panel;if(e.target.closest('.try'))reveal(panel)});
+ panel.addEventListener('focusin',()=>activePanel=panel);
+});
+document.addEventListener('keydown',e=>{
+ if(e.metaKey&&e.code==='KeyY'){e.preventDefault();reveal(activePanel)}
+ if(e.code==='Escape')hide(activePanel);
+});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)document.querySelectorAll('[data-revealed=true]').forEach(hide);
+});
+</script></body></html>

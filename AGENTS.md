@@ -2,6 +2,7 @@
 
 Native macOS clipboard manager that hides secrets from screen shares.
 **`docs/SPEC.md` is the source of truth.** Read the sections your task cites before writing code. If the spec and a task brief disagree, stop and report it — don't guess.
+For any UI work, also follow **`DESIGN.md`** (visual system: tokens, components, rules) and match the approved mocks in `design/mocks/`.
 
 ## How work arrives
 - Tasks come as briefs in `.handoff/<id>.md` (written by the lead agent, Claude Code). Do exactly the brief's scope; note anything else you notice under "Follow-ups" in your report instead of doing it.
