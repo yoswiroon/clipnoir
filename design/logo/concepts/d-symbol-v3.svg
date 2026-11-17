@@ -1,0 +1,8 @@
+<!-- Privacy blinds v3. Grid 4 units; concentric C contours centred (128,128), outer radius 104 and counter radius 64, with right opening between y=64 and 192. Intersect that C with five equal 32-unit horizontal bands separated by 12-unit gaps, y=24,68,112,156,200. Every exposed side is an exact circular arc, not a square step; circle intersections rounded to two decimals. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir D revised concept">
+  <path fill="#000000" fill-rule="evenodd" d="M128 24 A104 104 0 0 1 203.05 56 H52.95 A104 104 0 0 1 128 24 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M43.05 68 A104 104 0 0 0 27.84 100 H70.45 A64 64 0 0 1 105.73 68 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M25.24 112 A104 104 0 0 0 25.24 144 H66.03 A64 64 0 0 1 66.03 112 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M27.84 156 A104 104 0 0 0 43.05 188 H105.73 A64 64 0 0 1 70.45 156 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M52.95 200 H203.05 A104 104 0 0 1 128 232 A104 104 0 0 1 52.95 200 Z"/>
+</svg>

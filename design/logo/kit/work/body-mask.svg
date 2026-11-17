@@ -1,0 +1,4 @@
+<!-- Reference alpha silhouette: opaque 824-square continuous-corner body at (100,100), corner module 185; no shadows. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Clipnoir">
+<path fill="#ffffff" fill-rule="evenodd" d="M285 100 H739 C776.00 100.00 850.00 100.00 887.00 137.00 C924.00 174.00 924.00 248.00 924.00 285.00 V739 C924.00 776.00 924.00 850.00 887.00 887.00 C850.00 924.00 776.00 924.00 739.00 924.00 H285 C248.00 924.00 174.00 924.00 137.00 887.00 C100.00 850.00 100.00 776.00 100.00 739.00 V285 C100.00 248.00 100.00 174.00 137.00 137.00 C174.00 100.00 248.00 100.00 285.00 100.00 Z"/>
+</svg>

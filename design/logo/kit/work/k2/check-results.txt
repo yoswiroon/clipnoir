@@ -1,0 +1,22 @@
+appicon/appicon-1024.png: 1024x1024, exterior zero/interior opaque/AA edge only PASS
+appicon/Clipnoir.iconset/icon_32x32@2x.png: 64x64, exterior zero/interior opaque/AA edge only PASS
+appicon/Clipnoir.iconset/icon_128x128.png: 128x128, exterior zero/interior opaque/AA edge only PASS
+appicon/Clipnoir.iconset/icon_256x256@2x.png: 512x512, exterior zero/interior opaque/AA edge only PASS
+appicon/Clipnoir.iconset/icon_32x32.png: 32x32, exterior zero/interior opaque/AA edge only PASS
+appicon/Clipnoir.iconset/icon_512x512.png: 512x512, exterior zero/interior opaque/AA edge only PASS
+appicon/Clipnoir.iconset/icon_16x16.png: 16x16, exterior zero/interior opaque/AA edge only PASS
+appicon/Clipnoir.iconset/icon_16x16@2x.png: 32x32, exterior zero/interior opaque/AA edge only PASS
+appicon/Clipnoir.iconset/icon_128x128@2x.png: 256x256, exterior zero/interior opaque/AA edge only PASS
+appicon/Clipnoir.iconset/icon_512x512@2x.png: 1024x1024, exterior zero/interior opaque/AA edge only PASS
+appicon/Clipnoir.iconset/icon_256x256.png: 256x256, exterior zero/interior opaque/AA edge only PASS
+web/apple-touch-icon.png: 180x180, exterior zero/interior opaque/AA edge only PASS
+web/icon-192.png: 192x192, exterior zero/interior opaque/AA edge only PASS
+web/icon-512.png: 512x512, exterior zero/interior opaque/AA edge only PASS
+web/maskable-512.png: 512-square fully opaque PASS
+web favicon PNGs: exact 16/32/48 dimensions and transparent silhouette PASS
+ICNS: eight typed PNG chunks plus legacy 16/32 RGB+alpha chunks; valid size/header; native iconutil decode reproduced all ten RGBA images exactly PASS (iconutil encoding FAILED)
+K1: all 37 files preserved, six moved with identical bytes PASS
+Concepts: 128 files byte-identical, no additions/removals PASS
+DESIGN.md: exactly one authorized brand-exception line added PASS
+Wordmarks: no live text; K1 lowercase paths unchanged; horizontal alias is wordmark only PASS
+Adaptive SVG: light/dark CSS and amber dots present; browser execution still needs GUI verification

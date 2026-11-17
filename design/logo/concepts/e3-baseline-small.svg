@@ -1,0 +1,5 @@
+<!-- Baseline C. Grid 4 units, plus 5-unit rightward optical correction and 8-unit vertical correction. Upper circular corner radii 104/64; lower circular corner radii 56/16; stroke 40. Lower arc ends horizontally at x=85. 2 baseline dots radius 22, diameter 10.00 percent above stroke, clear gaps 24 including the transition from solid to first dot. Outer bounds centre x=133. No circular dot trail. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir e3-baseline-small">
+  <path fill="#000000" fill-rule="evenodd" d="M 133 32 H 237 V 72 H 133 A 64 64 0 0 0 69 136 V 160 A 16 16 0 0 0 85 176 V 216 A 56 56 0 0 1 29 160 V 136 A 104 104 0 0 1 133 32 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M109.00 196.00 A22 22 0 1 1 153.00 196.00 A22 22 0 1 1 109.00 196.00 Z M177.00 196.00 A22 22 0 1 1 221.00 196.00 A22 22 0 1 1 177.00 196.00 Z"/>
+</svg>

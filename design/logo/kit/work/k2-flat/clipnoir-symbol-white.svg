@@ -1,0 +1,5 @@
+<!-- Approved E4-arc-32 reversed, no redesign. Centreline radius 88, stroke 31.04 (3 percent reduction), outer/inner radii 103.52/72.48; dot diameter 32.98 (3 percent reduction). Centres and terminal angles preserved. Never rotate or animate the glyph as a loop. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir">
+<path fill="#ffffff" fill-rule="evenodd" d="M 218.59 53.16 A 103.52 103.52 0 0 0 72.19 199.56 L 94.14 177.61 A 72.48 72.48 0 0 1 196.64 75.11 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 95.49 207.77 A 16.49 16.49 0 1 1 128.47 207.77 A 16.49 16.49 0 1 1 95.49 207.77 Z M 146.21 212.64 A 16.49 16.49 0 1 1 179.19 212.64 A 16.49 16.49 0 1 1 146.21 212.64 Z M 191.12 188.59 A 16.49 16.49 0 1 1 224.1 188.59 A 16.49 16.49 0 1 1 191.12 188.59 Z"/>
+</svg>

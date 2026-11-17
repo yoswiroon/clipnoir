@@ -1,0 +1,5 @@
+<!-- Turned corner v3. Grid 4 units; portrait note width 176 and height 208, exterior radius 24, counter radius 8, face frame 16. Solid black fold spans 68 units (38.6 percent of note width), hinge exactly 45 degrees. The underside extends into the face with a radius-24 curled bottom edge, ending at y=116. One 64 by 16 text line. Fold and frame are united; counter cannot cut through the black flap. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir F revised concept">
+  <path fill="#000000" fill-rule="evenodd" d="M64 24 H148 L216 92 V208 A24 24 0 0 1 192 232 H64 A24 24 0 0 1 40 208 V48 A24 24 0 0 1 64 24 Z M64 40 H148 V92 A24 24 0 0 0 172 116 H200 V208 A8 8 0 0 1 192 216 H64 A8 8 0 0 1 56 208 V48 A8 8 0 0 1 64 40 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M80 152 H144 V168 H80 Z"/>
+</svg>

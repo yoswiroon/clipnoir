@@ -1,0 +1,4 @@
+<!-- Eclipse C v1. Grid 8 units; outer disc centre (128,128), radius 104; subtracted disc centre (144,128), radius 80. Horizontal terminal cuts at y=56 and 200 blunt the crescent tips; arc intersections rounded to two decimals. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <path fill="#000000" fill-rule="evenodd" d="M203.05 56 A104 104 0 1 0 203.05 200 H178.87 A80 80 0 1 1 178.87 56 Z"/>
+</svg>

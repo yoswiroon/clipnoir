@@ -1,0 +1,5 @@
+<!-- C into dots v2. Grid 4 units for radii; centre (128,128), centreline radius 88, solid radii 104/72. Solid starts -45 degrees and ends 180 degrees; four radius-16 dots at 150,115,80,45 degrees, equally spaced by 35 degrees. Last dot mirrors the upper terminal. Polar coordinates rounded to two decimals. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir concept E">
+  <path fill="#000000" fill-rule="evenodd" d="M201.54 54.46 A104 104 0 0 0 24.00 128.00 L56.00 128.00 A72 72 0 0 1 178.91 77.09 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M35.79 172.00 A16 16 0 1 1 67.79 172.00 A16 16 0 1 1 35.79 172.00 Z M74.81 207.76 A16 16 0 1 1 106.81 207.76 A16 16 0 1 1 74.81 207.76 Z M127.28 214.66 A16 16 0 1 1 159.28 214.66 A16 16 0 1 1 127.28 214.66 Z M174.23 190.23 A16 16 0 1 1 206.23 190.23 A16 16 0 1 1 174.23 190.23 Z"/>
+</svg>

@@ -1,0 +1,4 @@
+<!-- Eclipse C v2. Grid 8 units; outer disc centre (144,128), radius 104; removed disc centre (152,128), radius 72. Horizontal terminal cuts at y=64 and 192; 16-unit rightward optical correction. Arc intersections rounded to two decimals. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir C concept">
+  <path fill="#000000" fill-rule="evenodd" d="M225.98 64 A104 104 0 1 0 225.98 192 H184.98 A72 72 0 1 1 184.98 64 Z"/>
+</svg>

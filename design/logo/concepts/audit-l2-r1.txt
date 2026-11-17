@@ -1,0 +1,30 @@
+
+=== d-symbol-v3.svg  (1083 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 23
+margins L24.0 R52.9 T24.0 B24.0 · bbox fill 0.568
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [off-centre-x] Horizontal margins differ (left 24.0, right 52.9). Intentional optical centring? Otherwise centre it.
+production-readiness score: 98/100 (heuristic)
+
+=== f-symbol-v3.svg  (855 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 25
+margins L40.0 R40.0 T24.0 B24.0 · bbox fill 0.559
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 99/100 (heuristic)
+
+=== d-small.svg  (911 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 18
+margins L24.3 R46.0 T24.0 B24.0 · bbox fill 0.589
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [off-centre-x] Horizontal margins differ (left 24.3, right 46.0). Intentional optical centring? Otherwise centre it.
+production-readiness score: 98/100 (heuristic)
+
+=== f-small.svg  (724 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 25
+margins L40.0 R40.0 T24.0 B24.0 · bbox fill 0.559
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 99/100 (heuristic)

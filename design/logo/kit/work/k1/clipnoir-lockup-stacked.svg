@@ -1,0 +1,13 @@
+<!-- Original path-built Clipnoir: capital C only. Cap height 128 (y32-160), x-height 96 (y64-160), descender 32; nominal stroke 20; circular C radii 64/44, bowls 48/28. Two i tittles diameter 21.25, matching symbol dot/stroke ratio 34/32. Optical origins C0 l132 i170 p210 n324 o426 i542 r582; 20-unit straight stem gaps are opened in lip and ir; round p/n/o neighbours sit closer. No font was used. Symbol scale 0.75, visible height/cap ratio 1.214; centred over wordmark. Wordmark baseline y336, descender y368; about 34 source-layout units between symbol bottom and cap top. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 648 392" role="img" aria-label="Clipnoir">
+<path fill="#000000" fill-rule="evenodd" d="M 392.2 41.62 A 78 78 0 0 0 281.89 151.93 L 298.86 134.95 A 54 54 0 0 1 375.23 58.59 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 299.24 157.83 A 12.75 12.75 0 1 1 324.74 157.83 A 12.75 12.75 0 1 1 299.24 157.83 Z M 337.27 161.48 A 12.75 12.75 0 1 1 362.77 161.48 A 12.75 12.75 0 1 1 337.27 161.48 Z M 370.96 143.44 A 12.75 12.75 0 1 1 396.46 143.44 A 12.75 12.75 0 1 1 370.96 143.44 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 109.25 226.75 A 64 64 0 1 0 109.25 317.25 L 95.11 303.11 A 44 44 0 1 1 95.11 240.89 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 132 208 H 152 V 336 H 132 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 170 240 H 190 V 336 H 170 Z M 169.38 216 A 10.62 10.62 0 1 1 190.62 216 A 10.62 10.62 0 1 1 169.38 216 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 542 240 H 562 V 336 H 542 Z M 541.38 216 A 10.62 10.62 0 1 1 562.62 216 A 10.62 10.62 0 1 1 541.38 216 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 210 240 H 230 V 249.01 A 48 48 0 1 1 230 326.99 V 368 H 210 Z M 230 288 A 28 28 0 1 1 286 288 A 28 28 0 1 1 230 288 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 324 336 V 240 H 344 V 246.22 A 42 42 0 0 1 408 282 V 336 H 388 V 282 A 22 22 0 0 0 344 282 V 336 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 426 288 A 48 48 0 1 1 522 288 A 48 48 0 1 1 426 288 Z M 446 288 A 28 28 0 1 1 502 288 A 28 28 0 1 1 446 288 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 582 336 V 240 H 602 V 246.22 A 42 42 0 0 1 640 243.17 V 266.9 A 22 22 0 0 0 602 282 V 336 Z"/>
+</svg>

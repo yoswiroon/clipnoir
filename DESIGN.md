@@ -210,6 +210,7 @@ A cool, nearly colorless neutral ramp with two signal colors that never trade jo
 
 ### Named Rules
 **The One Job Rule.** The accent marks selection and focus only; amber marks share mode only. Neither appears as decoration, as a status color for anything else, or on each other's surfaces.
+**Brand exception (2026-11-17).** The approved noir-amber app icon and brand artwork may use share-amber dots decoratively; the One Job Rule remains unchanged for app UI, where amber means share mode only.
 
 **The Share Mode Wins Rule.** When share mode and paused are both on, the menu bar icon shows share mode (amber, full opacity), never the dimmed paused state.
 
@@ -304,7 +305,7 @@ The frost replaces content for secrets and, in share mode, for every text previe
 - **Footer:** 32 pt, key hints (`↩ Paste`, `⌘↩ Copy`, `⌘Y Reveal`, `⌥P Pin`) with the key in ink semibold.
 
 ### Menu Bar Item and Menu
-- **Icon:** monochrome template image with three states: normal; share mode (amber tint, full opacity); paused (40 % opacity). Share mode wins over paused. The glyph in the mocks is a placeholder until the logo phase.
+- **Icon:** monochrome template image with three states: normal; share mode (amber tint, full opacity); paused (40 % opacity). Share mode wins over paused. The glyph is the Clipnoir mark's menu-bar cut (`design/logo/kit/menubar/`, rules in `design/logo/kit/GUIDE.md`); never rotate or animate it as a loop.
 - **Menu:** native `NSMenu`: Open Clipnoir (⇧⌘C), Share mode with a checkmark (⌃⇧⌘C), Pause capture, Ignore next copy, Clear history…, Settings… (⌘,), Quit. Highlight is the system accent.
 
 ### App Icons in Rows

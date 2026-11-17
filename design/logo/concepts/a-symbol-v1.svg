@@ -1,0 +1,5 @@
+<!-- Masked note v1. Grid 8 units; board radius 24, clip radius 8, frame 24; four circles radius 12 on a 40-unit pitch at y=144. Clip and board united in one outline. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <path fill="#000000" fill-rule="evenodd" d="M64 40 H88 V32 A8 8 0 0 1 96 24 H160 A8 8 0 0 1 168 32 V40 H192 A24 24 0 0 1 216 64 V208 A24 24 0 0 1 192 232 H64 A24 24 0 0 1 40 208 V64 A24 24 0 0 1 64 40 Z M64 64 V208 H192 V64 H168 V80 H88 V64 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M56 144 A12 12 0 1 1 80 144 A12 12 0 1 1 56 144 Z M96 144 A12 12 0 1 1 120 144 A12 12 0 1 1 96 144 Z M136 144 A12 12 0 1 1 160 144 A12 12 0 1 1 136 144 Z M176 144 A12 12 0 1 1 200 144 A12 12 0 1 1 176 144 Z"/>
+</svg>

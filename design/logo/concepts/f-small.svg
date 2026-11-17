@@ -1,0 +1,5 @@
+<!-- Turned corner small revision 2. Grid 4 units; v3 solid 68-unit black fold and radius-24 curl retained. Outer radius 24, inner radius 8, frame 16. One short 48 by 16 text line leaves room around the fold at 16-18 px. Historical small cut preserved as f-small-v1.svg. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir F revised concept">
+  <path fill="#000000" fill-rule="evenodd" d="M64 24 H148 L216 92 V208 A24 24 0 0 1 192 232 H64 A24 24 0 0 1 40 208 V48 A24 24 0 0 1 64 24 Z M64 40 H148 V92 A24 24 0 0 0 172 116 H200 V208 A8 8 0 0 1 192 216 H64 A8 8 0 0 1 56 208 V48 A8 8 0 0 1 64 40 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M80 152 H128 V168 H80 Z"/>
+</svg>

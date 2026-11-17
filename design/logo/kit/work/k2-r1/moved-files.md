@@ -1,0 +1,57 @@
+# Pre-fillet K2 archive
+
+All 53 files were moved to `design/logo/kit/work/k2-flat/`, preserving these relative paths and exact bytes:
+
+- `clipnoir-wordmark-color-light.svg`
+- `clipnoir-menubar.svg`
+- `clipnoir-lockup-appicon-horizontal-white.svg`
+- `clipnoir-wordmark-color-light-amber-i.svg`
+- `clipnoir-lockup-appicon-horizontal-dark.svg`
+- `clipnoir-lockup-appicon-stacked-black.svg`
+- `clipnoir-lockup-horizontal.svg`
+- `clipnoir-lockup-appicon-stacked-dark.svg`
+- `clipnoir-symbol-white.svg`
+- `clipnoir-lockup-appicon-horizontal.svg`
+- `clipnoir-lockup-appicon-stacked.svg`
+- `clipnoir-lockup-appicon-horizontal-black.svg`
+- `clipnoir-wordmark-color-dark.svg`
+- `clipnoir-wordmark.svg`
+- `clipnoir-menubar-1x.svg`
+- `clipnoir-lockup-appicon-stacked-white.svg`
+- `clipnoir-wordmark-white.svg`
+- `clipnoir-symbol.svg`
+- `clipnoir-lockup-horizontal-white.svg`
+- `review-k2.png`
+- `appicon/appicon-1024.png`
+- `appicon/README.md`
+- `appicon/Clipnoir.icns`
+- `appicon/appicon.svg`
+- `appicon/Clipnoir.iconset/icon_32x32@2x.png`
+- `appicon/Clipnoir.iconset/icon_128x128.png`
+- `appicon/Clipnoir.iconset/icon_256x256@2x.png`
+- `appicon/Clipnoir.iconset/icon_32x32.png`
+- `appicon/Clipnoir.iconset/icon_512x512.png`
+- `appicon/Clipnoir.iconset/icon_16x16.png`
+- `appicon/Clipnoir.iconset/icon_16x16@2x.png`
+- `appicon/Clipnoir.iconset/icon_128x128@2x.png`
+- `appicon/Clipnoir.iconset/icon_512x512@2x.png`
+- `appicon/Clipnoir.iconset/icon_256x256.png`
+- `menubar/clipnoir-menubar-18@2x.png`
+- `menubar/clipnoir-menubar.pdf`
+- `menubar/README.md`
+- `menubar/clipnoir-menubar-18.png`
+- `web/favicon-48.png`
+- `web/clipnoir-app-icon.svg`
+- `web/favicon.ico`
+- `web/clipnoir-favicon.svg`
+- `web/apple-touch-icon.png`
+- `web/favicon-16.png`
+- `web/icon-192.png`
+- `web/head-snippet.html`
+- `web/README.md`
+- `web/site.webmanifest`
+- `web/maskable-512.png`
+- `web/favicon-32.png`
+- `web/clipnoir-maskable.svg`
+- `web/favicon.svg`
+- `web/icon-512.png`

@@ -1,0 +1,6 @@
+<!-- Privacy blinds small. Grid 8 units; three slats, each 48 high with equal 24-unit gaps. Radius-48 outer corners; middle slat only 48 wide, preserving the right-facing C counter at 16-18 px. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir concept D">
+  <path fill="#000000" fill-rule="evenodd" d="M72 32 H216 V80 H24 A48 48 0 0 1 72 32 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M24 104 H72 V152 H24 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M24 176 H216 V224 H72 A48 48 0 0 1 24 176 Z"/>
+</svg>

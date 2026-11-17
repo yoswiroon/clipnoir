@@ -1,0 +1,6 @@
+<!-- Turned corner v1. Grid 8 units; portrait note width 176, height 208, frame 24; outer radius 24 and inner radius 8. Black flap is 64 wide (36.4 percent of note width) at exactly 45 degrees. Two text lines are 16 high; flap and frame form one compound outline. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir concept F">
+  <path fill="#000000" fill-rule="evenodd" d="M64 24 H152 L216 88 V208 A24 24 0 0 1 192 232 H64 A24 24 0 0 1 40 208 V48 A24 24 0 0 1 64 24 Z M72 48 H152 V88 H192 V200 A8 8 0 0 1 184 208 H72 A8 8 0 0 1 64 200 V56 A8 8 0 0 1 72 48 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M80 136 H168 V152 H80 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M80 176 H136 V192 H80 Z"/>
+</svg>

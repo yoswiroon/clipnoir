@@ -1,0 +1,7 @@
+noir : PASS alpha matches exact body silhouette; 384907 transparent, 662315 opaque, 1354 edge-AA pixels; no interior translucency or exterior spill.
+frost : PASS alpha matches exact body silhouette; 384907 transparent, 662315 opaque, 1354 edge-AA pixels; no interior translucency or exterior spill.
+noir-amber : PASS alpha matches exact body silhouette; 384907 transparent, 662315 opaque, 1354 edge-AA pixels; no interior translucency or exterior spill.
+clipnoir-menubar-18.png : PASS black RGB plus alpha, correct dimensions, ink spans full glyph height.
+clipnoir-menubar-18@2x.png : PASS black RGB plus alpha, correct dimensions, ink spans full glyph height.
+PDF: PASS vector-only resources and 18 x 18 pt MediaBox.
+PASS: all 128 concept files unchanged; approved black masters/cuts copied byte-for-byte; all 10 final master SVGs are path-only.

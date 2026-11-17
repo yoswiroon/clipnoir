@@ -1,0 +1,11 @@
+<!-- Original path-built Clipnoir: capital C only. Cap height 128 (y32-160), x-height 96 (y64-160), descender 32; nominal stroke 20; circular C radii 64/44, bowls 48/28. Two i tittles diameter 21.25, matching symbol dot/stroke ratio 34/32. Optical origins C0 l132 i170 p210 n324 o426 i542 r582; 20-unit straight stem gaps are opened in lip and ir; round p/n/o neighbours sit closer. Reverse lettering strokes and dots reduced 3 percent. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 24 648 176" role="img" aria-label="Clipnoir">
+<path fill="#ffffff" fill-rule="evenodd" d="M 109.04 50.96 A 63.7 63.7 0 1 0 109.04 141.04 L 95.32 127.32 A 44.3 44.3 0 1 1 95.32 64.68 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 132.3 32 H 151.7 V 160 H 132.3 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 170.3 64 H 189.7 V 160 H 170.3 Z M 169.69 40 A 10.31 10.31 0 1 1 190.31 40 A 10.31 10.31 0 1 1 169.69 40 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 542.3 64 H 561.7 V 160 H 542.3 Z M 541.69 40 A 10.31 10.31 0 1 1 562.31 40 A 10.31 10.31 0 1 1 541.69 40 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 210.3 64 H 229.7 V 73.6 A 47.7 47.7 0 1 1 229.7 150.4 V 192 H 210.3 Z M 229.7 112 A 28.3 28.3 0 1 1 286.3 112 A 28.3 28.3 0 1 1 229.7 112 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 324.3 160 V 64 H 343.7 V 70.76 A 41.7 41.7 0 0 1 407.7 106 V 160 H 388.3 V 106 A 22.3 22.3 0 0 0 343.7 106 V 160 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 426.3 112 A 47.7 47.7 0 1 1 521.7 112 A 47.7 47.7 0 1 1 426.3 112 Z M 445.7 112 A 28.3 28.3 0 1 1 502.3 112 A 28.3 28.3 0 1 1 445.7 112 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 582.3 160 V 64 H 601.7 V 70.76 A 41.7 41.7 0 0 1 640 67.49 V 90.47 A 22.3 22.3 0 0 0 601.7 106 V 160 Z"/>
+</svg>

@@ -1,0 +1,4 @@
+128 concepts byte-identical; verified ICNS and panel.html byte-identical.
+Four exact approved glyphs, currentColor fills and all state rules PASS; mock body/copy/script unchanged apart from glyphs.
+Amber-i variant archived; no production amber-i files remain.
+Seven SVG/PNG slide pairs; finals SVG audit: no FAIL. Approved palette/gradient/white-on-tile warnings retained.

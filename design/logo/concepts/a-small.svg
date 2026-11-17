@@ -1,0 +1,5 @@
+<!-- Masked note small, for 16-18 px. Grid 2 units; same united board radius 24 and frame 24 as v2. Dot radius 10 gives 12-unit gaps on 32-unit pitch, protecting four separate dots under reduction. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir A concept">
+  <path fill="#000000" fill-rule="evenodd" d="M48 40 H96 V32 A8 8 0 0 1 104 24 H152 A8 8 0 0 1 160 32 V40 H208 A24 24 0 0 1 232 64 V208 A24 24 0 0 1 208 232 H48 A24 24 0 0 1 24 208 V64 A24 24 0 0 1 48 40 Z M48 64 V208 H208 V64 H160 V80 H96 V64 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M70 136 A10 10 0 1 1 90 136 A10 10 0 1 1 70 136 Z M102 136 A10 10 0 1 1 122 136 A10 10 0 1 1 102 136 Z M134 136 A10 10 0 1 1 154 136 A10 10 0 1 1 134 136 Z M166 136 A10 10 0 1 1 186 136 A10 10 0 1 1 166 136 Z"/>
+</svg>

@@ -161,7 +161,7 @@ Makefile             # build, app, run, test, install, uninstall, release
 ### Layer 2 — share mode (⌃⇧⌘C)
 - Drawn by Clipnoir itself, so it works regardless of OS capture behavior.
 - When on: all text previews become dots, images are blurred, the preview pane is hidden. Labels, metadata (app, time, kind) and search keep working. **⌘Y** peeks one item (Touch ID for secrets).
-- State persists across relaunch. Menu bar icon turns orange.
+- State persists across relaunch. Menu bar icon turns amber (`share-amber` #F2A23A, see §10).
 - README tip: share a single window instead of the whole screen.
 
 ---
@@ -224,7 +224,9 @@ Implemented with Carbon `RegisterEventHotKey` and a home-made recorder control.
 
 ## 10. Menu bar
 
-- Monochrome template icon with 3 states: **normal**, **share mode** (orange), **paused** (dimmed).
+- Monochrome template icon with 3 states: **normal**, **share mode** (amber #F2A23A, full opacity), **paused** (template at 40 % opacity). Share mode wins over paused.
+- Glyph: the Clipnoir mark (a C whose stroke turns into dots). Assets in `design/logo/kit/menubar/`: vector PDF plus 18 px @1x (2-dot cut) and @2x (3-dot cut) PNGs. Never rotate or animate the glyph as a loop, because it would read as a loading spinner.
+- App icon: `design/logo/kit/appicon/Clipnoir.icns` (noir-amber), built with `iconutil` to the standard macOS grid so macOS 26 does not box it. Usage rules: `design/logo/kit/GUIDE.md`.
 - Click → menu: Open Clipnoir · Share mode ✓ · Pause capture ✓ · Ignore next copy · Clear history… · Settings… · Quit.
 - **⌥-click** → pause/resume. **⌥⇧-click** → ignore next copy.
 
@@ -307,7 +309,7 @@ SemVer. `0.x` during development, `1.0.0` at public launch.
 | | Scope | Exit criteria |
 |---|---|---|
 | **M0 — spikes** | hotkey + panel < 50 ms; auto-paste incl. password fields (Secure Input); TCC persists across rebuilds with the self-signed cert; `SMAppService`; capture pixel test; Secure Enclave + Keychain from a self-signed app | each risk has a yes/no answer + chosen approach written into this spec |
-| **Design** | `impeccable`: init → shape → HTML mocks → `DESIGN.md`; logo via `logo-design` (app icon + 3-state menu bar icon) | mocks approved — **panel + menu bar done 2026-11-16**; logo pending; Settings and first-run mocks follow in the same system |
+| **Design** | `impeccable`: init → shape → HTML mocks → `DESIGN.md`; logo via `logo-design` (app icon + 3-state menu bar icon) | mocks approved — **panel + menu bar done 2026-11-16**; **logo done 2026-11-17** (E4 "C into dots", noir-amber icon, kit in `design/logo/kit/`); Settings and first-run mocks follow in the same system |
 | **M1 — core** | capture, encrypted storage (from day one), panel, search, filters, paste/copy/plain-text, menu bar, launch at login | daily-usable on dev hotkey |
 | **M2 — organize** | pins (section, reorder), labels, delete/clear | pins & labels usable daily |
 | **M3 — secrets & share** | secret sources & rules, masking, reveal, clipboard hygiene, expiry, layer 1 + share mode | switch hotkey to ⇧⌘C, retire Maccy |

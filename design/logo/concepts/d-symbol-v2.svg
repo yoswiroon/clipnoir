@@ -1,0 +1,8 @@
+<!-- Privacy blinds v2. Grid 4 units; five slats, each 32 high with 12-unit gaps. Radius-32 outer arm corners replace the chamfers; three 48-wide left slats hold the open C silhouette. The right opening contains no crossbar. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir concept D">
+  <path fill="#000000" fill-rule="evenodd" d="M72 24 H216 V56 H40 A32 32 0 0 1 72 24 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M24 68 H72 V100 H24 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M24 112 H72 V144 H24 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M24 156 H72 V188 H24 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M40 200 H216 V232 H72 A32 32 0 0 1 40 200 Z"/>
+</svg>

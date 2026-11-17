@@ -1,0 +1,66 @@
+
+=== a-symbol-v1.svg  (745 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 36
+margins L40.0 R40.0 T24.0 B24.0 · bbox fill 0.559
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 99/100 (heuristic)
+
+=== a-symbol-v2.svg  (840 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 36
+margins L24.0 R24.0 T24.0 B24.0 · bbox fill 0.66
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 99/100 (heuristic)
+
+=== b-symbol-v1.svg  (470 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 19
+margins L40.0 R40.0 T24.0 B24.0 · bbox fill 0.559
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 99/100 (heuristic)
+
+=== b-symbol-v2.svg  (582 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 24
+margins L40.0 R40.0 T24.0 B24.0 · bbox fill 0.559
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 99/100 (heuristic)
+
+=== c-symbol-v1.svg  (421 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 5
+margins L24.0 R52.9 T24.0 B24.0 · bbox fill 0.568
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [off-centre-x] Horizontal margins differ (left 24.0, right 52.9). Intentional optical centring? Otherwise centre it.
+production-readiness score: 98/100 (heuristic)
+
+=== c-symbol-v2.svg  (475 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 5
+margins L40.0 R30.0 T24.3 B24.3 · bbox fill 0.588
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [off-centre-x] Horizontal margins differ (left 40.0, right 30.0). Intentional optical centring? Otherwise centre it.
+production-readiness score: 98/100 (heuristic)
+
+=== a-small.svg  (822 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 36
+margins L24.0 R24.0 T24.0 B24.0 · bbox fill 0.66
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 99/100 (heuristic)
+
+=== b-small.svg  (540 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 19
+margins L40.0 R40.0 T24.0 B24.0 · bbox fill 0.559
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 99/100 (heuristic)
+
+=== c-small.svg  (492 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 5
+margins L40.0 R24.4 T24.3 B24.3 · bbox fill 0.607
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [off-centre-x] Horizontal margins differ (left 40.0, right 24.4). Intentional optical centring? Otherwise centre it.
+production-readiness score: 98/100 (heuristic)

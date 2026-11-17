@@ -1,0 +1,5 @@
+<!-- Arc control. Grid 2 units for radii; exact polar construction. Outer radius 104, inner radius 64, centreline radius 84, stroke 40; solid sweep 195 degrees from -45 to 120. 2 dots radius 22, equal angular spacing 50 degrees, diameter 10 percent above stroke. Actual horizontal extent is centred at x=133 (5-unit optical overshoot); centre shifted right 6.53. Coordinates rounded to two decimals. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir e3-arc-small">
+  <path fill="#000000" fill-rule="evenodd" d="M208.07 54.46 A104 104 0 1 0 82.53 218.07 L102.53 183.43 A64 64 0 1 1 179.79 82.75 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M141.26 206.93 A22 22 0 1 1 185.26 206.93 A22 22 0 1 1 141.26 206.93 Z M191.47 156.73 A22 22 0 1 1 235.47 156.73 A22 22 0 1 1 191.47 156.73 Z"/>
+</svg>

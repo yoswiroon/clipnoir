@@ -1,0 +1,4 @@
+<!-- Turned corner small. Grid 4 units; same 68-unit fold, radius-24 exterior, radius-8 counter and 24-unit frame as v2. Text line removed so the black underside survives 16-18 px without competing interior detail. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir concept F">
+  <path fill="#000000" fill-rule="evenodd" d="M64 24 H148 L216 92 V208 A24 24 0 0 1 192 232 H64 A24 24 0 0 1 40 208 V48 A24 24 0 0 1 64 24 Z M72 48 H148 V92 H192 V200 A8 8 0 0 1 184 208 H72 A8 8 0 0 1 64 200 V56 A8 8 0 0 1 72 48 Z"/>
+</svg>

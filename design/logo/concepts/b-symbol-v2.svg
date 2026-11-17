@@ -1,0 +1,4 @@
+<!-- Behind glass v2. Grid 8 units; sheet radius 24; two internal 45-degree glint holes, axis width 32 (normal width 22.63), plus a 72 by 16 document line. Unbroken perimeter and blunt glint ends avoid a fractured sheet. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir B concept">
+  <path fill="#000000" fill-rule="evenodd" d="M64 24 H192 A24 24 0 0 1 216 48 V208 A24 24 0 0 1 192 232 H64 A24 24 0 0 1 40 208 V48 A24 24 0 0 1 64 24 Z M72 104 L128 48 H160 L72 136 Z M112 160 L184 88 V120 L144 160 Z M72 192 H144 V208 H72 Z"/>
+</svg>

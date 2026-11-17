@@ -1,0 +1,20 @@
+<!-- Wordmark inspection at native 176-unit canvas height and actual 24 pixels. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 240" role="img" aria-label="Clipnoir">
+<path fill="#ffffff" fill-rule="evenodd" d="M0 0 H900 V240 H0 Z"/><svg x="24" y="8" width="648" height="176" viewBox="0 24 648 176"><path fill="#000000" fill-rule="evenodd" d="M 109.25 50.75 A 64 64 0 1 0 109.25 141.25 L 95.11 127.11 A 44 44 0 1 1 95.11 64.89 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 132 32 H 152 V 160 H 132 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 170 64 H 190 V 160 H 170 Z M 169.38 40 A 10.62 10.62 0 1 1 190.62 40 A 10.62 10.62 0 1 1 169.38 40 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 542 64 H 562 V 160 H 542 Z M 541.38 40 A 10.62 10.62 0 1 1 562.62 40 A 10.62 10.62 0 1 1 541.38 40 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 210 64 H 230 V 73.01 A 48 48 0 1 1 230 150.99 V 192 H 210 Z M 230 112 A 28 28 0 1 1 286 112 A 28 28 0 1 1 230 112 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 324 160 V 64 H 344 V 70.22 A 42 42 0 0 1 408 106 V 160 H 388 V 106 A 22 22 0 0 0 344 106 V 160 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 426 112 A 48 48 0 1 1 522 112 A 48 48 0 1 1 426 112 Z M 446 112 A 28 28 0 1 1 502 112 A 28 28 0 1 1 446 112 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 582 160 V 64 H 602 V 70.22 A 42 42 0 0 1 640 67.17 V 90.9 A 22 22 0 0 0 602 106 V 160 Z"/>
+</svg><svg x="24" y="200" width="88.36363636363636" height="24" viewBox="0 24 648 176"><path fill="#000000" fill-rule="evenodd" d="M 109.25 50.75 A 64 64 0 1 0 109.25 141.25 L 95.11 127.11 A 44 44 0 1 1 95.11 64.89 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 132 32 H 152 V 160 H 132 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 170 64 H 190 V 160 H 170 Z M 169.38 40 A 10.62 10.62 0 1 1 190.62 40 A 10.62 10.62 0 1 1 169.38 40 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 542 64 H 562 V 160 H 542 Z M 541.38 40 A 10.62 10.62 0 1 1 562.62 40 A 10.62 10.62 0 1 1 541.38 40 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 210 64 H 230 V 73.01 A 48 48 0 1 1 230 150.99 V 192 H 210 Z M 230 112 A 28 28 0 1 1 286 112 A 28 28 0 1 1 230 112 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 324 160 V 64 H 344 V 70.22 A 42 42 0 0 1 408 106 V 160 H 388 V 106 A 22 22 0 0 0 344 106 V 160 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 426 112 A 48 48 0 1 1 522 112 A 48 48 0 1 1 426 112 Z M 446 112 A 28 28 0 1 1 502 112 A 28 28 0 1 1 446 112 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M 582 160 V 64 H 602 V 70.22 A 42 42 0 0 1 640 67.17 V 90.9 A 22 22 0 0 0 602 106 V 160 Z"/>
+</svg>
+</svg>

@@ -1,0 +1,6 @@
+decode exit=0
+All 10 decoded images match original RGBA pixels exactly.
+encode exit=1
+design/logo/kit/work/k2/compat-roundtrip.iconset:Invalid Iconset.
+design/logo/kit/work/k2/compat-roundtrip.iconset:Invalid Iconset.
+Delivered compatible packed ICNS; native decode verified, native encode unavailable.

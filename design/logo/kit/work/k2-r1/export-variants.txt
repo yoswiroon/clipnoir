@@ -1,0 +1,14 @@
+note: master contains white paint — check the one-colour files for blobs (fake cut-outs).
+wrote design/logo/kit/web/clipnoir-favicon.svg
+wrote design/logo/kit/web/clipnoir-app-icon.svg
+wrote design/logo/kit/web/favicon-16.png
+wrote design/logo/kit/web/favicon-32.png
+wrote design/logo/kit/web/favicon-48.png
+wrote design/logo/kit/web/apple-touch-icon.png
+wrote design/logo/kit/web/icon-192.png
+wrote design/logo/kit/web/icon-512.png
+wrote design/logo/kit/web/maskable-512.png
+wrote design/logo/kit/web/favicon.ico
+wrote design/logo/kit/web/favicon.svg
+wrote design/logo/kit/web/site.webmanifest
+wrote design/logo/kit/web/head-snippet.html

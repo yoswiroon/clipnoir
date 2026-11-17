@@ -1,0 +1,4 @@
+<!-- Eclipse C v3. Grid 8 units; equal radius-104 discs: outer centre (128,128), shadow centre (216,120), displaced 88 right and 8 up. True circle subtraction with horizontal terminal cuts at y=48 and 208; retained left rim tapers toward two blunt terminals. Circle intersections rounded to two decimals. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir C revision 3">
+  <path fill="#000000" fill-rule="evenodd" d="M194.45 48 A104 104 0 1 0 194.45 208 H160.57 A104 104 0 0 1 140.95 48 Z"/>
+</svg>

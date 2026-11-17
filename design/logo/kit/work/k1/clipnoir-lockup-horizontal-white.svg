@@ -1,0 +1,13 @@
+<!-- Original path-built Clipnoir: capital C only. Cap height 128 (y32-160), x-height 96 (y64-160), descender 32; nominal stroke 20; circular C radii 64/44, bowls 48/28. Two i tittles diameter 21.25, matching symbol dot/stroke ratio 34/32. Optical origins C0 l132 i170 p210 n324 o426 i542 r582; 20-unit straight stem gaps are opened in lip and ir; round p/n/o neighbours sit closer. Reverse lettering strokes and dots reduced 3 percent. Symbol scale 0.75: visible height about 155.4, 1.214 times cap height 128. Gap 32 source-symbol units = 24 lockup units. Symbol optical position retained; no repeated dotted C in lettering. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 856 216" role="img" aria-label="Clipnoir">
+<path fill="#ffffff" fill-rule="evenodd" d="M 171.94 41.87 A 77.64 77.64 0 0 0 62.14 151.67 L 78.61 135.21 A 54.36 54.36 0 0 1 155.48 58.33 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 79.62 157.83 A 12.37 12.37 0 1 1 104.35 157.83 A 12.37 12.37 0 1 1 79.62 157.83 Z M 117.66 161.48 A 12.37 12.37 0 1 1 142.39 161.48 A 12.37 12.37 0 1 1 117.66 161.48 Z M 151.34 143.44 A 12.37 12.37 0 1 1 176.07 143.44 A 12.37 12.37 0 1 1 151.34 143.44 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 309.5 50.96 A 63.7 63.7 0 1 0 309.5 141.04 L 295.78 127.32 A 44.3 44.3 0 1 1 295.78 64.68 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 332.76 32 H 352.16 V 160 H 332.76 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 370.76 64 H 390.16 V 160 H 370.76 Z M 370.15 40 A 10.31 10.31 0 1 1 390.77 40 A 10.31 10.31 0 1 1 370.15 40 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 742.76 64 H 762.16 V 160 H 742.76 Z M 742.15 40 A 10.31 10.31 0 1 1 762.77 40 A 10.31 10.31 0 1 1 742.15 40 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 410.76 64 H 430.16 V 73.6 A 47.7 47.7 0 1 1 430.16 150.4 V 192 H 410.76 Z M 430.16 112 A 28.3 28.3 0 1 1 486.76 112 A 28.3 28.3 0 1 1 430.16 112 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 524.76 160 V 64 H 544.16 V 70.76 A 41.7 41.7 0 0 1 608.16 106 V 160 H 588.76 V 106 A 22.3 22.3 0 0 0 544.16 106 V 160 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 626.76 112 A 47.7 47.7 0 1 1 722.16 112 A 47.7 47.7 0 1 1 626.76 112 Z M 646.16 112 A 28.3 28.3 0 1 1 702.76 112 A 28.3 28.3 0 1 1 646.16 112 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 782.76 160 V 64 H 802.16 V 70.76 A 41.7 41.7 0 0 1 840.46 67.49 V 90.47 A 22.3 22.3 0 0 0 802.16 106 V 160 Z"/>
+</svg>

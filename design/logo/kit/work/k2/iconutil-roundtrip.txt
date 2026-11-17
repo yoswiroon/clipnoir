@@ -1,0 +1,7 @@
+decode exit=0
+
+encode roundtrip exit=1
+design/logo/kit/work/k2/roundtrip.iconset:Invalid Iconset.
+design/logo/kit/work/k2/roundtrip.iconset:Invalid Iconset.
+
+Delivered directly packed ICNS; iconutil encoding unavailable.

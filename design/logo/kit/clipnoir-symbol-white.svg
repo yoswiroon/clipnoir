@@ -1,0 +1,5 @@
+<!-- K2-r1: true tangent terminal fillets, radius 3.88; flat faces retained, dots unchanged.  Approved E4-arc-32 reversed, no redesign. Centreline radius 88, stroke 31.04 (3 percent reduction), outer/inner radii 103.52/72.48; dot diameter 32.98 (3 percent reduction). Centres and terminal angles preserved. Never rotate or animate the glyph as a loop. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir">
+<path fill="#ffffff" fill-rule="evenodd" d="M215.681067 50.365327 A103.52 103.52 0 0 0 69.392717 196.653677 A3.88 3.88 0 0 0 74.984620 196.762593 L91.462376 180.284837 A3.88 3.88 0 0 0 91.598238 174.940639 A72.48 72.48 0 0 1 193.968029 72.570848 A3.88 3.88 0 0 0 199.312227 72.434986 L215.789983 55.957230 A3.88 3.88 0 0 0 215.681067 50.365327 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 95.49 207.77 A 16.49 16.49 0 1 1 128.47 207.77 A 16.49 16.49 0 1 1 95.49 207.77 Z M 146.21 212.64 A 16.49 16.49 0 1 1 179.19 212.64 A 16.49 16.49 0 1 1 146.21 212.64 Z M 191.12 188.59 A 16.49 16.49 0 1 1 224.1 188.59 A 16.49 16.49 0 1 1 191.12 188.59 Z"/>
+</svg>

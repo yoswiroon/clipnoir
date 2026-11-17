@@ -1,0 +1,5 @@
+<!-- Shutter small v2. Grid 4 units; same radius-48 projecting lens, radius-32 exposed half, 16-unit track and single grip as master v3; grip enlarged from 16 by 32 to 20 by 40 for 16-18 px. Historical g-small.svg retained. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir G shutter">
+  <path fill="#000000" fill-rule="evenodd" d="M48 48 H208 A32 32 0 0 1 240 80 V176 A32 32 0 0 1 208 208 H48 A32 32 0 0 1 16 176 V80 A32 32 0 0 1 48 48 Z M48 64 H208 A16 16 0 0 1 224 80 V176 A16 16 0 0 1 208 192 H48 A16 16 0 0 1 32 176 V80 A16 16 0 0 1 48 64 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M52 96 H124.22 A48 48 0 1 1 124.22 160 H52 A12 12 0 0 1 40 148 V108 A12 12 0 0 1 52 96 Z M160 96 A32 32 0 0 1 160 160 Z M72 108 H92 V148 H72 Z"/>
+</svg>

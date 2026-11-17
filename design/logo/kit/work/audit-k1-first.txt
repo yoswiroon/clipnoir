@@ -1,0 +1,174 @@
+
+=== clipnoir-lockup-horizontal-white.svg  (2442 bytes)
+viewBox 0 0 856 216 · aspect 3.963 (horizontal)
+colours 1: #ffffff · gradients 0 · anchors 76
+margins L39.4 R15.5 T19.1 B24.0 · bbox fill 0.749
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 99/100 (heuristic)
+
+=== clipnoir-lockup-horizontal.svg  (2344 bytes)
+viewBox 0 0 856 216 · aspect 3.963 (horizontal)
+colours 1: #000000 · gradients 0 · anchors 76
+margins L39.0 R15.5 T18.8 B24.0 · bbox fill 0.751
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 99/100 (heuristic)
+
+=== clipnoir-lockup-stacked-white.svg  (2420 bytes)
+viewBox 0 0 648 392 · aspect 1.653 (wide)
+colours 1: #ffffff · gradients 0 · anchors 76
+margins L0.3 R8.0 T19.1 B24.0 · bbox fill 0.879
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 99/100 (heuristic)
+
+=== clipnoir-lockup-stacked.svg  (2260 bytes)
+viewBox 0 0 648 392 · aspect 1.653 (wide)
+colours 1: #000000 · gradients 0 · anchors 76
+margins L-0.0 R8.0 T18.8 B24.0 · bbox fill 0.88
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 99/100 (heuristic)
+
+=== clipnoir-menubar-1x.svg  (1165 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 11
+margins L40.6 R30.6 T21.4 B28.5 · bbox fill 0.581
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [off-centre-x] Horizontal margins differ (left 40.6, right 30.6). Intentional optical centring? Otherwise centre it.
+production-readiness score: 98/100 (heuristic)
+
+=== clipnoir-menubar.svg  (1245 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 14
+margins L40.6 R30.6 T21.4 B25.3 · bbox fill 0.59
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [off-centre-x] Horizontal margins differ (left 40.6, right 30.6). Intentional optical centring? Otherwise centre it.
+production-readiness score: 98/100 (heuristic)
+
+=== clipnoir-symbol-white.svg  (819 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #ffffff · gradients 0 · anchors 14
+margins L41.9 R31.9 T22.8 B26.9 · bbox fill 0.574
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [off-centre-x] Horizontal margins differ (left 41.9, right 31.9). Intentional optical centring? Otherwise centre it.
+production-readiness score: 98/100 (heuristic)
+
+=== clipnoir-symbol.svg  (1243 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 14
+margins L41.4 R31.4 T22.4 B26.4 · bbox fill 0.58
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [off-centre-x] Horizontal margins differ (left 41.4, right 31.4). Intentional optical centring? Otherwise centre it.
+production-readiness score: 98/100 (heuristic)
+
+=== clipnoir-wordmark-white.svg  (1772 bytes)
+viewBox 0 24 648 176 · aspect 3.682 (horizontal)
+colours 1: #ffffff · gradients 0 · anchors 62
+margins L0.3 R8.0 T5.7 B8.0 · bbox fill 0.91
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 99/100 (heuristic)
+
+=== clipnoir-wordmark.svg  (1625 bytes)
+viewBox 0 24 648 176 · aspect 3.682 (horizontal)
+colours 1: #000000 · gradients 0 · anchors 62
+margins L-0.0 R8.0 T5.4 B8.0 · bbox fill 0.913
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 99/100 (heuristic)
+
+=== appicon-frost.svg  (2069 bytes)
+viewBox 0 0 1024 1024 · aspect 1.0 (square)
+colours 4: #ffffff #f3f5f8 #d5dce5 #1c1e22 · gradients 1 · anchors 40
+margins L100.0 R100.0 T100.0 B100.0 · bbox fill 0.648
+▲ WARN [gradient] 1 gradient(s). Keep a flat-colour master; gradients weaken in print and at small sizes (~19% of reference logos use them).
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 91/100 (heuristic)
+
+=== appicon-noir-amber.svg  (2074 bytes)
+viewBox 0 0 1024 1024 · aspect 1.0 (square)
+colours 5: #101114 #1c1e22 #292b30 #ffffff #f2a23a · gradients 1 · anchors 40
+margins L100.0 R100.0 T100.0 B100.0 · bbox fill 0.648
+▲ WARN [many-colors] 5 distinct colours. ~75% of reference logos use ≤3; each extra colour costs recall and reproduction.
+▲ WARN [gradient] 1 gradient(s). Keep a flat-colour master; gradients weaken in print and at small sizes (~19% of reference logos use them).
+▲ WARN [white-knockout] 1 white shape(s) are painted on top of coloured shapes. If they are meant as holes, they will show as white blobs on coloured/photo backgrounds and break one-colour versions — make real holes (fill-rule="evenodd" or subtracted paths). Ignore if the white is deliberate (e.g. a symbol on a tile).
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 75/100 (heuristic)
+
+=== appicon-noir.svg  (2068 bytes)
+viewBox 0 0 1024 1024 · aspect 1.0 (square)
+colours 4: #101114 #1c1e22 #292b30 #ffffff · gradients 1 · anchors 40
+margins L100.0 R100.0 T100.0 B100.0 · bbox fill 0.648
+▲ WARN [gradient] 1 gradient(s). Keep a flat-colour master; gradients weaken in print and at small sizes (~19% of reference logos use them).
+▲ WARN [white-knockout] 2 white shape(s) are painted on top of coloured shapes. If they are meant as holes, they will show as white blobs on coloured/photo backgrounds and break one-colour versions — make real holes (fill-rule="evenodd" or subtracted paths). Ignore if the white is deliberate (e.g. a symbol on a tile).
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 83/100 (heuristic)
+
+=== appicon-frost-small.svg  (2092 bytes)
+viewBox 0 0 1024 1024 · aspect 1.0 (square)
+colours 4: #ffffff #f3f5f8 #d5dce5 #1c1e22 · gradients 1 · anchors 40
+margins L100.0 R100.0 T100.0 B100.0 · bbox fill 0.648
+▲ WARN [gradient] 1 gradient(s). Keep a flat-colour master; gradients weaken in print and at small sizes (~19% of reference logos use them).
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 91/100 (heuristic)
+
+=== appicon-noir-amber-small.svg  (2097 bytes)
+viewBox 0 0 1024 1024 · aspect 1.0 (square)
+colours 5: #101114 #1c1e22 #292b30 #ffffff #f2a23a · gradients 1 · anchors 40
+margins L100.0 R100.0 T100.0 B100.0 · bbox fill 0.648
+▲ WARN [many-colors] 5 distinct colours. ~75% of reference logos use ≤3; each extra colour costs recall and reproduction.
+▲ WARN [gradient] 1 gradient(s). Keep a flat-colour master; gradients weaken in print and at small sizes (~19% of reference logos use them).
+▲ WARN [white-knockout] 1 white shape(s) are painted on top of coloured shapes. If they are meant as holes, they will show as white blobs on coloured/photo backgrounds and break one-colour versions — make real holes (fill-rule="evenodd" or subtracted paths). Ignore if the white is deliberate (e.g. a symbol on a tile).
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 75/100 (heuristic)
+
+=== appicon-noir-small.svg  (2091 bytes)
+viewBox 0 0 1024 1024 · aspect 1.0 (square)
+colours 4: #101114 #1c1e22 #292b30 #ffffff · gradients 1 · anchors 40
+margins L100.0 R100.0 T100.0 B100.0 · bbox fill 0.648
+▲ WARN [gradient] 1 gradient(s). Keep a flat-colour master; gradients weaken in print and at small sizes (~19% of reference logos use them).
+▲ WARN [white-knockout] 2 white shape(s) are painted on top of coloured shapes. If they are meant as holes, they will show as white blobs on coloured/photo backgrounds and break one-colour versions — make real holes (fill-rule="evenodd" or subtracted paths). Ignore if the white is deliberate (e.g. a symbol on a tile).
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 83/100 (heuristic)
+
+=== body-mask.svg  (650 bytes)
+viewBox 0 0 1024 1024 · aspect 1.0 (square)
+colours 1: #ffffff · gradients 0 · anchors 13
+margins L100.0 R100.0 T100.0 B100.0 · bbox fill 0.648
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 99/100 (heuristic)
+
+=== decision-k1.svg  (71117 bytes)
+viewBox 0 0 1600 4188 · aspect 0.382 (tall)
+colours 13: #f7f7f7 #1c1e22 #ececec #101114 #292b30 #ffffff #c0c1c4 #1e1e1e #737579 #f3f5f8 #d5dce5 #f2a23a #000000 · gradients 30 · anchors 1843
+margins L-0.0 R0.0 T0.0 B0.0 · bbox fill 1.0
+✖ FAIL [live-text] Contains <text>: final logos must use outlined paths (fonts differ per machine).
+▲ WARN [many-colors] 13 distinct colours. ~75% of reference logos use ≤3; each extra colour costs recall and reproduction.
+▲ WARN [gradient] 30 gradient(s). Keep a flat-colour master; gradients weaken in print and at small sizes (~19% of reference logos use them).
+▲ WARN [complex] 1843 anchor points — more than 95% of comparable reference logos (median 75.0). Simplify: fewer points, merged shapes, less detail.
+▲ WARN [tiny-detail] 39 sub-shape(s) smaller than 1/48 of the canvas (≈1 px at 48 px): 25.5×25.5 at (79,145); 25.5×25.5 at (117,149); 25.5×25.5 at (151,131); 21.2×21.2 at (370,29) …. They vanish when small — enlarge, merge or remove them, or provide a small-size version.
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [precision] Coordinates with 4+ decimals: round to 0–2 decimals to reduce size and reveal misalignments.
+· INFO [on-tile] White artwork on a full-canvas tile/container — fine for app icons and avatars; make sure a version without the tile exists for other uses.
+· INFO [tall] Tall proportions (<0.8:1) are awkward in headers and app icons; consider a squarer symbol.
+production-readiness score: 39/100 (heuristic)
+
+=== menubar-export-1x.svg  (673 bytes)
+viewBox 29.92 21.32 206.16 206.16 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 11
+margins L10.7 R10.6 T0.0 B0.0 · bbox fill 0.896
+· INFO [fractional-viewbox] viewBox has fractional values; integer canvases are easier to grid.
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 98/100 (heuristic)
+
+=== menubar-export-2x.svg  (752 bytes)
+viewBox 28.32 21.32 209.36 209.36 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 14
+margins L12.3 R12.2 T0.0 B0.0 · bbox fill 0.883
+· INFO [fractional-viewbox] viewBox has fractional values; integer canvases are easier to grid.
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+production-readiness score: 98/100 (heuristic)
+
+=== wordmark-review.svg  (2645 bytes)
+viewBox 0 0 900 240 · aspect 3.75 (horizontal)
+colours 2: #ffffff #000000 · gradients 0 · anchors 129
+margins L-0.0 R0.0 T0.0 B0.0 · bbox fill 1.0
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [precision] Coordinates with 4+ decimals: round to 0–2 decimals to reduce size and reveal misalignments.
+production-readiness score: 98/100 (heuristic)

@@ -1,0 +1,4 @@
+<!-- Behind glass small, for 16-18 px. Grid 8 units; sheet radius 24; two internal 45-degree glint holes with axis width 32. Document line removed; second glint lowered 8 units to open the black bridge. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir B concept">
+  <path fill="#000000" fill-rule="evenodd" d="M64 24 H192 A24 24 0 0 1 216 48 V208 A24 24 0 0 1 192 232 H64 A24 24 0 0 1 40 208 V48 A24 24 0 0 1 64 24 Z M72 104 L128 48 H160 L72 136 Z M112 168 L184 96 V128 L144 168 Z"/>
+</svg>

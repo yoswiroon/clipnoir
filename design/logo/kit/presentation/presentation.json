@@ -1,0 +1,72 @@
+{
+  "brand": "Clipnoir",
+  "deck_title": "อัตลักษณ์ฉบับสมบูรณ์",
+  "label": "แบบที่อนุมัติแล้ว",
+  "date": "17 พฤศจิกายน 2026",
+  "tagline": "เส้นตัว C ที่กลายเป็นจุด — ข้อความที่ถูกซ่อน",
+  "brief": "แอปจัดการคลิปบอร์ดบน Mac ที่ช่วยซ่อนความลับจากผู้ชมขณะแชร์หน้าจอ โดยยังคงใช้งานได้อย่างเรียบง่าย",
+  "adjectives": [
+    "สงบ ไว้ใจได้",
+    "รู้ทัน มีลูกเล่นนิดๆ",
+    "ประณีต เรียบ"
+  ],
+  "criteria": "ตัว C ต้องอ่านได้ก่อนเป็นภาพเคลื่อนไหว จุดมีขนาดเท่ากัน ปลายเส้นยังแบน และคำว่า Clipnoir ต้องอ่านง่าย",
+  "industry": "software",
+  "mockups": [
+    "app-icon",
+    "readme",
+    "favicon-tab",
+    "website",
+    "sticker",
+    "social"
+  ],
+  "nav": [
+    "วิธีใช้",
+    "ความเป็นส่วนตัว",
+    "ดาวน์โหลด"
+  ],
+  "brand_color": "#F2A23A",
+  "tile_color": "#101114",
+  "greyscale": false,
+  "final": true,
+  "concepts": [
+    {
+      "name": "ตัว C ที่กลายเป็นจุด",
+      "symbol": "../clipnoir-symbol.svg",
+      "lockup": "../clipnoir-wordmark-color-light.svg",
+      "avatar": "../web/clipnoir-favicon.svg",
+      "symbol_on_tile": "../appicon/appicon.svg",
+      "symbol_on_dark": "../web/favicon.svg",
+      "lockup_on_dark": "../clipnoir-wordmark-color-dark.svg",
+      "idea": "เส้นตัว C ที่กลายเป็นจุด — ข้อความที่ถูกซ่อน",
+      "rationale": [
+        "เส้นโค้งต่อเนื่องให้ความรู้สึกสงบและมั่นคง",
+        "จุดสื่อถึงข้อความที่ถูกปิดบัง โดยไม่ใช้รูปกุญแจหรือโล่",
+        "มุมปลายเส้นมนเล็กน้อย แต่ยังแยกจากจุดกลมได้",
+        "ตัว C ในชื่อคือสัญลักษณ์เดียวกัน จุดบนตัว i ยังคงเป็นสีหมึกหรือสีขาว"
+      ]
+    }
+  ],
+  "journey": [
+    {
+      "name": "v2",
+      "file": "../../concepts/e-symbol-v2.svg",
+      "line": "เริ่มจากตัว C ที่เส้นค่อยๆ กลายเป็นจุด"
+    },
+    {
+      "name": "E3-arc",
+      "file": "../../concepts/e3-arc-symbol.svg",
+      "line": "เพิ่มส่วนเส้นทึบ ให้ตัวอักษรเด่นขึ้น"
+    },
+    {
+      "name": "E4",
+      "file": "../../concepts/e4-arc-32-symbol.svg",
+      "line": "คืนความหนา 32 และเปิดช่องตัว C ให้ชัด"
+    },
+    {
+      "name": "มุมปลายเส้นมน",
+      "file": "../clipnoir-symbol.svg",
+      "line": "เพิ่มรัศมี 4 โดยคงหน้าตัดแบนและจุดเดิม"
+    }
+  ]
+}

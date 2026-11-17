@@ -1,0 +1,5 @@
+<!-- Shutter v1. Grid 4 units; horizontal track radius 56, frame 16. The left solid cover continues into the left half of a radius-24 lens, leaving a radius-16 semicircular lens hole. One 8 by 24 grip slot identifies the movable cover. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir concept G">
+  <path fill="#000000" fill-rule="evenodd" d="M72 72 H184 A56 56 0 0 1 240 128 V128 A56 56 0 0 1 184 184 H72 A56 56 0 0 1 16 128 V128 A56 56 0 0 1 72 72 Z M72 88 H184 A40 40 0 0 1 224 128 V128 A40 40 0 0 1 184 168 H72 A40 40 0 0 1 32 128 V128 A40 40 0 0 1 72 88 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M56 104 H152 A24 24 0 0 1 152 152 H56 A8 8 0 0 1 48 144 V112 A8 8 0 0 1 56 104 Z M152 112 A16 16 0 0 1 152 144 Z M72 116 H80 V140 H72 Z"/>
+</svg>

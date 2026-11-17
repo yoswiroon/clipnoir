@@ -1,0 +1,7 @@
+<!-- Privacy blinds small revision 2. Grid 8 units; same concentric radii 104 and 64 centred (128,128) as v3. Four equal 40-unit horizontal bands separated by equal 16-unit gaps, y=24,80,136,192. Circularly clipped left edges and counter preserve the C silhouette at 16-18 px. Circle intersections rounded to two decimals. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir D revised concept">
+  <path fill="#000000" fill-rule="evenodd" d="M128 24 A104 104 0 0 1 209.98 64 H46.02 A104 104 0 0 1 128 24 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M35.74 80 A104 104 0 0 0 24.31 120 H64.50 A64 64 0 0 1 85.67 80 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M24.31 136 A104 104 0 0 0 35.74 176 H85.67 A64 64 0 0 1 64.50 136 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M46.02 192 H209.98 A104 104 0 0 1 128 232 A104 104 0 0 1 46.02 192 Z"/>
+</svg>

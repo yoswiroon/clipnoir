@@ -1,0 +1,5 @@
+<!-- Masked note v3. Grid 4 units; frame 24, board radius 24. Clip has radius-16 shoulders and lower lobes; a 40 by 12 slot with radius-4 corners leaves 20-unit top and bottom webs. Four radius-12 dots on a 32-unit pitch. All clip and frame junctions united. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir A revision 3">
+  <path fill="#000000" fill-rule="evenodd" d="M48 40 H88 A16 16 0 0 1 104 24 H152 A16 16 0 0 1 168 40 H208 A24 24 0 0 1 232 64 V208 A24 24 0 0 1 208 232 H48 A24 24 0 0 1 24 208 V64 A24 24 0 0 1 48 40 Z M48 64 V208 H208 V64 H176 V72 A16 16 0 0 1 160 88 H96 A16 16 0 0 1 80 72 V64 Z M112 44 H144 A4 4 0 0 1 148 48 V52 A4 4 0 0 1 144 56 H112 A4 4 0 0 1 108 52 V48 A4 4 0 0 1 112 44 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M68 136 A12 12 0 1 1 92 136 A12 12 0 1 1 68 136 Z M100 136 A12 12 0 1 1 124 136 A12 12 0 1 1 100 136 Z M132 136 A12 12 0 1 1 156 136 A12 12 0 1 1 132 136 Z M164 136 A12 12 0 1 1 188 136 A12 12 0 1 1 164 136 Z"/>
+</svg>

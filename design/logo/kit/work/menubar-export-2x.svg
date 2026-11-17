@@ -1,0 +1,5 @@
+<!-- Export-only tight height crop. Approved geometry unchanged; black plus alpha, centred square; ink height equals canvas height. Set NSImage logical size to 18 by 18 pt. Never rotate or animate the glyph as a loop. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="28.32 21.32 209.36 209.36" role="img" aria-label="Clipnoir">
+<path fill="#000000" fill-rule="evenodd" d="M218.09 51.78 A104 104 0 0 0 50.11 168.88 L86.43 152.13 A64 64 0 0 1 189.81 80.07 Z"/>
+<path fill="#000000" fill-rule="evenodd" d="M71.09 191.32 A21.5 21.5 0 1 1 114.09 191.32 A21.5 21.5 0 1 1 71.09 191.32 Z M128.02 209.18 A21.5 21.5 0 1 1 171.02 209.18 A21.5 21.5 0 1 1 128.02 209.18 Z M182.45 184.72 A21.5 21.5 0 1 1 225.45 184.72 A21.5 21.5 0 1 1 182.45 184.72 Z"/>
+</svg>

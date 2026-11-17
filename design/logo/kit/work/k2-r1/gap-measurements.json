@@ -1,0 +1,47 @@
+[
+  {
+    "file": "e4-arc-32-symbol.svg",
+    "radius": 4.0,
+    "before_gap": 16.94878635483949,
+    "after_gap": 16.948786354839513,
+    "dot_gap": 16.948786354839477,
+    "outer_circle_and_line_tangent_gaps": [
+      27.372059172532914,
+      21.773823107895893
+    ],
+    "inner_circle_and_line_tangent_gaps": [
+      21.86435442867424,
+      17.358969088545877
+    ]
+  },
+  {
+    "file": "e4-arc-32-menubar.svg",
+    "radius": 5.0,
+    "before_gap": 16.668453264786983,
+    "after_gap": 16.668453264786997,
+    "dot_gap": 16.668453264786983,
+    "outer_circle_and_line_tangent_gaps": [
+      30.736810363934616,
+      23.611460247347196
+    ],
+    "inner_circle_and_line_tangent_gaps": [
+      22.69585782909563,
+      17.13856669280566
+    ]
+  },
+  {
+    "file": "e4-arc-32-menubar-1x.svg",
+    "radius": 5.0,
+    "before_gap": 42.54142648345838,
+    "after_gap": 43.28273087553019,
+    "dot_gap": 42.541426483458366,
+    "outer_circle_and_line_tangent_gaps": [
+      62.73447757846152,
+      55.56733400033525
+    ],
+    "inner_circle_and_line_tangent_gaps": [
+      47.115320231737186,
+      43.38800185857416
+    ]
+  }
+]

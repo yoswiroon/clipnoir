@@ -1,0 +1,5 @@
+<!-- Turned corner v2. Grid 4 units; note width 176, height 208, frame 24; outer radius 24 and inner radius 8. Flap enlarged to 68 units (38.6 percent of width), exactly 45 degrees. One 88 by 16 text line gives the generous black underside priority. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir concept F">
+  <path fill="#000000" fill-rule="evenodd" d="M64 24 H148 L216 92 V208 A24 24 0 0 1 192 232 H64 A24 24 0 0 1 40 208 V48 A24 24 0 0 1 64 24 Z M72 48 H148 V92 H192 V200 A8 8 0 0 1 184 208 H72 A8 8 0 0 1 64 200 V56 A8 8 0 0 1 72 48 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M80 136 H168 V152 H80 Z"/>
+</svg>

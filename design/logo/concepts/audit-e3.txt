@@ -1,0 +1,48 @@
+
+=== e3-arc-symbol.svg  (918 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 14
+margins L34.8 R24.8 T24.0 B24.0 · bbox fill 0.623
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [off-centre-x] Horizontal margins differ (left 34.8, right 24.8). Intentional optical centring? Otherwise centre it.
+production-readiness score: 98/100 (heuristic)
+
+=== e3-baseline-symbol.svg  (1039 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 23
+margins L29.0 R19.0 T36.0 B35.0 · bbox fill 0.587
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [off-centre-x] Horizontal margins differ (left 29.0, right 19.0). Intentional optical centring? Otherwise centre it.
+production-readiness score: 98/100 (heuristic)
+
+=== e3-squircle-symbol.svg  (1252 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 27
+margins L29.0 R19.0 T28.0 B35.0 · bbox fill 0.613
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [off-centre-x] Horizontal margins differ (left 29.0, right 19.0). Intentional optical centring? Otherwise centre it.
+production-readiness score: 98/100 (heuristic)
+
+=== e3-arc-small.svg  (845 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 11
+margins L30.7 R20.5 T24.2 B27.1 · bbox fill 0.64
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [off-centre-x] Horizontal margins differ (left 30.7, right 20.5). Intentional optical centring? Otherwise centre it.
+production-readiness score: 98/100 (heuristic)
+
+=== e3-baseline-small.svg  (898 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 17
+margins L29.0 R19.0 T32.0 B38.0 · bbox fill 0.59
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [off-centre-x] Horizontal margins differ (left 29.0, right 19.0). Intentional optical centring? Otherwise centre it.
+production-readiness score: 98/100 (heuristic)
+
+=== e3-squircle-small.svg  (1112 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 21
+margins L29.0 R19.0 T28.0 B34.0 · bbox fill 0.616
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [off-centre-x] Horizontal margins differ (left 29.0, right 19.0). Intentional optical centring? Otherwise centre it.
+production-readiness score: 98/100 (heuristic)

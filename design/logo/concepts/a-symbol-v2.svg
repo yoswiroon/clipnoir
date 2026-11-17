@@ -1,0 +1,5 @@
+<!-- Masked note v2. Grid 4 units; board radius 24, clip radius 8, frame 24; four circles radius 12 on 32-unit pitch at y=136. Wider counter separates every dot from the frame; narrower clip makes the mask dominant. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir A concept">
+  <path fill="#000000" fill-rule="evenodd" d="M48 40 H96 V32 A8 8 0 0 1 104 24 H152 A8 8 0 0 1 160 32 V40 H208 A24 24 0 0 1 232 64 V208 A24 24 0 0 1 208 232 H48 A24 24 0 0 1 24 208 V64 A24 24 0 0 1 48 40 Z M48 64 V208 H208 V64 H160 V80 H96 V64 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M68 136 A12 12 0 1 1 92 136 A12 12 0 1 1 68 136 Z M100 136 A12 12 0 1 1 124 136 A12 12 0 1 1 100 136 Z M132 136 A12 12 0 1 1 156 136 A12 12 0 1 1 132 136 Z M164 136 A12 12 0 1 1 188 136 A12 12 0 1 1 164 136 Z"/>
+</svg>

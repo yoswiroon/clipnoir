@@ -1,0 +1,56 @@
+
+=== e4-arc-26-menubar-1x.svg  (1185 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 11
+margins L40.9 R30.8 T21.7 B26.5 · bbox fill 0.584
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [precision] Coordinates with 4+ decimals: round to 0–2 decimals to reduce size and reveal misalignments.
+· INFO [off-centre-x] Horizontal margins differ (left 40.9, right 30.8). Intentional optical centring? Otherwise centre it.
+production-readiness score: 97/100 (heuristic)
+
+=== e4-arc-26-menubar.svg  (1265 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 14
+margins L40.9 R30.8 T21.7 B25.6 · bbox fill 0.587
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [precision] Coordinates with 4+ decimals: round to 0–2 decimals to reduce size and reveal misalignments.
+· INFO [off-centre-x] Horizontal margins differ (left 40.9, right 30.8). Intentional optical centring? Otherwise centre it.
+production-readiness score: 97/100 (heuristic)
+
+=== e4-arc-26-symbol.svg  (1266 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 14
+margins L41.9 R31.8 T22.6 B26.4 · bbox fill 0.576
+▲ WARN [near-miss-angle] 1 straight edge(s) are 0.3–3° off a clean angle — they read as mistakes. Snap them: 120.9° (→120°) len 26.0 at (92,216). (Expected — and fine — for type set on a curve or deliberately rotated elements.)
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [precision] Coordinates with 4+ decimals: round to 0–2 decimals to reduce size and reveal misalignments.
+· INFO [off-centre-x] Horizontal margins differ (left 41.9, right 31.8). Intentional optical centring? Otherwise centre it.
+production-readiness score: 89/100 (heuristic)
+
+=== e4-arc-32-menubar-1x.svg  (1183 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 11
+margins L40.6 R30.6 T21.4 B28.5 · bbox fill 0.581
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [precision] Coordinates with 4+ decimals: round to 0–2 decimals to reduce size and reveal misalignments.
+· INFO [off-centre-x] Horizontal margins differ (left 40.6, right 30.6). Intentional optical centring? Otherwise centre it.
+production-readiness score: 97/100 (heuristic)
+
+=== e4-arc-32-menubar.svg  (1265 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 14
+margins L40.6 R30.6 T21.4 B25.3 · bbox fill 0.59
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [precision] Coordinates with 4+ decimals: round to 0–2 decimals to reduce size and reveal misalignments.
+· INFO [off-centre-x] Horizontal margins differ (left 40.6, right 30.6). Intentional optical centring? Otherwise centre it.
+production-readiness score: 97/100 (heuristic)
+
+=== e4-arc-32-symbol.svg  (1263 bytes)
+viewBox 0 0 256 256 · aspect 1.0 (square)
+colours 1: #000000 · gradients 0 · anchors 14
+margins L41.3 R31.4 T22.2 B26.3 · bbox fill 0.58
+▲ WARN [near-miss-angle] 1 straight edge(s) are 0.3–3° off a clean angle — they read as mistakes. Snap them: 135.6° (→135°) len 32.0 at (71,199). (Expected — and fine — for type set on a curve or deliberately rotated elements.)
+· INFO [no-title] No <title>: add one for accessibility (e.g. <title>Brand logo</title>).
+· INFO [precision] Coordinates with 4+ decimals: round to 0–2 decimals to reduce size and reveal misalignments.
+· INFO [off-centre-x] Horizontal margins differ (left 41.3, right 31.4). Intentional optical centring? Otherwise centre it.
+production-readiness score: 89/100 (heuristic)

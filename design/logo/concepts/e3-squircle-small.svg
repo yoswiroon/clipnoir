@@ -1,0 +1,5 @@
+<!-- Squircle C. Grid 4 units; two cubic segments per corner with control fractions .2/.4/.8, zero curvature at straight joins and matched first/second derivatives at the diagonal join. Outer corner modules 88 top and 56 bottom; inner modules 48/16; nominal stroke 40 on straights. 2 baseline dots radius 22, diameter 10.00 percent above stroke; 24-unit clear gaps, including arc-to-dot transition. Optical correction +5 x, +4 y, horizontal extent centred x=133. No tile container. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir e3-squircle-small">
+  <path fill="#000000" fill-rule="evenodd" d="M 237 28 H 117 C 99.4 28 64.2 28 46.6 45.6 C 29 63.2 29 98.4 29 116 V 164 C 29 175.2 29 197.6 40.2 208.8 C 51.4 220 73.8 220 85 220 V 180 C 81.8 180 75.4 180 72.2 176.8 C 69 173.6 69 167.2 69 164 V 116 C 69 106.4 69 87.2 78.6 77.6 C 88.2 68 107.4 68 117 68 H 237 Z"/>
+  <path fill="#000000" fill-rule="evenodd" d="M109.00 200.00 A22 22 0 1 1 153.00 200.00 A22 22 0 1 1 109.00 200.00 Z M177.00 200.00 A22 22 0 1 1 221.00 200.00 A22 22 0 1 1 177.00 200.00 Z"/>
+</svg>

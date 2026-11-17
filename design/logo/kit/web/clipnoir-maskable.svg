@@ -1,0 +1,4 @@
+<!-- Web maskable art: fully opaque background, master glyph within central 80-percent safe circle. Not the macOS transparent-padding icon. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Clipnoir">
+<path fill="#101114" fill-rule="evenodd" d="M0 0H1024V1024H0Z"/><path fill="#ffffff" fill-rule="evenodd" d="M 741.35 305.6 A 271.28 271.28 0 0 0 358.01 688.94 A 10.43 10.43 0 0 0 373.06 689.24 L 417.37 644.92 A 10.43 10.43 0 0 0 417.75 630.57 A 187.81 187.81 0 0 1 682.98 365.33 A 10.43 10.43 0 0 0 697.34 364.95 L 741.65 320.64 A 10.43 10.43 0 0 0 741.35 305.6 Z"/><path fill="#f2a23a" fill-rule="evenodd" d="M 425.87 717.29 A 44.34 44.34 0 1 1 514.56 717.29 A 44.34 44.34 0 1 1 425.87 717.29 Z M 558.17 730 A 44.34 44.34 0 1 1 646.86 730 A 44.34 44.34 0 1 1 558.17 730 Z M 675.31 667.26 A 44.34 44.34 0 1 1 764 667.26 A 44.34 44.34 0 1 1 675.31 667.26 Z"/>
+</svg>
