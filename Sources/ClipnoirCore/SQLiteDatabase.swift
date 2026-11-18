@@ -11,8 +11,8 @@ public enum HistoryStoreError: Error, Sendable, Equatable {
 // Confined to its owning HistoryStore actor after open; statements never escape a call.
 final class SQLiteDatabase {
     private var handle: OpaquePointer?
-    init(url: URL) throws {
-        let code = sqlite3_open_v2(url.path, &handle, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, nil)
+    init(url: URL, readOnly: Bool = false) throws {
+        let code = sqlite3_open_v2(url.path, &handle, (readOnly ? SQLITE_OPEN_READONLY : SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE) | SQLITE_OPEN_FULLMUTEX, nil)
         guard code == SQLITE_OK else {
             sqlite3_close(handle); handle = nil
             throw HistoryStoreError.sqlite(operation: "open", code: code)

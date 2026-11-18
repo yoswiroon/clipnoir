@@ -86,3 +86,15 @@ public struct StoreStats: Sendable, Equatable {
     public let pinnedCount: Int
     public let totalBytes: Int
 }
+
+/// Content-free diagnostics from one SQLite read snapshot.
+public struct HistoryDiagnostics: Sendable {
+    public let totals: StoreStats
+    public let textCount: Int
+    public let imageCount: Int
+    public let fileCount: Int
+    public let undecryptableCount: Int
+    public let lastKind: ClipKind?
+    public let lastRepresentationCount: Int
+    public let lastCharacterCount: Int
+}

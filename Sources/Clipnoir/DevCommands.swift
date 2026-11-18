@@ -1,12 +1,14 @@
 import AppKit
 import QuartzCore
+import ClipnoirCore
 
 @MainActor
 enum DevCommands {
-    enum Command { case normal, benchmark(Int), checkAX, pasteTest, login(String), keystore(String), capture(String) }
+    enum Command { case normal, historyStats, benchmark(Int), checkAX, pasteTest, login(String), keystore(String), capture(String) }
     static func parse(_ args: [String]) -> Command {
         if args.isEmpty { return .normal }
         switch args.first {
+        case "--history-stats" where args.count == 1: return .historyStats
         case "--check-ax" where args.count == 1: return .checkAX
         case "--paste-test" where args.count == 1: return .pasteTest
         case "--bench-panel" where args.count == 2:
@@ -20,12 +22,33 @@ enum DevCommands {
             if ["none", "readonly"].contains(args[1]) { return .capture(args[1]) }
         default: break
         }
-        let usage = "Usage: Clipnoir [--check-ax | --paste-test | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-panel N]\n"
+        let usage = "Usage: Clipnoir [--history-stats | --check-ax | --paste-test | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-panel N]\n"
         FileHandle.standardError.write(Data(usage.utf8))
         exit(2)
     }
+    private static func historyStats() async -> Int32 {
+        await Task.detached {
+            let directory = HistoryStore.defaultDirectory()
+            guard FileManager.default.fileExists(atPath: directory.appendingPathComponent("clipnoir.sqlite").path) else {
+                print("items=0 pinned=0 bytes=0 text=0 image=0 file=0 undecryptable=0 last_kind=none last_reps=0 last_chars=0")
+                return Int32(0)
+            }
+            do {
+                let store = try HistoryStore.openReadOnly(directory: directory, keys: KeychainDataKeyProvider())
+                let result = try await store.diagnostics()
+                try await store.close()
+                print("items=\(result.totals.itemCount) pinned=\(result.totals.pinnedCount) bytes=\(result.totals.totalBytes) text=\(result.textCount) image=\(result.imageCount) file=\(result.fileCount) undecryptable=\(result.undecryptableCount) last_kind=\(result.lastKind?.rawValue ?? "none") last_reps=\(result.lastRepresentationCount) last_chars=\(result.lastCharacterCount)")
+                return Int32(0)
+            } catch {
+                let name = (error as? HistoryStoreError)?.caseName ?? "io"
+                print("error=\(name)")
+                return Int32(1)
+            }
+        }.value
+    }
     static func runHeadless(_ command: Command) async {
         switch command {
+        case .historyStats: exit(await historyStats())
         case .checkAX:
             print("ax_trusted=\(PasteEngine.trusted)")
             exit(0)

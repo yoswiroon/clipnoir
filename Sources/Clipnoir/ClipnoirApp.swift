@@ -21,6 +21,8 @@ struct ClipnoirApp {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let command: DevCommands.Command
     init(command: DevCommands.Command) { self.command = command }
+    private let historyModel = HistoryModel()
+    private var pasteboardWatcher: PasteboardWatcher?
     private var statusItem: NSStatusItem?
     private var hotKey: GlobalHotKey?
     private var panel: ClipboardPanel?
@@ -51,6 +53,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         quit.target = self
         item.menu = menu
         statusItem = item
+        pasteboardWatcher = PasteboardWatcher(model: historyModel)
+        Task { await historyModel.load() }
         coldLaunchMS = Self.processAgeMS()
         logger.info("Cold launch ms: \(self.coldLaunchMS, privacy: .public)")
         do {
@@ -157,5 +161,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return (Date().timeIntervalSince1970 - epoch) * 1_000
     }
 
-    func applicationWillTerminate(_ notification: Notification) { hotKey?.invalidate() }
+    func applicationWillTerminate(_ notification: Notification) { pasteboardWatcher?.stop(); hotKey?.invalidate() }
 }

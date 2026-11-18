@@ -95,6 +95,19 @@ public actor HistoryStore {
         }
         return HistoryStore(db: db, directory: directory, cipher: cipher, limits: limits)
     }
+    /// Opens an existing v1 database without schema, key, permission or blob mutations.
+    public static func openReadOnly(directory: URL, keys: any DataKeyProvider) throws -> HistoryStore {
+        let db = try SQLiteDatabase(url: directory.appendingPathComponent("clipnoir.sqlite"), readOnly: true)
+        let version = try db.query("PRAGMA user_version", operation: "version") { SQLiteDatabase.int($0, 0) }.first
+        guard version == 1 else { throw HistoryStoreError.unsupportedSchema }
+        let existing: SymmetricKey?
+        do { existing = try keys.existingKey() } catch { throw HistoryStoreError.keyUnusable }
+        guard let existing else { throw HistoryStoreError.keyMissing }
+        let cipher = try ItemCipher(key: existing)
+        let check = try db.query("SELECT value FROM meta WHERE name = 'key_check'", operation: "keyCheck") { SQLiteDatabase.blob($0, 0) }.first
+        guard let check, cipher.matchesKeyCheck(check) else { throw HistoryStoreError.keyMismatch }
+        return HistoryStore(db: db, directory: directory, cipher: cipher, limits: StoreLimits())
+    }
     public func close() throws { try db.close() }
     /// Call only after closing all stores for this directory and obtaining user confirmation.
     public static func reset(directory: URL, keys: any DataKeyProvider) throws {
@@ -145,6 +158,21 @@ public actor HistoryStore {
         try db.query("SELECT count(*), coalesce(sum(is_pinned), 0), coalesce(sum(byte_size), 0) FROM items", operation: "stats") {
             StoreStats(itemCount: SQLiteDatabase.int($0, 0), pinnedCount: SQLiteDatabase.int($0, 1), totalBytes: SQLiteDatabase.int($0, 2))
         }.first!
+    }
+    public func diagnostics() throws -> HistoryDiagnostics {
+        // A deferred read transaction keeps all counters consistent with concurrent WAL writes.
+        try db.execute("BEGIN", operation: "diagnostics")
+        defer { try? db.execute("ROLLBACK", operation: "diagnostics") }
+        let totals = try stats()
+        let counts = try db.query("SELECT coalesce(sum(kind = 'text'), 0), coalesce(sum(kind = 'image'), 0), coalesce(sum(kind = 'file'), 0) FROM items", operation: "diagnostics") {
+            (SQLiteDatabase.int($0, 0), SQLiteDatabase.int($0, 1), SQLiteDatabase.int($0, 2))
+        }.first!
+        let last = try db.query("SELECT kind, char_count, (SELECT count(*) FROM representations WHERE item_id = items.id) FROM items ORDER BY last_used_at DESC, created_at DESC, id LIMIT 1", operation: "diagnostics") {
+            (SQLiteDatabase.text($0, 0).flatMap(ClipKind.init(rawValue:)), SQLiteDatabase.int($0, 1), SQLiteDatabase.int($0, 2))
+        }.first
+        return HistoryDiagnostics(totals: totals, textCount: counts.0, imageCount: counts.1, fileCount: counts.2,
+            undecryptableCount: try loadIndex().undecryptableCount, lastKind: last?.0,
+            lastRepresentationCount: last?.2 ?? 0, lastCharacterCount: last?.1 ?? 0)
     }
     public func markUsed(_ id: ItemID, now: Date) throws -> IndexEntry {
         guard now.timeIntervalSince1970.isFinite else { throw HistoryStoreError.invalidItem }
