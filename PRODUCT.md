@@ -37,7 +37,7 @@ Usable during a screen share. You see your own history; the people watching don'
 
 ## Brand Commitments
 
-- Name: **Clipnoir**. No logo or app icon exists yet.
+- Name: **Clipnoir**. Logo (2026-11-17): a C whose stroke turns into dots, with a noir-amber app icon. Kit and usage rules are in `design/logo/kit/` (`GUIDE.md`).
 - Voice: short, polite and plain, like Apple's own apps. Say what happened and what to do next. No jokes. Same tone in English and Thai.
 
 ## Evidence on Hand

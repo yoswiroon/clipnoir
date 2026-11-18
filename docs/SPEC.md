@@ -232,12 +232,25 @@ Implemented with Carbon `RegisterEventHotKey` and a home-made recorder control.
 
 ---
 
-## 11. Settings (SwiftUI, 4 tabs)
+## 11. Settings (SwiftUI, 3 tabs)
 
-- **General:** hotkeys, launch at login (`SMAppService`), panel position (cursor / center), check for updates (off).
-- **History:** max items (default 500), Clear history… (with confirm; keeps pins).
-- **Privacy:** pattern detection (on), always-secret apps, secret expiry (24 h), require Touch ID to paste secrets (off), hide windows from screen capture (on), share mode.
-- **Data:** storage used, copy diagnostics, show data folder, delete everything including pins… (with confirm).
+Native toolbar tabs; changes apply immediately (no Save); the window title follows the tab; the window is excluded from capture like every Clipnoir window (§7). Mock: `design/mocks/settings.html`.
+
+- **General:**
+  - global shortcuts (§8);
+  - launch at login (`SMAppService`);
+  - panel position (pointer / center);
+  - auto-paste status (Accessibility granted or not, with "Open System Settings");
+  - check for updates automatically (off; the only network use, §12) with the version.
+- **Privacy:**
+  - *Screen sharing:* hide windows from screen capture (on; inline warning when off), share mode explained with its shortcut, and the plain limit that capture hiding does not cover mirrored displays, AirPlay or projectors.
+  - *Secrets:* pattern detection (on, with the list of what is detected), always-secret apps, unpinned-secret expiry **1 h · 8 h · 24 h (default) · 7 days · Never**, require Touch ID to paste secrets (off; "login password" on Macs without Touch ID).
+- **History & Data:**
+  - keep up to **200 · 500 (default) · 1,000 · 2,000** unpinned items (1 GB total, §4);
+  - storage used with Show in Finder;
+  - Clear history… (confirm; keeps pins);
+  - Copy diagnostics;
+  - Delete everything including pins… (destructive confirm).
 
 ---
 
@@ -309,7 +322,7 @@ SemVer. `0.x` during development, `1.0.0` at public launch.
 | | Scope | Exit criteria |
 |---|---|---|
 | **M0 — spikes** | hotkey + panel < 50 ms; auto-paste incl. password fields (Secure Input); TCC persists across rebuilds with the self-signed cert; `SMAppService`; capture pixel test; Secure Enclave + Keychain from a self-signed app | each risk has a yes/no answer + chosen approach written into this spec |
-| **Design** | `impeccable`: init → shape → HTML mocks → `DESIGN.md`; logo via `logo-design` (app icon + 3-state menu bar icon) | mocks approved — **panel + menu bar done 2026-11-16**; **logo done 2026-11-17** (E4 "C into dots", noir-amber icon, kit in `design/logo/kit/`); Settings and first-run mocks follow in the same system |
+| **Design** | `impeccable`: init → shape → HTML mocks → `DESIGN.md`; logo via `logo-design` (app icon + 3-state menu bar icon) | mocks approved — **panel + menu bar done 2026-11-16**; **logo done 2026-11-17** (E4 "C into dots", noir-amber icon, kit in `design/logo/kit/`); **Settings done 2026-11-18** (`design/mocks/settings.html`, 3 tabs, 11 states, finish review passed); first-run mock follows in the same system |
 | **M1 — core** | capture, encrypted storage (from day one), panel, search, filters, paste/copy/plain-text, menu bar, launch at login | daily-usable on dev hotkey |
 | **M2 — organize** | pins (section, reorder), labels, delete/clear | pins & labels usable daily |
 | **M3 — secrets & share** | secret sources & rules, masking, reveal, clipboard hygiene, expiry, layer 1 + share mode | switch hotkey to ⇧⌘C, retire Maccy |

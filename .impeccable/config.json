@@ -208,6 +208,123 @@
         ],
         "createdAt": "2026-11-17T15:51:29.226Z",
         "reason": "Claude: Thai brand deck for the maintainer; Thonburi is the macOS Thai system font in the stack, DESIGN.md typography covers the app UI"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design/mocks/settings.html"
+        ],
+        "createdAt": "2026-11-17T19:06:49.945Z",
+        "reason": "Claude (finish review): the 32 pt title bar with a centred 13 pt title is the AppKit title bar"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/mocks/settings.html"
+        ],
+        "createdAt": "2026-11-17T19:06:49.973Z",
+        "reason": "Claude (finish review): window-modal alert sheets inside the Settings window, a native macOS pattern"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "16px",
+        "files": [
+          "design/mocks/settings.html"
+        ],
+        "createdAt": "2026-11-17T19:06:49.986Z",
+        "reason": "Claude (finish review): documented DESIGN.md rounded tokens (pt shown as px at 1:1): panel/window 16, app-tile 12, switch 10, tab/group 8, button 6, list/keycap 4"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "12px",
+        "files": [
+          "design/mocks/settings.html"
+        ],
+        "createdAt": "2026-11-17T19:06:50.000Z",
+        "reason": "Claude (finish review): documented DESIGN.md rounded tokens (pt shown as px at 1:1): panel/window 16, app-tile 12, switch 10, tab/group 8, button 6, list/keycap 4"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "10px",
+        "files": [
+          "design/mocks/settings.html"
+        ],
+        "createdAt": "2026-11-17T19:06:50.018Z",
+        "reason": "Claude (finish review): documented DESIGN.md rounded tokens (pt shown as px at 1:1): panel/window 16, app-tile 12, switch 10, tab/group 8, button 6, list/keycap 4"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "8px",
+        "files": [
+          "design/mocks/settings.html"
+        ],
+        "createdAt": "2026-11-17T19:06:50.031Z",
+        "reason": "Claude (finish review): documented DESIGN.md rounded tokens (pt shown as px at 1:1): panel/window 16, app-tile 12, switch 10, tab/group 8, button 6, list/keycap 4"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "6px",
+        "files": [
+          "design/mocks/settings.html"
+        ],
+        "createdAt": "2026-11-17T19:06:50.044Z",
+        "reason": "Claude (finish review): documented DESIGN.md rounded tokens (pt shown as px at 1:1): panel/window 16, app-tile 12, switch 10, tab/group 8, button 6, list/keycap 4"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "4px",
+        "files": [
+          "design/mocks/settings.html"
+        ],
+        "createdAt": "2026-11-17T19:06:50.057Z",
+        "reason": "Claude (finish review): documented DESIGN.md rounded tokens (pt shown as px at 1:1): panel/window 16, app-tile 12, switch 10, tab/group 8, button 6, list/keycap 4"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#ff5f57",
+        "files": [
+          "design/mocks/settings.html"
+        ],
+        "createdAt": "2026-11-17T19:06:50.070Z",
+        "reason": "Claude (finish review): system window controls (traffic lights), same values as panel.html"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#febc2e",
+        "files": [
+          "design/mocks/settings.html"
+        ],
+        "createdAt": "2026-11-17T19:06:50.084Z",
+        "reason": "Claude (finish review): system window controls (traffic lights), same values as panel.html"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#28c840",
+        "files": [
+          "design/mocks/settings.html"
+        ],
+        "createdAt": "2026-11-17T19:06:50.097Z",
+        "reason": "Claude (finish review): system window controls (traffic lights), same values as panel.html"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "design/mocks/settings.html"
+        ],
+        "createdAt": "2026-11-17T19:06:50.110Z",
+        "reason": "Claude (finish review): a native grouped Form separates headers from rows by weight only"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "design/mocks/settings.html"
+        ],
+        "createdAt": "2026-11-17T19:06:53.885Z",
+        "reason": "Claude (finish review): only 11 pt text fires, which is DESIGN.md's Secondary role (macOS small-control size)"
       }
     ]
   }

@@ -1,71 +1,612 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-16T09:23:32Z",
+  "generatedAt": "2026-11-17T19:05:49Z",
   "title": "Design System: Clipnoir",
   "extensions": {
     "colorMeta": {
-      "neutral-0": { "role": "neutral", "displayName": "Paper White", "canonical": "#ffffff", "tonalRamp": ["#101114", "#1c1e22", "#30363e", "#454e59", "#7c8794", "#d5dce5", "#f3f5f8", "#ffffff"] },
-      "neutral-1": { "role": "neutral", "displayName": "Cool Mist", "canonical": "#f3f5f8", "tonalRamp": ["#101114", "#1c1e22", "#30363e", "#454e59", "#7c8794", "#d5dce5", "#f3f5f8", "#ffffff"] },
-      "neutral-3": { "role": "neutral", "displayName": "Hairline Gray", "canonical": "#d5dce5", "tonalRamp": ["#101114", "#1c1e22", "#30363e", "#454e59", "#7c8794", "#d5dce5", "#f3f5f8", "#ffffff"] },
-      "neutral-7": { "role": "neutral", "displayName": "Slate Muted", "canonical": "#454e59", "tonalRamp": ["#101114", "#1c1e22", "#30363e", "#454e59", "#7c8794", "#d5dce5", "#f3f5f8", "#ffffff"] },
-      "neutral-9": { "role": "neutral", "displayName": "Graphite Ink", "canonical": "#1c1e22", "tonalRamp": ["#101114", "#1c1e22", "#30363e", "#454e59", "#7c8794", "#d5dce5", "#f3f5f8", "#ffffff"] },
-      "neutral-10": { "role": "neutral", "displayName": "Night Graphite", "canonical": "#101114", "tonalRamp": ["#101114", "#1c1e22", "#30363e", "#454e59", "#7c8794", "#d5dce5", "#f3f5f8", "#ffffff"] },
-      "system-accent-light": { "role": "primary", "displayName": "System Accent (light stand-in)", "canonical": "NSColor.controlAccentColor", "tonalRamp": ["#001a3a", "#00336f", "#004ea6", "#0068d9", "#3d8bea", "#7db0f2", "#bcd6f9", "#e6f0fd"] },
-      "system-accent-dark": { "role": "primary", "displayName": "System Accent (dark stand-in)", "canonical": "NSColor.controlAccentColor", "tonalRamp": ["#001a3a", "#00336f", "#004ea6", "#0068d9", "#409cff", "#7db9ff", "#bcdbff", "#e6f1ff"] },
-      "share-amber": { "role": "secondary", "displayName": "Share Amber", "canonical": "#f2a23a", "tonalRamp": ["#3a2205", "#62390a", "#8d5310", "#bd7118", "#f2a23a", "#f6be73", "#fad9ad", "#fdf1e0"] },
-      "glass-light": { "role": "neutral", "displayName": "Light Glass", "canonical": "rgb(243 245 248 / 0.78)" },
-      "glass-dark": { "role": "neutral", "displayName": "Graphite Glass", "canonical": "rgb(28 30 34 / 0.78)" },
-      "veil-light": { "role": "neutral", "displayName": "White Veil", "canonical": "rgb(255 255 255 / 0.48)" },
-      "veil-dark": { "role": "neutral", "displayName": "Graphite Veil", "canonical": "rgb(48 54 62 / 0.48)" },
-      "veil-on-selection": { "role": "neutral", "displayName": "Selection Veil", "canonical": "rgb(0 0 0 / 0.18)" },
-      "frost-edge-light": { "role": "neutral", "displayName": "Frost Edge", "canonical": "rgb(255 255 255 / 0.55)" },
-      "frost-edge-dark": { "role": "neutral", "displayName": "Frost Edge (dark)", "canonical": "rgb(255 255 255 / 0.12)" }
+      "neutral-0": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#101114",
+          "#1c1e22",
+          "#30363e",
+          "#454e59",
+          "#7c8794",
+          "#d5dce5",
+          "#f3f5f8",
+          "#ffffff"
+        ]
+      },
+      "neutral-1": {
+        "role": "neutral",
+        "displayName": "Cool Mist",
+        "canonical": "#f3f5f8",
+        "tonalRamp": [
+          "#101114",
+          "#1c1e22",
+          "#30363e",
+          "#454e59",
+          "#7c8794",
+          "#d5dce5",
+          "#f3f5f8",
+          "#ffffff"
+        ]
+      },
+      "neutral-2": {
+        "role": "neutral",
+        "displayName": "Pale Steel",
+        "canonical": "#e4e9ef",
+        "tonalRamp": [
+          "#101114",
+          "#1c1e22",
+          "#30363e",
+          "#454e59",
+          "#7c8794",
+          "#d5dce5",
+          "#f3f5f8",
+          "#ffffff"
+        ]
+      },
+      "neutral-3": {
+        "role": "neutral",
+        "displayName": "Hairline Gray",
+        "canonical": "#d5dce5",
+        "tonalRamp": [
+          "#101114",
+          "#1c1e22",
+          "#30363e",
+          "#454e59",
+          "#7c8794",
+          "#d5dce5",
+          "#f3f5f8",
+          "#ffffff"
+        ]
+      },
+      "neutral-4": {
+        "role": "neutral",
+        "displayName": "Fog Gray",
+        "canonical": "#a9b3bf",
+        "tonalRamp": [
+          "#101114",
+          "#1c1e22",
+          "#30363e",
+          "#454e59",
+          "#7c8794",
+          "#d5dce5",
+          "#f3f5f8",
+          "#ffffff"
+        ]
+      },
+      "neutral-5": {
+        "role": "neutral",
+        "displayName": "Switch Off Gray",
+        "canonical": "#7c8794",
+        "tonalRamp": [
+          "#101114",
+          "#1c1e22",
+          "#30363e",
+          "#454e59",
+          "#7c8794",
+          "#d5dce5",
+          "#f3f5f8",
+          "#ffffff"
+        ]
+      },
+      "neutral-6": {
+        "role": "neutral",
+        "displayName": "Dark Line",
+        "canonical": "#5f6b78",
+        "tonalRamp": [
+          "#101114",
+          "#1c1e22",
+          "#30363e",
+          "#454e59",
+          "#7c8794",
+          "#d5dce5",
+          "#f3f5f8",
+          "#ffffff"
+        ]
+      },
+      "neutral-7": {
+        "role": "neutral",
+        "displayName": "Slate Muted",
+        "canonical": "#454e59",
+        "tonalRamp": [
+          "#101114",
+          "#1c1e22",
+          "#30363e",
+          "#454e59",
+          "#7c8794",
+          "#d5dce5",
+          "#f3f5f8",
+          "#ffffff"
+        ]
+      },
+      "neutral-8": {
+        "role": "neutral",
+        "displayName": "Dark Base",
+        "canonical": "#30363e",
+        "tonalRamp": [
+          "#101114",
+          "#1c1e22",
+          "#30363e",
+          "#454e59",
+          "#7c8794",
+          "#d5dce5",
+          "#f3f5f8",
+          "#ffffff"
+        ]
+      },
+      "neutral-9": {
+        "role": "neutral",
+        "displayName": "Graphite Ink",
+        "canonical": "#1c1e22",
+        "tonalRamp": [
+          "#101114",
+          "#1c1e22",
+          "#30363e",
+          "#454e59",
+          "#7c8794",
+          "#d5dce5",
+          "#f3f5f8",
+          "#ffffff"
+        ]
+      },
+      "neutral-10": {
+        "role": "neutral",
+        "displayName": "Night Graphite",
+        "canonical": "#101114",
+        "tonalRamp": [
+          "#101114",
+          "#1c1e22",
+          "#30363e",
+          "#454e59",
+          "#7c8794",
+          "#d5dce5",
+          "#f3f5f8",
+          "#ffffff"
+        ]
+      },
+      "system-accent-light": {
+        "role": "primary",
+        "displayName": "System Accent (light stand-in)",
+        "canonical": "NSColor.controlAccentColor",
+        "tonalRamp": [
+          "#001a3a",
+          "#00336f",
+          "#004ea6",
+          "#0068d9",
+          "#3d8bea",
+          "#7db0f2",
+          "#bcd6f9",
+          "#e6f0fd"
+        ]
+      },
+      "system-accent-dark": {
+        "role": "primary",
+        "displayName": "System Accent (dark stand-in)",
+        "canonical": "NSColor.controlAccentColor",
+        "tonalRamp": [
+          "#001a3a",
+          "#00336f",
+          "#004ea6",
+          "#0068d9",
+          "#409cff",
+          "#7db9ff",
+          "#bcdbff",
+          "#e6f1ff"
+        ]
+      },
+      "share-amber": {
+        "role": "secondary",
+        "displayName": "Share Amber",
+        "canonical": "#f2a23a",
+        "tonalRamp": [
+          "#3a2205",
+          "#62390a",
+          "#8d5310",
+          "#bd7118",
+          "#f2a23a",
+          "#f6be73",
+          "#fad9ad",
+          "#fdf1e0"
+        ]
+      },
+      "destructive-light": {
+        "role": "tertiary",
+        "displayName": "Destructive (light stand-in)",
+        "canonical": "NSColor.systemRed (native destructive role); #b42318 chosen for AA on paper",
+        "tonalRamp": [
+          "#3d0a06",
+          "#651009",
+          "#8c180e",
+          "#b42318",
+          "#d9493c",
+          "#ec8379",
+          "#f6bdb7",
+          "#fde9e7"
+        ]
+      },
+      "destructive-dark": {
+        "role": "tertiary",
+        "displayName": "Destructive (dark stand-in)",
+        "canonical": "NSColor.systemRed (native destructive role); #ff9991 chosen for AA on dark paper",
+        "tonalRamp": [
+          "#3d0a06",
+          "#651009",
+          "#8c180e",
+          "#b42318",
+          "#e0574b",
+          "#ff9991",
+          "#ffc6c1",
+          "#ffecea"
+        ]
+      },
+      "glass-light": {
+        "role": "neutral",
+        "displayName": "Light Glass",
+        "canonical": "rgb(243 245 248 / 0.78)"
+      },
+      "glass-dark": {
+        "role": "neutral",
+        "displayName": "Graphite Glass",
+        "canonical": "rgb(28 30 34 / 0.78)"
+      },
+      "veil-light": {
+        "role": "neutral",
+        "displayName": "White Veil",
+        "canonical": "rgb(255 255 255 / 0.48)"
+      },
+      "veil-dark": {
+        "role": "neutral",
+        "displayName": "Graphite Veil",
+        "canonical": "rgb(48 54 62 / 0.48)"
+      },
+      "veil-on-selection": {
+        "role": "neutral",
+        "displayName": "Selection Veil",
+        "canonical": "rgb(0 0 0 / 0.18)"
+      },
+      "frost-edge-light": {
+        "role": "neutral",
+        "displayName": "Frost Edge",
+        "canonical": "rgb(255 255 255 / 0.55)"
+      },
+      "frost-edge-dark": {
+        "role": "neutral",
+        "displayName": "Frost Edge (dark)",
+        "canonical": "rgb(255 255 255 / 0.12)"
+      }
     },
     "semanticRoles": {
-      "light": { "paper": "neutral-0", "base": "neutral-1", "ink": "neutral-9", "muted": "neutral-7", "line": "neutral-3", "edge": "neutral-0", "selection-ink": "neutral-0", "glass": "glass-light", "veil": "veil-light", "frost-edge": "frost-edge-light" },
-      "dark": { "paper": "neutral-9", "base": "neutral-8", "ink": "neutral-1", "muted": "neutral-3", "line": "neutral-6", "edge": "neutral-6", "selection-ink": "neutral-10", "glass": "glass-dark", "veil": "veil-dark", "frost-edge": "frost-edge-dark" },
-      "reduce-transparency": { "glass": "base", "veil": "line", "decoys": "hidden", "backdropBlur": "none" },
-      "increase-contrast": { "muted": "ink", "glass": "paper", "veil": "paper", "controlOutline": "1pt ink" }
+      "light": {
+        "paper": "neutral-0",
+        "base": "neutral-1",
+        "ink": "neutral-9",
+        "muted": "neutral-7",
+        "line": "neutral-3",
+        "edge": "neutral-0",
+        "selection-ink": "neutral-0",
+        "glass": "glass-light",
+        "veil": "veil-light",
+        "frost-edge": "frost-edge-light",
+        "destructive": "destructive-light"
+      },
+      "dark": {
+        "paper": "neutral-9",
+        "base": "neutral-8",
+        "ink": "neutral-1",
+        "muted": "neutral-3",
+        "line": "neutral-6",
+        "edge": "neutral-6",
+        "selection-ink": "neutral-10",
+        "glass": "glass-dark",
+        "veil": "veil-dark",
+        "frost-edge": "frost-edge-dark",
+        "destructive": "destructive-dark"
+      },
+      "reduce-transparency": {
+        "glass": "base",
+        "veil": "line",
+        "decoys": "hidden",
+        "backdropBlur": "none",
+        "settingsToolbarGlass": "base"
+      },
+      "increase-contrast": {
+        "muted": "ink",
+        "glass": "paper",
+        "veil": "paper",
+        "controlOutline": "1pt ink",
+        "settingsBorders": "ink (group boxes, buttons, pop-up buttons, switches)"
+      }
     },
     "typographyMeta": {
-      "title": { "displayName": "Title", "purpose": "Preview headings and empty-state headings." },
-      "body": { "displayName": "Body", "purpose": "Row content, preview text, menu items. 28pt line in preview paragraphs." },
-      "row-label": { "displayName": "Row Label", "purpose": "Pinned item labels in rows; share strip text." },
-      "callout": { "displayName": "Callout", "purpose": "Veil copy, empty-state body, menu key equivalents, file metadata." },
-      "secondary": { "displayName": "Secondary", "purpose": "Relative times, preview header, footer hints, segmented filter, banner. macOS small-control size." },
-      "mask-label": { "displayName": "Mask Label", "purpose": "The •••• · N characters label on frost; section headers." },
-      "code": { "displayName": "Code", "purpose": "URLs, SQL and other code-like snippets only." }
+      "title": {
+        "displayName": "Title",
+        "purpose": "Preview headings and empty-state headings."
+      },
+      "alert-title": {
+        "displayName": "Alert Title",
+        "purpose": "Sheet and alert titles in Settings (24pt line)."
+      },
+      "section-title": {
+        "displayName": "Section Title",
+        "purpose": "Settings window title and form section headers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Row content, preview text, menu items, Settings row labels, sheet body, keycaps. 28pt line in preview paragraphs."
+      },
+      "row-label": {
+        "displayName": "Row Label",
+        "purpose": "Pinned item labels in rows; share strip text."
+      },
+      "callout": {
+        "displayName": "Callout",
+        "purpose": "Veil copy, empty-state body, menu key equivalents, file metadata; Settings tab labels, form notes, pop-up text, status text, inline warnings and recorder messages."
+      },
+      "secondary": {
+        "displayName": "Secondary",
+        "purpose": "Relative times, preview header, footer hints, segmented filter, banner, last line of the Settings honest-limit note. macOS small-control size."
+      },
+      "mask-label": {
+        "displayName": "Mask Label",
+        "purpose": "The •••• · N characters label on frost; section headers."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "URLs, SQL and other code-like snippets only."
+      }
     },
     "shadows": [
-      { "name": "panel", "value": "0 16px 40px rgb(0 0 0 / 0.24), inset 0 0 0 1px var(--edge)", "purpose": "Floating panel; native window shadow and glass edge in AppKit." },
-      { "name": "menu", "value": "0 8px 24px rgb(0 0 0 / 0.22)", "purpose": "Menu bar menu; native NSMenu." },
-      { "name": "control", "value": "0 1px 2px rgb(0 0 0 / 0.12)", "purpose": "Push buttons and the selected segment; native." },
-      { "name": "search-focus", "value": "0 0 0 3px color-mix(in srgb, accent 28%, transparent), 0 0 3px 3px color-mix(in srgb, accent 12%, transparent)", "purpose": "Search field focus ring; the system focus ring in AppKit." }
+      {
+        "name": "panel",
+        "value": "0 16px 40px rgb(0 0 0 / 0.24), inset 0 0 0 1px var(--edge)",
+        "purpose": "Floating panel; native window shadow and glass edge in AppKit."
+      },
+      {
+        "name": "menu",
+        "value": "0 8px 24px rgb(0 0 0 / 0.22)",
+        "purpose": "Menu bar menu; native NSMenu."
+      },
+      {
+        "name": "control",
+        "value": "0 1px 2px rgb(0 0 0 / 0.12)",
+        "purpose": "Push buttons, pop-up buttons, the selected segment and keycaps; native."
+      },
+      {
+        "name": "search-focus",
+        "value": "0 0 0 3px color-mix(in srgb, accent 28%, transparent), 0 0 3px 3px color-mix(in srgb, accent 12%, transparent)",
+        "purpose": "Search field focus ring; the system focus ring in AppKit."
+      },
+      {
+        "name": "settings-window",
+        "value": "0 16px 40px rgb(0 0 0 / 0.24), inset 0 0 0 1px var(--edge)",
+        "purpose": "Settings window; the window's own shadow and edge (same as panel)."
+      },
+      {
+        "name": "alert",
+        "value": "0 12px 32px rgb(0 0 0 / 0.24), inset 0 0 0 1px var(--edge)",
+        "purpose": "Sheets and alerts over the Settings window; native sheet presentation."
+      },
+      {
+        "name": "recessed-field",
+        "value": "inset 0 1px 2px rgb(0 0 0 / 0.08)",
+        "purpose": "Shortcut recorder at rest."
+      },
+      {
+        "name": "switch-knob",
+        "value": "0 1px 2px rgb(0 0 0 / 0.18)",
+        "purpose": "Switch knob; native."
+      },
+      {
+        "name": "settings-focus",
+        "value": "outline: 3px solid color-mix(in srgb, accent 50%, transparent); outline-offset: 2px",
+        "purpose": "Keyboard focus ring in Settings; the system focus ring in SwiftUI."
+      },
+      {
+        "name": "recorder-recording",
+        "value": "outline: 3px solid color-mix(in srgb, accent 30%, transparent); outline-offset: 1px",
+        "purpose": "Shortcut recorder while recording."
+      },
+      {
+        "name": "sheet-dim",
+        "value": "rgb(0 0 0 / 0.12) over the whole window",
+        "purpose": "Window behind an attached sheet; toolbar stays visible and dimmed."
+      }
     ],
     "materials": [
-      { "name": "glass", "value": "backdrop-filter: blur(24px) over glass tint", "purpose": "Panel and menu backdrop; system glass / NSVisualEffectView in AppKit." },
-      { "name": "frost-inline", "value": "decoys 15pt/600, letter-spacing 1pt, blur 2.5pt, trailing fade 16pt; veil + 1pt top frost-edge", "purpose": "Secret content in rows." },
-      { "name": "frost-pane", "value": "decoys 17pt/500, blur 14pt, opacity 0.4; veil mixed 78% toward paper; 1pt top frost-edge", "purpose": "Secret or share-mode content in the preview pane." }
+      {
+        "name": "glass",
+        "value": "backdrop-filter: blur(24px) over glass tint",
+        "purpose": "Panel and menu backdrop; system glass / NSVisualEffectView in AppKit."
+      },
+      {
+        "name": "frost-inline",
+        "value": "decoys 15pt/600, letter-spacing 1pt, blur 2.5pt, trailing fade 16pt; veil + 1pt top frost-edge",
+        "purpose": "Secret content in rows."
+      },
+      {
+        "name": "frost-pane",
+        "value": "decoys 17pt/500, blur 14pt, opacity 0.4; veil mixed 78% toward paper; 1pt top frost-edge",
+        "purpose": "Secret or share-mode content in the preview pane."
+      },
+      {
+        "name": "settings-chrome",
+        "value": "glass tint + backdrop-filter: blur(24px); 1pt line bottom border; Reduce Transparency: base fill, no blur",
+        "purpose": "Settings title bar and toolbar."
+      }
     ],
     "motion": [
-      { "name": "defrost-wipe", "value": "180ms cubic-bezier(0.16, 1, 0.3, 1), clip from left to right", "purpose": "⌘Y reveal of one item." },
-      { "name": "reveal-hold", "value": "5s linear, 2pt hairline drains to scaleX(0) from the left", "purpose": "Countdown while revealed content is visible; then frost returns." },
-      { "name": "defrost-reduced", "value": "180ms ease-out opacity crossfade; hairline static", "purpose": "Defrost under Reduce Motion." }
+      {
+        "name": "defrost-wipe",
+        "value": "180ms cubic-bezier(0.16, 1, 0.3, 1), clip from left to right",
+        "purpose": "⌘Y reveal of one item."
+      },
+      {
+        "name": "reveal-hold",
+        "value": "5s linear, 2pt hairline drains to scaleX(0) from the left",
+        "purpose": "Countdown while revealed content is visible; then frost returns."
+      },
+      {
+        "name": "defrost-reduced",
+        "value": "180ms ease-out opacity crossfade; hairline static",
+        "purpose": "Defrost under Reduce Motion."
+      },
+      {
+        "name": "switch-knob",
+        "value": "left 150ms ease-out",
+        "purpose": "Switch toggle; none under Reduce Motion."
+      },
+      {
+        "name": "disclosure-chevron",
+        "value": "rotate(90deg) 150ms ease-out",
+        "purpose": "Disclosure open; none under Reduce Motion."
+      }
     ],
     "fixedSizes": [
-      { "name": "panel", "value": "720 × 460pt" },
-      { "name": "list-column", "value": "304pt" },
-      { "name": "row", "value": "32pt" },
-      { "name": "footer", "value": "32pt" },
-      { "name": "share-strip", "value": "28pt" },
-      { "name": "preview-header", "value": "40pt" },
-      { "name": "menu", "value": "280pt wide, 28pt items" }
+      {
+        "name": "panel",
+        "value": "720 × 460pt"
+      },
+      {
+        "name": "list-column",
+        "value": "304pt"
+      },
+      {
+        "name": "row",
+        "value": "32pt"
+      },
+      {
+        "name": "footer",
+        "value": "32pt"
+      },
+      {
+        "name": "share-strip",
+        "value": "28pt"
+      },
+      {
+        "name": "preview-header",
+        "value": "40pt"
+      },
+      {
+        "name": "menu",
+        "value": "280pt wide, 28pt items"
+      },
+      {
+        "name": "settings-window",
+        "value": "592pt wide, height fits content"
+      },
+      {
+        "name": "settings-titlebar",
+        "value": "32pt"
+      },
+      {
+        "name": "settings-toolbar",
+        "value": "64pt; tabs min 104 × 56pt, 24pt icon, 12pt label"
+      },
+      {
+        "name": "form-row",
+        "value": "min 40pt, 16pt sides"
+      },
+      {
+        "name": "switch",
+        "value": "32 × 20pt, knob 16pt"
+      },
+      {
+        "name": "popup-button",
+        "value": "28pt tall, max 192pt wide"
+      },
+      {
+        "name": "shortcut-recorder",
+        "value": "192 × 32pt"
+      },
+      {
+        "name": "keycap",
+        "value": "24pt tall, min 20pt wide, 2pt gaps"
+      },
+      {
+        "name": "app-list-row",
+        "value": "32pt, 16pt icon"
+      },
+      {
+        "name": "app-list-tools",
+        "value": "28pt bar, 32pt-wide buttons"
+      },
+      {
+        "name": "sheet",
+        "value": "464pt wide, 24pt padding, top at 104pt from window top"
+      },
+      {
+        "name": "alert-app-tile",
+        "value": "48pt (badge 24pt)"
+      }
     ],
     "placeholders": [
-      "App icons in rows are colored rounded-square placeholders until real NSWorkspace icons are used.",
-      "The menu bar glyph is a placeholder until the logo phase.",
+      "App icons in rows and in the always-secret list are colored rounded-square placeholders until real NSWorkspace icons are used.",
+      "The lettered 'C' tile in Settings sheets is a placeholder for the real app icon.",
+      "Traffic-light colors are native window chrome, not tokens.",
+      "Destructive hex values stand in for systemRed; the app uses the native destructive role.",
       "All mock content is synthetic."
-    ]
+    ],
+    "pxScale": {
+      "unit": "Mock CSS px equal pt at 1:1.",
+      "rounded": {
+        "mark": "2px",
+        "frost": "4px",
+        "menu-item": "4px",
+        "keycap": "4px",
+        "list": "4px",
+        "segment-thumb": "5px",
+        "button": "6px",
+        "app-badge": "6px",
+        "segmented": "7px",
+        "row": "8px",
+        "menu": "8px",
+        "tab": "8px",
+        "group": "8px",
+        "search": "10px",
+        "switch": "10px",
+        "app-tile": "12px",
+        "panel": "16px"
+      },
+      "roundedValues": [
+        2.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        10.0,
+        12.0,
+        16.0
+      ],
+      "spacing": {
+        "xs": "4px",
+        "sm": "8px",
+        "md": "16px",
+        "lg": "24px",
+        "xl": "32px"
+      },
+      "controlInsets": [
+        2,
+        4,
+        12
+      ],
+      "typeSizes": [
+        11,
+        12,
+        13,
+        15,
+        17
+      ],
+      "lineHeights": [
+        24,
+        28
+      ]
+    }
   },
   "components": [
     {
@@ -120,7 +661,7 @@
       "name": "Push Button",
       "kind": "button",
       "refersTo": "button",
-      "description": "Native push button, small size.",
+      "description": "Native push button, small size; used in the panel banner, empty states and Settings rows.",
       "html": "<button class=\"ds-btn\" type=\"button\">Open Settings</button>",
       "css": ".ds-btn{min-height:24px;padding:0 8px;border:1px solid #d5dce5;border-radius:6px;background:#fff;color:#1c1e22;font:13px -apple-system,'SF Pro Text',sans-serif;box-shadow:0 1px 2px rgb(0 0 0 / .12)}.ds-btn:hover{background:#f3f5f8}.ds-btn:active{background:#d5dce5}.ds-btn:focus-visible{outline:2px solid #0068d9;outline-offset:2px}"
     },
@@ -139,27 +680,121 @@
       "description": "Menu bar menu with accent highlight.",
       "html": "<div class=\"ds-menu\"><div class=\"ds-mi hl\">Open Clipnoir<span>⇧⌘C</span></div><hr><div class=\"ds-mi\">✓ Share mode<span>⌃⇧⌘C</span></div><div class=\"ds-mi\">Pause capture</div><hr><div class=\"ds-mi\">Quit</div></div>",
       "css": ".ds-menu{width:280px;padding:4px;border-radius:8px;background:rgb(243 245 248 / .9);backdrop-filter:blur(24px);box-shadow:0 8px 24px rgb(0 0 0 / .22);font:13px -apple-system,'SF Pro Text',sans-serif;color:#1c1e22}.ds-mi{height:28px;padding:0 8px;display:flex;align-items:center;border-radius:4px}.ds-mi span{margin-left:auto;font-size:12px;color:#5f6b78}.ds-mi:hover,.ds-mi.hl{background:#0068d9;color:#fff}.ds-mi:hover span,.ds-mi.hl span{color:#fff}.ds-menu hr{border:0;border-top:1px solid #d5dce5;margin:4px 8px}"
+    },
+    {
+      "name": "Toolbar Tabs",
+      "kind": "nav",
+      "refersTo": "toolbar-tab-current",
+      "description": "Settings toolbar: 24pt drawn icon over a 12pt label; current tab in accent on a 12% accent fill.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3\"/></svg>General</a><a class=\"ds-tab on\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M12 2 20 5v6c0 5-4 8-8 11-4-3-8-6-8-11V5z\"/></svg>Privacy</a><a class=\"ds-tab\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M4 6h16M4 12h16M4 18h10\"/></svg>History &amp; Data</a></nav>",
+      "css": ".ds-tabs{display:flex;justify-content:center;gap:8px;padding:4px 0 8px;background:rgb(243 245 248 / .78);backdrop-filter:blur(24px)}.ds-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:104px;min-height:56px;padding:4px 12px;border-radius:8px;color:#454e59;text-decoration:none;font:12px/24px -apple-system,'SF Pro Text',sans-serif}.ds-tab svg{width:24px;height:24px}.ds-tab:hover{background:#d5dce5}.ds-tab.on{background:rgb(0 104 217 / .12);color:#0068d9}.ds-tab.on:hover{background:rgb(0 104 217 / .18)}.ds-tab:focus-visible{outline:3px solid rgb(0 104 217 / .5);outline-offset:2px}"
+    },
+    {
+      "name": "Grouped Form Row with Switch",
+      "kind": "card",
+      "refersTo": "form-group",
+      "description": "Section header, paper group box, 40pt rows with hairlines, a 32x20 switch and a muted note.",
+      "html": "<section class=\"ds-form\"><h3>Screen sharing</h3><div class=\"ds-group\"><label class=\"ds-frow\"><span>Hide Clipnoir windows from screen capture</span><input class=\"ds-switch\" type=\"checkbox\" checked></label><p class=\"ds-note\">Viewers see the desktop behind Clipnoir windows.</p><label class=\"ds-frow\"><span>Detect secrets automatically</span><input class=\"ds-switch\" type=\"checkbox\"></label></div></section>",
+      "css": ".ds-form{width:544px;font:13px/24px -apple-system,'SF Pro Text',sans-serif;color:#1c1e22}.ds-form h3{font-size:13px;font-weight:600;line-height:24px;margin:0 0 8px 8px}.ds-group{background:#fff;border:1px solid #d5dce5;border-radius:8px;padding:4px 0}.ds-frow{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:40px;padding:4px 16px}.ds-note+.ds-frow,.ds-frow+.ds-frow{border-top:1px solid #d5dce5}.ds-note{margin:0 16px 8px;font-size:12px;line-height:24px;color:#454e59}.ds-switch{appearance:none;-webkit-appearance:none;flex:none;width:32px;height:20px;margin:0;border-radius:10px;border:1px solid #d5dce5;background:#7c8794;position:relative;cursor:pointer}.ds-switch::after{content:'';position:absolute;width:16px;height:16px;left:1px;top:1px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0 / .18);transition:left .15s ease-out}.ds-switch:checked{background:#0068d9;border-color:#0068d9}.ds-switch:checked::after{left:13px}.ds-switch:focus-visible{outline:3px solid rgb(0 104 217 / .5);outline-offset:2px}"
+    },
+    {
+      "name": "Pop-up Button",
+      "kind": "input",
+      "refersTo": "popup-button",
+      "description": "28pt native pop-up button with a drawn up/down chevron pair.",
+      "html": "<label class=\"ds-popup\"><select><option>At pointer</option><option>Center of screen</option></select><svg viewBox=\"0 0 16 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m5 9 3-3 3 3m-6 6 3 3 3-3\"/></svg></label>",
+      "css": ".ds-popup{position:relative;display:inline-block}.ds-popup select{appearance:none;-webkit-appearance:none;font:12px/24px -apple-system,'SF Pro Text',sans-serif;min-height:28px;max-width:192px;padding:0 32px 0 8px;border:1px solid #d5dce5;border-radius:6px;background:#fff;color:#1c1e22;box-shadow:0 1px 2px rgb(0 0 0 / .12)}.ds-popup select:hover{background:#f3f5f8}.ds-popup select:focus-visible{outline:3px solid rgb(0 104 217 / .5);outline-offset:2px}.ds-popup svg{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:16px;height:24px;color:#454e59;pointer-events:none}"
+    },
+    {
+      "name": "Shortcut Recorder",
+      "kind": "custom",
+      "refersTo": "shortcut-recorder",
+      "description": "Signature: 192x32 field showing keycaps when saved, muted 'Not set', accent ring while recording, ink warning on conflict.",
+      "html": "<div class=\"ds-rec-demo\"><button class=\"ds-rec\" type=\"button\"><span class=\"ds-kc\">⇧</span><span class=\"ds-kc\">⌘</span><span class=\"ds-kc\">C</span></button><button class=\"ds-rec\" type=\"button\">Not set</button><button class=\"ds-rec recording\" type=\"button\">Type a shortcut…</button><div><button class=\"ds-rec conflict\" type=\"button\">Not set<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"m12 3 10 18H2zM12 9v5m0 3v.01\"/></svg></button><p class=\"ds-rec-msg\">⌘Space is used by Spotlight. Shortcut not changed.</p></div></div>",
+      "css": ".ds-rec-demo{display:grid;gap:8px;width:192px;font:12px/24px -apple-system,'SF Pro Text',sans-serif}.ds-rec{position:relative;display:flex;align-items:center;justify-content:center;gap:2px;width:192px;min-height:32px;padding:0 8px;border:1px solid #d5dce5;border-radius:6px;background:#f3f5f8;color:#454e59;font:inherit;box-shadow:inset 0 1px 2px rgb(0 0 0 / .08)}.ds-rec:focus-visible,.ds-rec.recording{outline:3px solid rgb(0 104 217 / .3);outline-offset:1px;background:#fff}.ds-rec.conflict{border-color:#1c1e22;padding-inline:28px}.ds-rec.conflict svg{position:absolute;right:8px;width:16px;height:24px;color:#1c1e22}.ds-kc{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:24px;padding:0 4px;background:#fff;border:1px solid #d5dce5;border-radius:4px;box-shadow:0 1px 2px rgb(0 0 0 / .12);color:#1c1e22;font-size:13px}.ds-rec-msg{margin:4px 0 0;color:#1c1e22}"
+    },
+    {
+      "name": "Always-secret App List",
+      "kind": "custom",
+      "refersTo": "app-list",
+      "description": "Bordered 4pt list of 32pt app rows with a 28pt +/- bar.",
+      "html": "<div class=\"ds-apps\"><div class=\"ds-app sel\"><svg viewBox=\"0 0 16 16\"><rect width=\"16\" height=\"16\" rx=\"4\" fill=\"#5f6b78\"/></svg>Password manager</div><div class=\"ds-app\"><svg viewBox=\"0 0 16 16\"><rect width=\"16\" height=\"16\" rx=\"4\" fill=\"#877969\"/></svg>Notes</div></div><div class=\"ds-apps-tools\"><button type=\"button\" aria-label=\"Add\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M8 3v10M3 8h10\"/></svg></button><button type=\"button\" aria-label=\"Remove\"><svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M3 8h10\"/></svg></button></div>",
+      "css": ".ds-apps{width:400px;border:1px solid #d5dce5;border-radius:4px 4px 0 0;background:#f3f5f8;font:13px/24px -apple-system,'SF Pro Text',sans-serif;color:#1c1e22}.ds-app{min-height:32px;padding:4px 8px;display:flex;align-items:center;gap:8px}.ds-app+.ds-app{border-top:1px solid #d5dce5}.ds-app.sel{background:#d5dce5}.ds-app svg{width:16px;height:16px}.ds-apps-tools{width:400px;display:flex;height:28px;border:1px solid #d5dce5;border-top:0;border-radius:0 0 4px 4px;background:#f3f5f8}.ds-apps-tools button{width:32px;border:0;border-right:1px solid #d5dce5;background:transparent;color:#1c1e22;display:flex;align-items:center;justify-content:center}.ds-apps-tools button:hover{background:#e4e9ef}.ds-apps-tools button:focus-visible{outline:3px solid rgb(0 104 217 / .5);outline-offset:-3px}.ds-apps-tools svg{width:16px;height:16px}"
+    },
+    {
+      "name": "Inline Warning",
+      "kind": "custom",
+      "refersTo": "inline-warning",
+      "description": "Drawn icon and 12pt ink text, no colour.",
+      "html": "<div class=\"ds-warn\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"m12 3 10 18H2zM12 9v5m0 3v.01\"/></svg><p>People watching your screen can see Clipnoir windows.</p></div>",
+      "css": ".ds-warn{display:flex;align-items:flex-start;gap:8px;width:480px;margin:0 16px 8px;color:#1c1e22;font:12px/24px -apple-system,'SF Pro Text',sans-serif}.ds-warn svg{flex:none;width:16px;height:24px}.ds-warn p{margin:0}"
+    },
+    {
+      "name": "Confirmation Sheet",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "464pt attached sheet: 48pt app tile, 17pt title, equal-width buttons, Cancel as default, destructive text in red.",
+      "html": "<div class=\"ds-sheet\" role=\"dialog\"><span class=\"ds-tile\">C</span><h3>Clear history?</h3><p>Unpinned items will be removed. Pinned items are kept.</p><div class=\"ds-sheet-actions\"><button type=\"button\" class=\"ds-sbtn destructive\">Clear history</button><button type=\"button\" class=\"ds-sbtn default\">Cancel</button></div></div>",
+      "css": ".ds-sheet{width:464px;padding:24px;background:#fff;border-radius:16px;box-shadow:0 12px 32px rgb(0 0 0 / .24),inset 0 0 0 1px #fff;text-align:center;font:13px/24px -apple-system,'SF Pro Text',sans-serif;color:#1c1e22}.ds-tile{display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin:0 auto 16px;border-radius:12px;background:#101114;color:#fff;font-size:28px;font-weight:600;line-height:32px}.ds-sheet h3{font-size:17px;font-weight:600;line-height:24px;margin:0 0 8px}.ds-sheet p{margin:0 0 24px}.ds-sheet-actions{display:flex;gap:8px}.ds-sbtn{flex:1;min-height:24px;padding:0 8px;border:1px solid #d5dce5;border-radius:6px;background:#fff;color:#1c1e22;font:inherit;box-shadow:0 1px 2px rgb(0 0 0 / .12)}.ds-sbtn:hover{background:#f3f5f8}.ds-sbtn.destructive{color:#b42318}.ds-sbtn.default{background:#0068d9;border-color:#0068d9;color:#fff}.ds-sbtn.default:hover{filter:brightness(.96)}.ds-sbtn:focus-visible{outline:3px solid rgb(0 104 217 / .5);outline-offset:2px}"
     }
   ],
   "narrative": {
     "northStar": "The Frosted Pane",
-    "overview": "Secrets sit behind frosted glass: you can tell something is there, you cannot read it. Clipnoir is a macOS 26 Liquid Glass panel built on system materials, and it should read as part of macOS rather than as a web page or a dark \"hacker\" tool. Everything ordinary is the system: SF Pro, the system Thai face, the system accent, native controls, native selection. The one invented material is the frost, a white veil (graphite in dark) with a 1 pt light edge laid over blurred decoy glyphs. It is never laid over the real text, so nothing secret is ever rendered beneath it.\n\nDensity is that of a native utility: 32 pt rows, 11 to 13 pt type, an 8 pt module with 4 pt steps inside controls. Most visits last a few seconds and are keyboard only, so the panel shows exactly enough per row to recognise an item (app icon, label or first line, relative time) and moves everything else (full app name, size) into the preview header.\n\nColor is almost absent. One 11-step cool neutral ramp serves both appearances; the system accent means selection and focus; amber means share mode. Nothing else carries hue except app icons.",
+    "overview": "Secrets sit behind frosted glass: you can tell something is there, you cannot read it. Clipnoir is a macOS 26 Liquid Glass panel built on system materials, and it should read as part of macOS rather than as a web page or a dark \"hacker\" tool. Everything ordinary is the system: SF Pro, the system Thai face, the system accent, native controls, native selection. The one invented material is the frost, a white veil (graphite in dark) with a 1 pt light edge laid over blurred decoy glyphs. It is never laid over the real text, so nothing secret is ever rendered beneath it.\n\nDensity is that of a native utility: 32 pt rows, 11 to 13 pt type, an 8 pt module with 4 pt steps inside controls. Most visits last a few seconds and are keyboard only, so the panel shows exactly enough per row to recognise an item (app icon, label or first line, relative time) and moves everything else (full app name, size) into the preview header.\n\nColor is almost absent. One 11-step cool neutral ramp serves both appearances; the system accent means selection and focus; amber means share mode. Nothing else carries hue except app icons and the destructive red, which appears only as the text of a destructive button.",
     "keyCharacteristics": [
       "System materials, system fonts, native controls; the frost is the only custom surface.",
       "Frost over decoy glyphs, never over real content.",
-      "Two signal colors with one job each: accent for selection and focus, amber for share mode.",
-      "8 pt module; rows 32 pt, footer 32 pt, share strip 28 pt, left column 304 pt.",
-      "The ⌘Y defrost wipe is the signature motion.",
+      "Two signal colors with one job each: accent for selection and focus, amber for share mode; destructive red only on destructive button text.",
+      "8 pt module; rows 32 pt, footer 32 pt, share strip 28 pt, left column 304 pt; Settings window 592 pt, form rows 40 pt.",
+      "The ⌘Y defrost wipe is the signature motion; the shortcut recorder is the Settings window's signature interaction.",
       "Thai is a first-class script: line heights are set so tone marks and vowels never clip."
     ],
     "rules": [
-      { "name": "The One Job Rule", "body": "The accent marks selection and focus only; amber marks share mode only. Neither appears as decoration, as a status color for anything else, or on each other's surfaces.", "section": "colors" },
-      { "name": "The Share Mode Wins Rule", "body": "When share mode and paused are both on, the menu bar icon shows share mode (amber, full opacity), never the dimmed paused state.", "section": "colors" },
-      { "name": "The Frost Is Not Paint Rule", "body": "The veil is translucent over decoy glyphs. Under Reduce Transparency the veil becomes the solid `line` color and the decoys are hidden; under Increase Contrast the veil becomes solid `paper`, muted text becomes ink, and controls gain a 1 pt ink outline.", "section": "colors" },
-      { "name": "The Thai Clearance Rule", "body": "Text lines are never shorter than 24 pt, and single-line rows use a 28 pt line inside the 32 pt row, so Thai above- and below-base marks are never clipped. Truncate horizontally with an ellipsis, never vertically.", "section": "typography" },
-      { "name": "The Units Speak The Language Rule", "body": "Relative times and sizes are localized as units, not translated words around English abbreviations: `3 h` / `3 ชม.`, `20 min` / `20 นาที`, `126 B` / `126 ไบต์`.", "section": "typography" },
-      { "name": "The 8 Point Rule", "body": "Every size and gap is a multiple of 8 pt; 4 pt (and the 2 pt segmented inset) is allowed only inside controls.", "section": "layout" },
-      { "name": "The Flat Inside Rule", "body": "Nothing inside the panel casts a shadow. Rows, frost, preview and footer are flat; separation is hairlines and tone.", "section": "elevation" }
+      {
+        "name": "The One Job Rule",
+        "body": "The accent marks selection and focus only; amber marks share mode only; destructive red marks destructive button text only. None appears as decoration, as a status color for anything else, or on each other's surfaces. Warnings carry no hue: a drawn icon and ink text do the work.",
+        "section": "colors"
+      },
+      {
+        "name": "Brand exception (2026-11-17)",
+        "body": "The approved noir-amber app icon and brand artwork may use share-amber dots decoratively; the One Job Rule remains unchanged for app UI, where amber means share mode only.",
+        "section": "colors"
+      },
+      {
+        "name": "The Share Mode Wins Rule",
+        "body": "When share mode and paused are both on, the menu bar icon shows share mode (amber, full opacity), never the dimmed paused state.",
+        "section": "colors"
+      },
+      {
+        "name": "The Frost Is Not Paint Rule",
+        "body": "The veil is translucent over decoy glyphs. Under Reduce Transparency the veil becomes the solid `line` color and the decoys are hidden; under Increase Contrast the veil becomes solid `paper`, muted text becomes ink, and controls gain a 1 pt ink outline.",
+        "section": "colors"
+      },
+      {
+        "name": "The Settings Accessibility Rule",
+        "body": "Under Reduce Transparency the Settings toolbar glass becomes the `base` fill with no blur. Under Increase Contrast muted text becomes ink, the toolbar glass becomes `paper`, and group boxes, buttons, pop-up buttons and switches take ink borders; a shortcut conflict then relies on its warning icon and message, not on a border change.",
+        "section": "colors"
+      },
+      {
+        "name": "The Thai Clearance Rule",
+        "body": "Text lines are never shorter than 24 pt, and single-line rows use a 28 pt line inside the 32 pt row, so Thai above- and below-base marks are never clipped. Truncate horizontally with an ellipsis, never vertically.",
+        "section": "typography"
+      },
+      {
+        "name": "The Units Speak The Language Rule",
+        "body": "Relative times and sizes are localized as units, not translated words around English abbreviations: `3 h` / `3 ชม.`, `20 min` / `20 นาที`, `126 B` / `126 ไบต์`.",
+        "section": "typography"
+      },
+      {
+        "name": "The 8 Point Rule",
+        "body": "Every size and gap is a multiple of 8 pt; 4 pt (and the 2 pt segmented inset) is allowed only inside controls.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Inside Rule",
+        "body": "Nothing inside the panel casts a shadow. Rows, frost, preview and footer are flat; separation is hairlines and tone. In Settings the same holds for group boxes, rows and the app list: only native controls and keycaps carry the control shadow.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "**Do** use system fonts, system materials and native controls; the frost is the only custom surface.",
@@ -168,12 +803,16 @@
       "**Do** keep every size and gap on the 8 pt module (4 pt inside controls): rows 32 pt, footer 32 pt, share strip 28 pt, left column 304 pt.",
       "**Do** show app icon and relative time on every row; keep the full app name and size for the preview header.",
       "**Do** give Thai text at least a 24 pt line and truncate horizontally only.",
-      "**Do** honor Reduce Transparency (solid veil, no decoys), Increase Contrast (solid surfaces, ink outlines) and Reduce Motion (crossfade, static hairline)."
+      "**Do** honor Reduce Transparency (solid veil, no decoys), Increase Contrast (solid surfaces, ink outlines) and Reduce Motion (crossfade, static hairline).",
+      "**Do** apply Settings changes at once, with no Save button, and keep the window 592 pt wide with its height fitting the content.",
+      "**Do** confirm destructive actions in an attached sheet whose default is Cancel."
     ],
     "donts": [
       "**Don't** put the veil over the real text of a secret, at any opacity.",
       "**Don't** use amber for warnings, pins or anything other than share mode; don't use the accent as decoration.",
       "**Don't** hard-code system blue; follow the user's accent color.",
+      "**Don't** use destructive red for anything but destructive button text, and don't colour warnings; a drawn icon and ink text carry them.",
+      "**Don't** accept a conflicting shortcut; return to the saved value and name the owner.",
       "**Don't** add shadows inside the panel.",
       "**Don't** let the panel look like a web page or a dark \"hacker\" tool: no custom display fonts, no neon, no terminal styling."
     ]

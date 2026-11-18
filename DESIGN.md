@@ -16,6 +16,8 @@ colors:
   system-accent-light: "#0068d9"
   system-accent-dark: "#409cff"
   share-amber: "#f2a23a"
+  destructive-light: "#b42318"
+  destructive-dark: "#ff9991"
   glass-light: "rgb(243 245 248 / 0.78)"
   glass-dark: "rgb(28 30 34 / 0.78)"
   veil-light: "rgb(255 255 255 / 0.48)"
@@ -29,6 +31,16 @@ typography:
     fontSize: "17pt"
     fontWeight: 600
     lineHeight: "28pt"
+  alert-title:
+    fontFamily: "SF Pro (system font), system Thai face"
+    fontSize: "17pt"
+    fontWeight: 600
+    lineHeight: "24pt"
+  section-title:
+    fontFamily: "SF Pro (system font), system Thai face"
+    fontSize: "13pt"
+    fontWeight: 600
+    lineHeight: "24pt"
   body:
     fontFamily: "SF Pro (system font), system Thai face"
     fontSize: "13pt"
@@ -63,12 +75,19 @@ rounded:
   mark: "2pt"
   frost: "4pt"
   menu-item: "4pt"
+  keycap: "4pt"
+  list: "4pt"
   segment-thumb: "5pt"
   button: "6pt"
+  app-badge: "6pt"
   segmented: "7pt"
   row: "8pt"
   menu: "8pt"
+  tab: "8pt"
+  group: "8pt"
   search: "10pt"
+  switch: "10pt"
+  app-tile: "12pt"
   panel: "16pt"
 spacing:
   xs: "4pt"
@@ -163,11 +182,127 @@ components:
     textColor: "{colors.neutral-0}"
     rounded: "{rounded.menu-item}"
     height: "28pt"
+  button-default:
+    backgroundColor: "{colors.system-accent-light}"
+    textColor: "{colors.neutral-0}"
+    rounded: "{rounded.button}"
+    height: "24pt"
+    padding: "0 8pt"
+  button-destructive:
+    backgroundColor: "{colors.neutral-0}"
+    textColor: "{colors.destructive-light}"
+    rounded: "{rounded.button}"
+    height: "24pt"
+    padding: "0 8pt"
+  settings-window:
+    backgroundColor: "{colors.neutral-1}"
+    rounded: "{rounded.panel}"
+    width: "592pt"
+  settings-titlebar:
+    typography: "{typography.section-title}"
+    height: "32pt"
+  toolbar-tab:
+    textColor: "{colors.neutral-7}"
+    typography: "{typography.callout}"
+    rounded: "{rounded.tab}"
+    width: "104pt"
+    height: "56pt"
+    padding: "4pt 12pt"
+  toolbar-tab-current:
+    textColor: "{colors.system-accent-light}"
+    typography: "{typography.callout}"
+    rounded: "{rounded.tab}"
+    width: "104pt"
+    height: "56pt"
+  form-section-title:
+    textColor: "{colors.neutral-9}"
+    typography: "{typography.section-title}"
+    padding: "0 0 0 8pt"
+  form-group:
+    backgroundColor: "{colors.neutral-0}"
+    rounded: "{rounded.group}"
+    padding: "4pt 0"
+  form-row:
+    textColor: "{colors.neutral-9}"
+    typography: "{typography.body}"
+    height: "40pt"
+    padding: "4pt 16pt"
+  form-note:
+    textColor: "{colors.neutral-7}"
+    typography: "{typography.callout}"
+    padding: "0 16pt 8pt"
+  switch:
+    backgroundColor: "{colors.neutral-5}"
+    rounded: "{rounded.switch}"
+    width: "32pt"
+    height: "20pt"
+  switch-on:
+    backgroundColor: "{colors.system-accent-light}"
+    rounded: "{rounded.switch}"
+    width: "32pt"
+    height: "20pt"
+  popup-button:
+    backgroundColor: "{colors.neutral-0}"
+    textColor: "{colors.neutral-9}"
+    typography: "{typography.callout}"
+    rounded: "{rounded.button}"
+    height: "28pt"
+    padding: "0 32pt 0 8pt"
+  shortcut-recorder:
+    backgroundColor: "{colors.neutral-1}"
+    textColor: "{colors.neutral-7}"
+    typography: "{typography.callout}"
+    rounded: "{rounded.button}"
+    width: "192pt"
+    height: "32pt"
+  shortcut-recorder-recording:
+    backgroundColor: "{colors.neutral-0}"
+    textColor: "{colors.neutral-7}"
+    rounded: "{rounded.button}"
+    width: "192pt"
+    height: "32pt"
+  keycap:
+    backgroundColor: "{colors.neutral-0}"
+    textColor: "{colors.neutral-9}"
+    typography: "{typography.body}"
+    rounded: "{rounded.keycap}"
+    width: "20pt"
+    height: "24pt"
+  app-list:
+    backgroundColor: "{colors.neutral-1}"
+    rounded: "{rounded.list}"
+  app-list-row:
+    typography: "{typography.body}"
+    height: "32pt"
+    padding: "4pt 8pt"
+  app-list-tools:
+    backgroundColor: "{colors.neutral-1}"
+    height: "28pt"
+  inline-warning:
+    textColor: "{colors.neutral-9}"
+    typography: "{typography.callout}"
+    padding: "0 16pt 8pt"
+  sheet:
+    backgroundColor: "{colors.neutral-0}"
+    textColor: "{colors.neutral-9}"
+    rounded: "{rounded.panel}"
+    width: "464pt"
+    padding: "24pt"
+  alert-app-tile:
+    backgroundColor: "{colors.neutral-10}"
+    textColor: "{colors.neutral-0}"
+    rounded: "{rounded.app-tile}"
+    size: "48pt"
+  alert-app-badge:
+    backgroundColor: "{colors.neutral-10}"
+    textColor: "{colors.neutral-0}"
+    rounded: "{rounded.app-badge}"
+    size: "24pt"
 ---
 
 # Design System: Clipnoir
 
-<!-- Derived from the shipped mocks design/mocks/panel.html and design/mocks/menubar.html (HTML stand-ins for AppKit UI). Values are in pt; the mocks express them as CSS px at 1:1. All mock content is synthetic. -->
+<!-- Derived from the shipped mocks design/mocks/panel.html, design/mocks/menubar.html (HTML stand-ins for AppKit UI) and design/mocks/settings.html (HTML stand-in for the SwiftUI Settings window; Settings section merged 2026-11-18). Values are in pt; the mocks express them as CSS px at 1:1. All mock content is synthetic. -->
 
 ## Overview
 
@@ -177,14 +312,14 @@ Secrets sit behind frosted glass: you can tell something is there, you cannot re
 
 Density is that of a native utility: 32 pt rows, 11 to 13 pt type, an 8 pt module with 4 pt steps inside controls. Most visits last a few seconds and are keyboard only, so the panel shows exactly enough per row to recognise an item (app icon, label or first line, relative time) and moves everything else (full app name, size) into the preview header.
 
-Color is almost absent. One 11-step cool neutral ramp serves both appearances; the system accent means selection and focus; amber means share mode. Nothing else carries hue except app icons.
+Color is almost absent. One 11-step cool neutral ramp serves both appearances; the system accent means selection and focus; amber means share mode. Nothing else carries hue except app icons and the destructive red, which appears only as the text of a destructive button.
 
 **Key Characteristics:**
 - System materials, system fonts, native controls; the frost is the only custom surface.
 - Frost over decoy glyphs, never over real content.
-- Two signal colors with one job each: accent for selection and focus, amber for share mode.
-- 8 pt module; rows 32 pt, footer 32 pt, share strip 28 pt, left column 304 pt.
-- The ⌘Y defrost wipe is the signature motion.
+- Two signal colors with one job each: accent for selection and focus, amber for share mode; destructive red only on destructive button text.
+- 8 pt module; rows 32 pt, footer 32 pt, share strip 28 pt, left column 304 pt; Settings window 592 pt, form rows 40 pt.
+- The ⌘Y defrost wipe is the signature motion; the shortcut recorder is the Settings window's signature interaction.
 - Thai is a first-class script: line heights are set so tone marks and vowels never clip.
 
 ## Colors
@@ -192,7 +327,10 @@ Color is almost absent. One 11-step cool neutral ramp serves both appearances; t
 A cool, nearly colorless neutral ramp with two signal colors that never trade jobs.
 
 ### Primary
-- **System Accent** (light `system-accent-light`, dark `system-accent-dark`): the user's system accent color (`NSColor.controlAccentColor` / the native selection material). The mock values are system blue stand-ins; the app must follow the user's accent setting, not hard-code blue. Used for the filled selection of the current row, the highlighted menu item, and the focus ring of the search field. Text on it is `neutral-0` in light and `neutral-10` in dark.
+- **System Accent** (light `system-accent-light`, dark `system-accent-dark`): the user's system accent color (`NSColor.controlAccentColor` / the native selection material). The mock values are system blue stand-ins; the app must follow the user's accent setting, not hard-code blue. Used for the filled selection of the current row, the highlighted menu item, and the focus ring of the search field. In Settings it marks the native forms of selection and focus: the current toolbar tab (icon and label in accent on a 12 % accent fill), a switch that is on, the default button of a sheet, the recording shortcut field, and the keyboard focus ring (3 pt, accent at 50 %, 2 pt offset). Text on it is `neutral-0` in light and `neutral-10` in dark.
+
+### Tertiary
+- **Destructive** (light `destructive-light`, dark `destructive-dark`): the text of a destructive button (Clear history, Delete everything) and nothing else. The values stand in for `systemRed` and are chosen to pass AA contrast on paper; the app uses the native destructive button role, not a hard-coded red.
 
 ### Secondary
 - **Share Amber** (`share-amber`): share mode and nothing else. It fills the 28 pt share strip at the top of the panel and tints the menu bar icon while share mode is on. Text on amber is always `neutral-10`.
@@ -209,12 +347,14 @@ A cool, nearly colorless neutral ramp with two signal colors that never trade jo
 - **Veil** (`veil-light`, `veil-dark`, `veil-on-selection`) and **Frost Edge** (`frost-edge-light`, `frost-edge-dark`): the frost material. On a selected row the veil darkens to `veil-on-selection` and the edge to white at 22 %.
 
 ### Named Rules
-**The One Job Rule.** The accent marks selection and focus only; amber marks share mode only. Neither appears as decoration, as a status color for anything else, or on each other's surfaces.
+**The One Job Rule.** The accent marks selection and focus only; amber marks share mode only; destructive red marks destructive button text only. None appears as decoration, as a status color for anything else, or on each other's surfaces. Warnings carry no hue: a drawn icon and ink text do the work.
 **Brand exception (2026-11-17).** The approved noir-amber app icon and brand artwork may use share-amber dots decoratively; the One Job Rule remains unchanged for app UI, where amber means share mode only.
 
 **The Share Mode Wins Rule.** When share mode and paused are both on, the menu bar icon shows share mode (amber, full opacity), never the dimmed paused state.
 
 **The Frost Is Not Paint Rule.** The veil is translucent over decoy glyphs. Under Reduce Transparency the veil becomes the solid `line` color and the decoys are hidden; under Increase Contrast the veil becomes solid `paper`, muted text becomes ink, and controls gain a 1 pt ink outline.
+
+**The Settings Accessibility Rule.** Under Reduce Transparency the Settings toolbar glass becomes the `base` fill with no blur. Under Increase Contrast muted text becomes ink, the toolbar glass becomes `paper`, and group boxes, buttons, pop-up buttons and switches take ink borders; a shortcut conflict then relies on its warning icon and message, not on a border change.
 
 ## Typography
 
@@ -226,10 +366,12 @@ A cool, nearly colorless neutral ramp with two signal colors that never trade jo
 
 ### Hierarchy
 - **Title** (600, 17 pt, 28 pt line): preview headings and empty-state headings.
-- **Body** (400, 13 pt, 24 pt line; 28 pt line in preview paragraphs): row content, preview text, menu items.
+- **Alert Title** (600, 17 pt, 24 pt line): sheet and alert titles in Settings.
+- **Section Title** (600, 13 pt, 24 pt line): the Settings window title and form section headers.
+- **Body** (400, 13 pt, 24 pt line; 28 pt line in preview paragraphs): row content, preview text, menu items, Settings row labels, sheet body, keycaps.
 - **Row Label** (600, 12 pt, 28 pt line): pinned item labels in rows, and the share strip text.
-- **Callout** (400, 12 pt, 24 pt line): veil copy, empty-state body, menu key equivalents, file metadata.
-- **Secondary** (400, 11 pt, 24 pt line): relative times, preview header, footer key hints, segmented filter, banner. 11 pt is the macOS small-control size.
+- **Callout** (400, 12 pt, 24 pt line): veil copy, empty-state body, menu key equivalents, file metadata; in Settings, toolbar tab labels, form notes (muted), pop-up button text, status text, inline warnings and recorder messages (ink).
+- **Secondary** (400, 11 pt, 24 pt line): relative times, preview header, footer key hints, segmented filter, banner, the last line of the Settings honest-limit note. 11 pt is the macOS small-control size.
 - **Mask Label** (600, 11 pt): the `•••• · N characters` / `•••• · N ตัว` label on frost, and section headers (Pinned, History).
 - **Code** (SF Mono, 12 pt): URLs, SQL and other code-like snippets in rows and preview.
 
@@ -237,6 +379,8 @@ A cool, nearly colorless neutral ramp with two signal colors that never trade jo
 **The Thai Clearance Rule.** Text lines are never shorter than 24 pt, and single-line rows use a 28 pt line inside the 32 pt row, so Thai above- and below-base marks are never clipped. Truncate horizontally with an ellipsis, never vertically.
 
 **The Units Speak The Language Rule.** Relative times and sizes are localized as units, not translated words around English abbreviations: `3 h` / `3 ชม.`, `20 min` / `20 นาที`, `126 B` / `126 ไบต์`.
+
+**Settings control terms.** Thai control copy uses these terms: Panel position ตำแหน่งหน้าต่าง (At pointer ที่ตัวชี้ / Center of screen กลางหน้าจอ); an empty shortcut ยังไม่ได้ตั้งค่า (Not set); a recording shortcut กดปุ่มลัดที่ต้องการ… (Type a shortcut…).
 
 ## Layout
 
@@ -250,30 +394,46 @@ A fixed-size floating panel (720 × 460 pt), not a resizable window. Two columns
 - **Permission banner**: 32 pt, `base` fill, 12 pt sides, sits under the panel top when Accessibility is not granted.
 - **Menu**: 280 pt wide, 4 pt inset, 28 pt items, separators inset 8 pt.
 
+### Settings Window
+A standard titled window, 592 pt wide and fixed; its height fits the current tab's content. It has standard traffic lights, its title follows the selected tab, it is excluded from screen capture like every Clipnoir window, and changes apply at once (there is no Save button).
+
+- **Chrome**: a 32 pt title bar (title in Section Title type, centred) over a 64 pt toolbar (4 pt top, 8 pt bottom), both on glass with a 24 pt blur and a 1 pt `line` bottom border.
+- **Toolbar tabs**: three tabs (General · Privacy · History & Data / ทั่วไป · ความเป็นส่วนตัว · ประวัติและข้อมูล), centred with 8 pt gaps, each at least 104 × 56 pt: a 24 pt drawn icon over a 12 pt label.
+- **Body**: `base` fill, 16 pt top and 24 pt side and bottom insets. Form sections sit 16 pt apart; each has a 13 pt semibold header inset 8 pt with an 8 pt gap above its group box.
+- **Form rows**: at least 40 pt tall, 16 pt sides, 16 pt between label and control, 1 pt `line` separators; shortcut and storage rows use 8 pt vertical padding. Notes sit under their row at 16 pt sides with 8 pt below.
+- **Sheets** attach 104 pt from the window top, under the toolbar, centred; the whole window behind them, toolbar included, stays visible and dims under black at 12 % and becomes inert.
+
 ### Named Rules
 **The 8 Point Rule.** Every size and gap is a multiple of 8 pt; 4 pt (and the 2 pt segmented inset) is allowed only inside controls.
 
 ## Elevation & Depth
 
-Depth comes from system materials, not a custom shadow scale. The panel and the menu are the only lifted surfaces; everything inside them is flat and separated by 1 pt `line` hairlines. Native controls (push buttons, the segmented thumb) carry their own system shadow.
+Depth comes from system materials, not a custom shadow scale. The panel, the menu, the Settings window and its sheets are the only lifted surfaces; everything inside them is flat and separated by 1 pt `line` hairlines. Native controls (push buttons, pop-up buttons, the segmented thumb, the switch knob) and the recorder's keycaps carry the system control shadow.
 
 ### Shadow Vocabulary
 - **Panel** (`0 16pt 40pt rgb(0 0 0 / 0.24)` plus a 1 pt inner `edge`): the floating panel. In AppKit, use the window's own shadow and glass edge; the value records the look to match.
 - **Menu** (`0 8pt 24pt rgb(0 0 0 / 0.22)`): the menu bar menu; native `NSMenu` provides this.
-- **Control** (`0 1pt 2pt rgb(0 0 0 / 0.12)`): push buttons and the selected segment; native.
+- **Settings window** (the Panel value): the window's own shadow and edge.
+- **Alert** (`0 12pt 32pt rgb(0 0 0 / 0.24)` plus a 1 pt inner `edge`): sheets and alerts over the Settings window; native sheet presentation provides this.
+- **Control** (`0 1pt 2pt rgb(0 0 0 / 0.12)`): push buttons, pop-up buttons, the selected segment and keycaps; native.
+- **Recessed field** (`inset 0 1pt 2pt rgb(0 0 0 / 0.08)`): the shortcut recorder at rest.
 
 ### Named Rules
-**The Flat Inside Rule.** Nothing inside the panel casts a shadow. Rows, frost, preview and footer are flat; separation is hairlines and tone.
+**The Flat Inside Rule.** Nothing inside the panel casts a shadow. Rows, frost, preview and footer are flat; separation is hairlines and tone. In Settings the same holds for group boxes, rows and the app list: only native controls and keycaps carry the control shadow.
 
 ## Shapes
 
 Concentric, softly rounded native geometry: the panel at 16 pt, the search field at 10 pt, rows and the menu at 8 pt, the segmented track at 7 pt with a 5 pt thumb, buttons at 6 pt, frost and menu items at 4 pt, search-match marks at 2 pt. Inner radii shrink as elements nest. Borders are 1 pt hairlines; the frost carries a 1 pt light top edge.
 
+Settings follows the same geometry: the window and its sheets at 16 pt (the panel radius), the 48 pt app-icon tile at 12 pt, the switch as a 10 pt-radius capsule, toolbar tabs and group boxes at 8 pt, push and pop-up buttons, the recorder field and the 24 pt app-icon badge at 6 pt, keycaps and the app list at 4 pt (the list's top corners on the box, bottom corners on its +/− bar).
+
 ## Components
 
 ### Buttons
 - **Shape:** native push button (6 pt radius), 24 pt tall, 8 pt sides.
-- **Style:** native `NSButton` in the small/regular control size; the mock only approximates it. Used in the permission banner ("Open Settings") and empty states.
+- **Style:** native `NSButton` in the small/regular control size; the mock only approximates it. Used in the permission banner ("Open Settings"), empty states, and Settings rows (Open System Settings, Show in Finder, Copy diagnostics, Clear history…, Delete everything…).
+- **Default (sheets):** filled with the system accent, text in the selection ink.
+- **Destructive:** paper with destructive-red text; never a red fill. Destructive buttons appear only in confirmation sheets and as the row buttons that open them.
 - **Focus:** the system focus ring.
 
 ### Search Field
@@ -311,6 +471,40 @@ The frost replaces content for secrets and, in share mode, for every text previe
 ### App Icons in Rows
 16 pt app icons from the source app (`NSWorkspace` icon for the bundle). The colored rounded squares in the mocks are placeholders, not assets.
 
+### Settings Toolbar Tabs
+Native toolbar-style tabs. Default: icon and label in muted, no fill. Current: icon and label in the system accent on an accent fill at 12 % (8 pt radius); this is selection under the One Job Rule. Hover adds a `line` fill (the current tab's fill deepens to 18 %).
+
+### Grouped Form
+- **Section header:** Section Title type (13 pt semibold) in ink, inset 8 pt.
+- **Group box:** `paper`, 1 pt `line` border, 8 pt radius, 4 pt vertical inset.
+- **Row:** at least 40 pt, 16 pt sides, label on the leading side, control on the trailing side, hairline separators between rows.
+- **Note:** Callout type in muted on a 24 pt line, under the row it explains; the Thai Clearance Rule applies, and long Thai wraps rather than truncates.
+
+### Settings Controls
+- **Switch:** 32 × 20 pt capsule (10 pt radius), 16 pt white knob with a soft shadow; off fills `neutral-5`, on fills the accent. The knob slides in 150 ms ease-out; no transition under Reduce Motion.
+- **Pop-up button:** 28 pt, 6 pt radius, paper with a 1 pt `line` border and the control shadow, Callout text, at most 192 pt wide, a drawn up/down chevron pair (16 pt, muted) 8 pt from the trailing edge.
+- **Push button:** as in Buttons (6 pt radius).
+- **Disclosure:** a muted summary line with a drawn 16 pt chevron that rotates 90° when open (150 ms ease-out, none under Reduce Motion); used for "what is detected".
+- **App list (always-secret apps):** a bordered box on `base` (4 pt radius) of 32 pt rows (16 pt app-icon placeholder, 8 pt gaps, hairline separators); the selected app row takes a `line` fill. Below it a 28 pt +/− bar of 32 pt-wide borderless buttons with drawn 16 pt icons. Empty state: one centred line of Callout text in muted.
+- **Status text:** Callout in muted, trailing-aligned (for example the Accessibility state).
+
+### Shortcut Recorder (signature)
+A 192 × 32 pt field built on the push-button shape (6 pt radius, 1 pt `line`), recessed on `base` at rest; one recorder per shortcut row, the message line under it.
+- **Saved:** the combination as keycaps: each `paper`, 1 pt `line`, 4 pt radius, control shadow, 24 pt tall and at least 20 pt wide, 2 pt apart, Body type in ink.
+- **Not set:** Callout text in muted: Not set / ยังไม่ได้ตั้งค่า.
+- **Recording:** `paper` fill, the accent focus ring (3 pt, accent at 30 %, 1 pt offset) and the prompt Type a shortcut… / กดปุ่มลัดที่ต้องการ…. Only one recorder records at a time; Esc, or leaving the field, cancels and restores the saved value.
+- **Conflict:** the field returns to the saved value with an ink border and a drawn warning icon (16 pt) at its trailing edge; the message line shows the same icon and an ink Callout message that names the owner and ends with "Shortcut not changed" (⌘Space is used by Spotlight. Shortcut not changed. / Spotlight ใช้ ⌘Space อยู่แล้ว จึงไม่ได้เปลี่ยนปุ่มลัด). A conflicting shortcut is never accepted.
+
+### Inline Warning
+A drawn 16 pt warning icon and Callout text in ink, 8 pt apart, under the row it qualifies (16 pt sides, 8 pt below). No colour. Used when capture hiding is turned off and for shortcut conflicts.
+
+### Sheets and Alerts
+- **Placement:** attached under the toolbar, 104 pt from the window top; the window stays visible, dimmed and inert.
+- **Shape:** 464 pt wide, 24 pt padding, `paper`, 16 pt radius, the Alert shadow plus a 1 pt edge; content centred.
+- **Icon:** a centred 48 pt app-icon tile (12 pt radius), 16 pt above the title. The irreversible confirm (Delete everything) uses a 48 pt drawn caution triangle in ink with a 24 pt app-icon badge (6 pt radius, 2 pt paper outline) at its lower trailing corner. The mock's lettered tile is a placeholder for the real app icon.
+- **Type:** Alert Title (17 pt semibold) with 8 pt below, Body copy (13 pt) with 24 pt below.
+- **Buttons:** equal width, spanning the sheet, 8 pt apart, the default on the trailing side. In a destructive confirm (Clear history, Delete everything) the destructive action is leading and Cancel is the default and holds focus; Return triggers the default and Esc cancels. Focus stays inside the sheet.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -321,10 +515,14 @@ The frost replaces content for secrets and, in share mode, for every text previe
 - **Do** show app icon and relative time on every row; keep the full app name and size for the preview header.
 - **Do** give Thai text at least a 24 pt line and truncate horizontally only.
 - **Do** honor Reduce Transparency (solid veil, no decoys), Increase Contrast (solid surfaces, ink outlines) and Reduce Motion (crossfade, static hairline).
+- **Do** apply Settings changes at once, with no Save button, and keep the window 592 pt wide with its height fitting the content.
+- **Do** confirm destructive actions in an attached sheet whose default is Cancel.
 
 ### Don't:
 - **Don't** put the veil over the real text of a secret, at any opacity.
 - **Don't** use amber for warnings, pins or anything other than share mode; don't use the accent as decoration.
 - **Don't** hard-code system blue; follow the user's accent color.
+- **Don't** use destructive red for anything but destructive button text, and don't colour warnings; a drawn icon and ink text carry them.
+- **Don't** accept a conflicting shortcut; return to the saved value and name the owner.
 - **Don't** add shadows inside the panel.
 - **Don't** let the panel look like a web page or a dark "hacker" tool: no custom display fonts, no neon, no terminal styling.
