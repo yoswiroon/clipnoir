@@ -99,7 +99,6 @@ select{appearance:none;-webkit-appearance:none;font-size:12px;line-height:24px;m
 .sheet-host{position:absolute;inset:104px 0 0;border-radius:0 0 16px 16px;z-index:3}
 .sheet-host::before{content:"";position:absolute;inset:-104px 0 0;background:rgb(0 0 0 / .12);border-radius:16px;z-index:-1}
 .sheet{width:464px;margin:0 auto;padding:24px;background:var(--paper);border-radius:16px;box-shadow:0 12px 32px rgb(0 0 0 / .24),inset 0 0 0 1px var(--edge);text-align:center}
-.sheet>svg{width:32px;height:32px;color:var(--muted);margin-bottom:8px}
 .sheet-title{font-size:17px;font-weight:600;line-height:24px;margin:0 0 8px}
 .sheet-copy{font-size:13px;line-height:24px;margin:0 0 24px}
 .sheet-actions{display:flex;gap:8px}
@@ -110,12 +109,12 @@ html[data-transparency=reduce] .window-chrome{backdrop-filter:none;-webkit-backd
 html[data-contrast=more]{--muted:var(--ink);--glass:var(--paper)}
 html[data-contrast=more] .group-box,html[data-contrast=more] button,html[data-contrast=more] select,html[data-contrast=more] .switch{border-color:var(--ink)}
 @media(prefers-reduced-transparency:reduce){html:not([data-transparency]){--glass:var(--base)}html:not([data-transparency]) .window-chrome{backdrop-filter:none;-webkit-backdrop-filter:none}}
-@media(prefers-contrast:more){html:not([data-contrast]){--muted:var(--ink);--glass:var(--paper)}html:not([data-contrast]) .group-box,html:not([data-contrast]) button,html:not([data-contrast]) select{border-color:var(--ink)}}
+@media(prefers-contrast:more){html:not([data-contrast]){--muted:var(--ink);--glass:var(--paper)}html:not([data-contrast]) .group-box,html:not([data-contrast]) button,html:not([data-contrast]) select,html:not([data-contrast]) .switch{border-color:var(--ink)}}
 @media(prefers-reduced-motion:no-preference){html:not([data-motion=reduce]) .switch::after{transition:left .15s ease-out}}
 html[data-motion=reduce] .switch::after{transition:none}
 
 .keycaps{display:inline-flex;align-items:center;justify-content:center;gap:2px;color:var(--ink)}
-.keycap{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:24px;padding:0 3px;line-height:24px;background:var(--paper);border:1px solid var(--line);border-radius:4px;box-shadow:0 1px 2px rgb(0 0 0 / .12)}
+.keycap{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:24px;padding:0 4px;line-height:24px;background:var(--paper);border:1px solid var(--line);border-radius:4px;box-shadow:0 1px 2px rgb(0 0 0 / .12)}
 .recorder-status>svg{width:16px;height:24px;flex:none}
 .conflict-mark{position:absolute;right:8px;width:16px;height:24px;color:var(--ink)}
 .recorder.conflict{padding-inline:28px}
@@ -267,7 +266,7 @@ html[data-motion=reduce] .disclosure-chevron{transition:none}
 <label class="form-row switch-row"><span class="row-copy"><span lang="th">เปิดเมื่อเข้าสู่ระบบ</span><span lang="en">Launch at login</span></span><input class="switch" type="checkbox" role="switch"  data-setting="login" id="switch-35"></label>
 <div class="form-row "><div class="row-copy"><span lang="th">ตำแหน่งหน้าต่าง</span><span lang="en">Panel position</span></div><div class="popup"><span lang="th"><select aria-label="ตำแหน่งหน้าต่าง" data-popup="36"><option value="pointer" selected>ที่ตัวชี้</option><option value="center" >กลางหน้าจอ</option></select><svg class="popup-chevrons" viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 3-3 3 3m-6 6 3 3 3-3"/></svg></span><span lang="en"><select aria-label="Panel position" data-popup="36"><option value="pointer" selected>At pointer</option><option value="center" >Center of screen</option></select><svg class="popup-chevrons" viewBox="0 0 16 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 3-3 3 3m-6 6 3 3 3-3"/></svg></span></div></div>
 <div class="form-row "><div class="row-copy"><span lang="th">วางอัตโนมัติ</span><span lang="en">Auto-paste</span></div><button type="button" data-demo="settings"><span lang="th">เปิดการตั้งค่าระบบ</span><span lang="en">Open System Settings</span></button></div>
-<p class="note "><span lang="th">ยังไม่ได้อนุญาตการช่วยการเข้าถึง ตอนนี้กด Enter เพื่อคัดลอกได้เท่านั้น</span><span lang="en">Accessibility is not granted. Enter currently copies only.</span></p></div></section>
+<p class="note "><span lang="th">ยังไม่ได้อนุญาตการช่วยการเข้าถึง ตอนนี้การกด Return หรือคลิกจะคัดลอกได้อย่างเดียว</span><span lang="en">Accessibility is not granted. Return or a click copies only.</span></p></div></section>
 <section class="form-section"><h3 class="section-title"><span lang="th">การอัปเดต</span><span lang="en">Updates</span></h3><div class="group-box">
 <label class="form-row switch-row"><span class="row-copy"><span lang="th">ตรวจหาการอัปเดตอัตโนมัติ</span><span lang="en">Check for updates automatically</span></span><input class="switch" type="checkbox" role="switch"  data-setting="updates" id="switch-37"></label>
 <p class="note "><span lang="th">การตรวจหาอัปเดตเป็นการใช้อินเทอร์เน็ตเพียงอย่างเดียวของ Clipnoir</span><span lang="en">Checking for updates is Clipnoir’s only network use.</span></p>

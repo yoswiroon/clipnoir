@@ -174,7 +174,7 @@ Makefile             # build, app, run, test, install, uninstall, release
 - Opens at the **mouse cursor** by default (kept fully on-screen); option: center of screen.
 - Search field is focused on open; typing filters immediately (substring, case-insensitive, works with Thai). Matches against preview/search text, labels and app names.
 - **Type filter** cycles with Tab / ⇧Tab: All → Text → Images → Files → Secrets.
-- If Accessibility isn't granted: a banner explains it, and Enter falls back to copy-only.
+- If Accessibility isn't granted: a banner explains it, and Return / click fall back to copy-only.
 - Look: native macOS 26 (Liquid Glass, SF Pro / SF Mono, system accent, light/dark). Respects Reduce Transparency (solid background instead of glass), Reduce Motion, Increase Contrast.
 - Visual design: **"Frosted pane"**, recorded in `DESIGN.md`; approved mocks of every panel state and the menu bar in `design/mocks/` (2026-11-16). Every row shows the source-app icon and relative time; the full app name and size appear only in the preview header.
 
@@ -185,9 +185,9 @@ All shortcuts use **physical key codes**, so they work with the Thai keyboard la
 |---|---|
 | type | search |
 | ↑ / ↓ | move selection |
-| Enter / click | paste (auto ⌘V) |
-| ⌘Enter / ⌘click | copy only |
-| ⇧Enter | paste as plain text |
+| Return / click | paste (auto ⌘V) |
+| ⌘Return / ⌘click | copy only |
+| ⇧Return | paste as plain text |
 | ⌘1 … ⌘9 | paste item 1–9 |
 | Tab / ⇧Tab | cycle type filter |
 | ⌥P | pin / unpin |
@@ -213,7 +213,7 @@ Implemented with Carbon `RegisterEventHotKey` and a home-made recorder control.
 
 ## 9. Paste engine
 
-1. Write the item to the pasteboard (all representations; plain text only for ⇧Enter), tagged with Clipnoir's origin type; add the concealed marker for secrets.
+1. Write the item to the pasteboard (all representations; plain text only for ⇧Return), tagged with Clipnoir's origin type; add the concealed marker for secrets.
 2. Close the panel; the previous app is still frontmost (non-activating panel).
 3. Post ⌘V with `CGEvent` (physical key code for V).
 4. For secrets: restore the previous clipboard after ~0.5 s.
@@ -257,7 +257,10 @@ Native toolbar tabs; changes apply immediately (no Save); the window title follo
 ## 12. Other behavior
 
 - **No network** by default. "Check for updates" (GitHub Releases API, off by default) is the only network code.
-- **First run:** a window explains why Accessibility is needed and opens the right System Settings pane.
+- **First run:** a small window in three steps (mock: `design/mocks/first-run.html`):
+  1. **Welcome:** what Clipnoir does, where its menu bar icon is, ⇧⌘C.
+  2. **Accessibility:** why it is needed and its honest scope (only to press ⌘V; it does not read the screen or keystrokes). "Open System Settings" goes to the right pane, and the status flips to granted by itself (poll `AXIsProcessTrusted`). "Not now" skips to copy-only. If the switch is on but the app is still not trusted, show the fix: remove Clipnoir with − and turn it on again (§18).
+  3. **Ready:** "copy anything, then press ⇧⌘C" (the window notices the first panel open), share mode ⌃⇧⌘C, "Open at login" checked by default, and a copy-only note if step 2 was skipped.
 - **Diagnostics:** "Copy diagnostics" gives versions, settings, counts, timings — **never clipboard content**. Logging uses `Logger` with private interpolation; content is never logged anywhere.
 - **Localization:** English UI + full Thai (`en.lproj`, `th.lproj` via SwiftPM resources).
 - **Accessibility:** full VoiceOver labels, fully keyboard-operable.
@@ -271,7 +274,7 @@ Native toolbar tabs; changes apply immediately (no Save); the window title follo
 |---|---|---|
 | Idle footprint, 500 items | < 40 MB | `footprint` in `scripts/perf.sh` |
 | Hotkey → panel visible | < 50 ms | signpost / timing log |
-| Enter → text in target app | < 100 ms | timing log |
+| Return → text in target app | < 100 ms | timing log |
 | Cold launch | < 0.5 s | timing log |
 | Capture poll | 0.5 s | — |
 

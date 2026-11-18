@@ -325,6 +325,87 @@
         ],
         "createdAt": "2026-11-17T19:06:53.885Z",
         "reason": "Claude (finish review): only 11 pt text fires, which is DESIGN.md's Secondary role (macOS small-control size)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design/mocks/first-run.html"
+        ],
+        "createdAt": "2026-11-18T02:54:45.699Z",
+        "reason": "Claude (finish review): AppKit title bar, and the status row's 8 pt inset between 1 pt hairlines (Flat Inside Rule)"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "design/mocks/first-run.html"
+        ],
+        "createdAt": "2026-11-18T02:54:45.714Z",
+        "reason": "Claude (finish review): only 11 pt Secondary text (settings path, step label), the macOS small-control size"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "16px",
+        "files": [
+          "design/mocks/first-run.html"
+        ],
+        "createdAt": "2026-11-18T02:54:45.730Z",
+        "reason": "Claude (finish review): documented tokens: window 16, button 6, keycap 4"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "6px",
+        "files": [
+          "design/mocks/first-run.html"
+        ],
+        "createdAt": "2026-11-18T02:54:45.745Z",
+        "reason": "Claude (finish review): documented tokens: window 16, button 6, keycap 4"
+      },
+      {
+        "rule": "design-system-radius",
+        "value": "4px",
+        "files": [
+          "design/mocks/first-run.html"
+        ],
+        "createdAt": "2026-11-18T02:54:45.760Z",
+        "reason": "Claude (finish review): documented tokens: window 16, button 6, keycap 4"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#ff5f57",
+        "files": [
+          "design/mocks/first-run.html"
+        ],
+        "createdAt": "2026-11-18T02:54:45.775Z",
+        "reason": "Claude (finish review): system window controls (traffic lights), same as the other mocks"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#febc2e",
+        "files": [
+          "design/mocks/first-run.html"
+        ],
+        "createdAt": "2026-11-18T02:54:45.788Z",
+        "reason": "Claude (finish review): system window controls (traffic lights), same as the other mocks"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#28c840",
+        "files": [
+          "design/mocks/first-run.html"
+        ],
+        "createdAt": "2026-11-18T02:54:45.803Z",
+        "reason": "Claude (finish review): system window controls (traffic lights), same as the other mocks"
+      },
+      {
+        "rule": "em-dash-overuse",
+        "value": "*",
+        "files": [
+          "design/mocks/first-run.html"
+        ],
+        "createdAt": "2026-11-18T02:54:45.817Z",
+        "reason": "Claude (finish review): all em dashes are board chrome (title, h1, figcaptions); the window copy has none"
       }
     ]
   }

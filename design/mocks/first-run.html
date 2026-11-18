@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="th" data-lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Clipnoir — First run</title><style>
+:root{--n0:#ffffff;--n1:#f3f5f8;--n2:#e4e9ef;--n3:#d5dce5;--n4:#a9b3bf;--n5:#7c8794;--n6:#5f6b78;--n7:#454e59;--n8:#30363e;--n9:#1c1e22;--n10:#101114;--amber:#f2a23a;--accent:#0068d9;--selection-ink:var(--n0);--paper:var(--n0);--base:var(--n1);--ink:var(--n9);--muted:var(--n7);--line:var(--n3);--desktop:var(--n3);--glass:rgb(243 245 248 / .78);--veil:rgb(255 255 255 / .48);--frost-edge:rgb(255 255 255 / .55);--edge:var(--n0);color-scheme:light}
+:root[data-theme=dark]{--accent:#409cff;--selection-ink:var(--n10);--paper:var(--n9);--base:var(--n8);--ink:var(--n1);--muted:var(--n3);--line:var(--n6);--desktop:var(--n10);--glass:rgb(28 30 34 / .78);--veil:rgb(48 54 62 / .48);--frost-edge:rgb(255 255 255 / .12);--edge:var(--n6);color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--accent:#409cff;--selection-ink:var(--n10);--paper:var(--n9);--base:var(--n8);--ink:var(--n1);--muted:var(--n3);--line:var(--n6);--desktop:var(--n10);--glass:rgb(28 30 34 / .78);--veil:rgb(48 54 62 / .48);--frost-edge:rgb(255 255 255 / .12);--edge:var(--n6);color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:13px/24px -apple-system,"SF Pro Text","Thonburi",sans-serif;-webkit-font-smoothing:antialiased}button,input{font:inherit;color:inherit}button{border:1px solid var(--line);border-radius:6px;background:var(--paper);padding:0 8px;min-height:24px;box-shadow:0 1px 2px rgb(0 0 0 / .12);cursor:pointer}button:hover{background:var(--base)}button:active{background:var(--line)}:focus-visible{outline:2px solid var(--ink);outline-offset:3px}::selection{background:var(--accent);color:var(--selection-ink)}*{scrollbar-color:var(--muted) var(--base);scrollbar-width:thin}input{caret-color:var(--ink)}body [lang=en]{display:none}
+html[data-lang=en] body [lang=en]{display:revert}
+html[data-lang=en] body [lang=th]{display:none}
+.board-tools{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;flex-wrap:wrap;gap:16px;background:var(--paper)}
+.board-tools h1{font-size:13px;font-weight:600;margin:0}
+.group{display:flex;gap:4px}
+.group button[aria-pressed=true]{background:var(--line);box-shadow:inset 0 0 0 1px var(--muted)}
+.board-tools label{display:flex;align-items:center;gap:4px;font-size:12px}
+.board-tools input{accent-color:var(--muted)}
+.board-note{margin:8px 24px;color:var(--muted);font-size:12px}
+.board{width:max-content;max-width:none;margin:24px auto 48px}figure{margin:0 0 32px}figcaption{font-size:12px;color:var(--muted);margin:8px 0 0 48px}
+
+
+[hidden]{display:none!important}
+button,input{font:inherit;line-height:24px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 50%,transparent);outline-offset:2px}
+p{margin:0;line-height:24px}
+.board{width:568px;margin:16px auto 48px}
+figure{margin:0 0 32px;scroll-margin-top:16px}
+figcaption{margin:8px 32px 0;font-size:12px;line-height:24px}
+.scene{padding:24px 32px;background:var(--desktop)}
+.first-run-window{width:504px;height:528px;display:flex;flex-direction:column;position:relative;border-radius:16px;background:var(--paper);box-shadow:0 16px 40px rgb(0 0 0 / .24),inset 0 0 0 1px var(--edge)}
+.titlebar{height:32px;flex:none;position:relative;display:flex;align-items:center;justify-content:center;border-radius:16px 16px 0 0;background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--line)}
+.window-title{font-size:13px;font-weight:600;line-height:24px}
+.traffic{position:absolute;left:16px;top:10px;display:flex;gap:8px}
+.traffic i{display:block;width:12px;height:12px;border:1px solid rgb(0 0 0 / .12);border-radius:50%;background:#ff5f57}
+.traffic i:nth-child(2){background:#febc2e}
+.traffic i:nth-child(3){background:#28c840}
+.window-body{padding:24px 32px;text-align:center;flex:1;min-height:0;display:flex;flex-direction:column}
+.app-icon{flex:none;display:block;width:64px;height:64px;margin:0 auto 8px}
+.step-progress{font-size:11px;line-height:24px;color:var(--muted);margin:0;text-align:left;white-space:nowrap}
+.step-title{font-size:17px;font-weight:600;line-height:28px;margin:0 0 8px}
+.step-copy{font-size:13px;line-height:24px}
+.scope-copy{margin-top:8px;color:var(--muted);font-size:12px}
+.copy-only{font-size:12px;line-height:24px;color:var(--muted);margin-top:8px}
+.settings-path{font-size:11px;line-height:24px;color:var(--muted);margin-top:16px}
+.actions{display:grid;grid-template-columns:64px minmax(0,1fr) 240px;align-items:center;gap:8px;margin-top:auto;padding-top:24px;flex:none}
+.actions button{min-height:28px;white-space:nowrap}
+.spacer{flex:1}
+.back{background:var(--paper);border:1px solid var(--line);box-shadow:0 1px 2px rgb(0 0 0 / .12);color:var(--ink)}
+.default{background:var(--accent);border-color:var(--accent);color:var(--selection-ink)}
+.default:hover{background:var(--accent);filter:brightness(.96)}
+.keycaps{display:inline-flex;align-items:center;justify-content:center;gap:2px;color:var(--ink)}
+.keycap{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:24px;padding:0 4px;font:13px/24px -apple-system,"SF Pro Text","Thonburi",sans-serif;background:var(--paper);border:1px solid var(--line);border-radius:4px;box-shadow:0 1px 2px rgb(0 0 0 / .12)}
+.shortcut-prompt{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px}
+.menu-illustration{margin:24px 24px 0}
+.menu-strip{display:grid;grid-template-columns:1fr 16px 16px 24px 48px;gap:16px;align-items:center;min-height:40px;padding:8px 16px;background:var(--paper);border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+.status-placeholder{width:16px;height:16px;color:var(--muted)}
+.menu-glyph{width:24px;height:24px;color:var(--ink)}
+.menu-strip time{font-size:12px;line-height:24px;font-variant-numeric:tabular-nums}
+.menu-callout{position:relative;margin-top:16px;padding-right:56px;text-align:right;color:var(--muted);font-size:12px;line-height:24px}
+.menu-callout::before{content:"";position:absolute;top:-16px;right:88px;width:1px;height:16px;background:var(--muted)}
+.permission-status{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;margin:16px 0 0;padding:8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--ink)}
+.permission-status svg{width:16px;height:24px;flex:none}
+.waiting-indicator{color:var(--muted)}
+.inline-warning{display:flex;align-items:flex-start;gap:8px;margin-top:16px;text-align:left;color:var(--ink);font-size:12px;line-height:24px}
+.inline-warning>svg{width:16px;height:24px;flex:none}
+ol{margin:8px 0 0;padding-left:24px;line-height:24px}
+li{line-height:24px}
+.ready-prompt{flex-wrap:wrap;margin-top:0}
+.share-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:24px;font-size:12px;line-height:24px}
+.share-glyph{width:16px;height:16px;color:var(--amber);flex:none}
+.login-option{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:24px;line-height:24px}
+.login-option input{width:14px;height:14px;margin:0;accent-color:var(--accent)}
+.skipped-note{margin-top:16px}
+.demo-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 24px;font-size:12px;line-height:24px}
+.demo-tools button{font-size:12px;line-height:24px}
+.demo-result{color:var(--muted)}
+.closed-preview{width:504px;text-align:center;padding:32px;background:var(--base);border-radius:16px}
+.closed-preview button{margin-top:8px}
+@keyframes draw-check{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.permission-status.animate .check-path{stroke-dasharray:1;animation:draw-check .18s cubic-bezier(.16,1,.3,1) both}
+html[data-motion=reduce] .permission-status.animate .check-path{stroke-dasharray:none;animation:none;stroke-dashoffset:0}
+@media(prefers-reduced-motion:reduce){html:not([data-motion]) .permission-status.animate .check-path{stroke-dasharray:none;animation:none;stroke-dashoffset:0}}
+html[data-transparency=reduce]{--glass:var(--base)}
+html[data-transparency=reduce] .titlebar{backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-contrast=more]{--muted:var(--ink);--glass:var(--paper)}
+html[data-contrast=more] button,html[data-contrast=more] .keycap,html[data-contrast=more] .menu-strip{border-color:var(--ink)}
+@media(prefers-reduced-transparency:reduce){html:not([data-transparency]){--glass:var(--base)}html:not([data-transparency]) .titlebar{backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-contrast:more){html:not([data-contrast]){--muted:var(--ink);--glass:var(--paper)}html:not([data-contrast]) button,html:not([data-contrast]) .keycap,html:not([data-contrast]) .menu-strip{border-color:var(--ink)}}
+
+.actions-leading{display:flex;justify-content:flex-start}
+.actions-trailing{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.actions-trailing .permission-action{min-width:160px}
+.path-segment{display:inline-block;white-space:nowrap}
+.noticed-status{margin:0;border:0;padding:0;min-height:24px}
+</style></head><body>
+<header class="board-tools"><h1>Clipnoir — <span lang="th">เริ่มใช้งาน</span><span lang="en">First run</span></h1>
+<div class="group" aria-label="Appearance"><button data-theme="light" aria-pressed="false">Light</button><button data-theme="dark" aria-pressed="false">Dark</button></div>
+<div class="group" aria-label="Language"><button data-lang="th" aria-pressed="true">TH</button><button data-lang="en" aria-pressed="false">EN</button></div><label><input type="checkbox" id="transparency">Reduce Transparency</label><label><input type="checkbox" id="contrast">Increase Contrast</label><label><input type="checkbox" id="motion">Reduce Motion</label></header>
+
+<p class="board-note"><span lang="th">ข้อมูลสมมติ · แบบจำลอง UI ของ macOS</span><span lang="en">Synthetic data · macOS UI mock-up</span></p>
+<div class="demo-tools"><button type="button" id="demo-grant"><span lang="th">จำลองการอนุญาต</span><span lang="en">Simulate permission granted</span></button><button type="button" id="demo-reset"><span lang="th">กลับไปรอการอนุญาต</span><span lang="en">Reset waiting state</span></button><button type="button" id="demo-open"><span lang="th">จำลอง ⇧⌘C</span><span lang="en">Simulate ⇧⌘C</span></button><span class="demo-result" role="status"><span lang="th">ปุ่มในตัวอย่างไม่เปลี่ยนการตั้งค่าของ Mac</span><span lang="en">Preview controls do not change your Mac settings.</span></span></div>
+<main class="board">
+<figure id="step1" data-step="1"><div class="scene">
+<section class="first-run-window" aria-labelledby="step1-title"><div class="titlebar"><span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">Clipnoir</span></div>
+<div class="window-body"><svg class="app-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Clipnoir">
+<defs><linearGradient id="step1-bodyTone" x1="0" y1="100" x2="0" y2="924" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#101114"/><stop offset="1" stop-color="#1c1e22"/></linearGradient></defs>
+<path fill="#30363e" fill-rule="evenodd" d="M285 100 H739 C776.00 100.00 850.00 100.00 887.00 137.00 C924.00 174.00 924.00 248.00 924.00 285.00 V739 C924.00 776.00 924.00 850.00 887.00 887.00 C850.00 924.00 776.00 924.00 739.00 924.00 H285 C248.00 924.00 174.00 924.00 137.00 887.00 C100.00 850.00 100.00 776.00 100.00 739.00 V285 C100.00 248.00 100.00 174.00 137.00 137.00 C174.00 100.00 248.00 100.00 285.00 100.00 Z"/>
+<path fill="url(#step1-bodyTone)" fill-rule="evenodd" d="M285 102 H739 C775.60 102.00 848.80 102.00 885.40 138.60 C922.00 175.20 922.00 248.40 922.00 285.00 V739 C922.00 775.60 922.00 848.80 885.40 885.40 C848.80 922.00 775.60 922.00 739.00 922.00 H285 C248.40 922.00 175.20 922.00 138.60 885.40 C102.00 848.80 102.00 775.60 102.00 739.00 V285 C102.00 248.40 102.00 175.20 138.60 138.60 C175.20 102.00 248.40 102.00 285.00 102.00 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 741.35 305.6 A 271.28 271.28 0 0 0 358.01 688.94 A 10.43 10.43 0 0 0 373.06 689.24 L 417.37 644.92 A 10.43 10.43 0 0 0 417.75 630.57 A 187.81 187.81 0 0 1 682.98 365.33 A 10.43 10.43 0 0 0 697.34 364.95 L 741.65 320.64 A 10.43 10.43 0 0 0 741.35 305.6 Z"/>
+<path fill="#f2a23a" fill-rule="evenodd" d="M 425.87 717.29 A 44.34 44.34 0 1 1 514.56 717.29 A 44.34 44.34 0 1 1 425.87 717.29 Z M 558.17 730 A 44.34 44.34 0 1 1 646.86 730 A 44.34 44.34 0 1 1 558.17 730 Z M 675.31 667.26 A 44.34 44.34 0 1 1 764 667.26 A 44.34 44.34 0 1 1 675.31 667.26 Z"/>
+</svg>
+
+<h2 class="step-title" id="step1-title"><span lang="th">ยินดีต้อนรับสู่ Clipnoir</span><span lang="en">Welcome to Clipnoir</span></h2><div class="step-copy">
+<p class=""><span lang="th">Clipnoir เก็บประวัติสิ่งที่คุณคัดลอกไว้บน Mac เครื่องนี้ และซ่อนความลับจากคนที่มองหน้าจอของคุณ</span><span lang="en">Clipnoir keeps a history of what you copy on this Mac, with secrets hidden from people watching your screen.</span></p><div class="menu-illustration"><div class="menu-strip" aria-label="Menu bar illustration"><span class="menu-space"></span><svg class="status-placeholder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0M9 15a4 4 0 0 1 6 0M12 18h.01"/></svg><svg class="status-placeholder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="16" height="12" rx="2"/>
+<path d="M21 10v4M6 9h9v6H6z"/></svg><svg class="menu-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clipnoir">
+  
+<path fill="currentColor" fill-rule="evenodd" d="M214.282674 48.164244 A104 104 0 0 0 48.032384 164.054168 A5.0 5.0 0 0 0 54.766758 166.732500 L82.059020 154.145255 A5.0 5.0 0 0 0 84.645172 147.845364 A64 64 0 0 1 186.408040 76.908398 A5.0 5.0 0 0 0 193.213615 76.661495 L214.465748 55.409362 A5.0 5.0 0 0 0 214.282674 48.164244 Z"/>
+  
+<path fill="currentColor" fill-rule="evenodd" d="M71.09 191.32 A21.5 21.5 0 1 1 114.09 191.32 A21.5 21.5 0 1 1 71.09 191.32 Z M128.02 209.18 A21.5 21.5 0 1 1 171.02 209.18 A21.5 21.5 0 1 1 128.02 209.18 Z M182.45 184.72 A21.5 21.5 0 1 1 225.45 184.72 A21.5 21.5 0 1 1 182.45 184.72 Z"/>
+</svg><time>09:41</time></div><div class="menu-callout"><span lang="th">เปิด Clipnoir ได้ที่นี่</span><span lang="en">Find Clipnoir here</span></div></div><div class="shortcut-prompt">
+<p class=""><span lang="th">หรือเปิดด้วยปุ่มลัด</span><span lang="en">Or open it with</span></p><span class="keycaps" aria-label="⇧⌘C"><kbd class="keycap">⇧</kbd><kbd class="keycap">⌘</kbd><kbd class="keycap">C</kbd></span></div></div>
+<div class="actions"><div class="actions-leading"></div><p class="step-progress"><span lang="th">ขั้นที่ 1 จาก 3</span><span lang="en">Step 1 of 3</span></p><div class="actions-trailing"><button type="button" class="default" data-go="step2-waiting"><span lang="th">ดำเนินการต่อ</span><span lang="en">Continue</span></button></div></div></div></section><div class="closed-preview" hidden>
+<p class=""><span lang="th">ปิดหน้าต่างตัวอย่างแล้ว</span><span lang="en">Preview window closed.</span></p><button type="button" class="reopen"><span lang="th">แสดงอีกครั้ง</span><span lang="en">Show again</span></button></div></div><figcaption><span lang="th">ยินดีต้อนรับ</span><span lang="en">Welcome</span></figcaption></figure>
+<figure id="step2-waiting" data-step="2"><div class="scene">
+<section class="first-run-window" aria-labelledby="step2-waiting-title"><div class="titlebar"><span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">Clipnoir</span></div>
+<div class="window-body"><svg class="app-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Clipnoir">
+<defs><linearGradient id="step2-waiting-bodyTone" x1="0" y1="100" x2="0" y2="924" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#101114"/><stop offset="1" stop-color="#1c1e22"/></linearGradient></defs>
+<path fill="#30363e" fill-rule="evenodd" d="M285 100 H739 C776.00 100.00 850.00 100.00 887.00 137.00 C924.00 174.00 924.00 248.00 924.00 285.00 V739 C924.00 776.00 924.00 850.00 887.00 887.00 C850.00 924.00 776.00 924.00 739.00 924.00 H285 C248.00 924.00 174.00 924.00 137.00 887.00 C100.00 850.00 100.00 776.00 100.00 739.00 V285 C100.00 248.00 100.00 174.00 137.00 137.00 C174.00 100.00 248.00 100.00 285.00 100.00 Z"/>
+<path fill="url(#step2-waiting-bodyTone)" fill-rule="evenodd" d="M285 102 H739 C775.60 102.00 848.80 102.00 885.40 138.60 C922.00 175.20 922.00 248.40 922.00 285.00 V739 C922.00 775.60 922.00 848.80 885.40 885.40 C848.80 922.00 775.60 922.00 739.00 922.00 H285 C248.40 922.00 175.20 922.00 138.60 885.40 C102.00 848.80 102.00 775.60 102.00 739.00 V285 C102.00 248.40 102.00 175.20 138.60 138.60 C175.20 102.00 248.40 102.00 285.00 102.00 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 741.35 305.6 A 271.28 271.28 0 0 0 358.01 688.94 A 10.43 10.43 0 0 0 373.06 689.24 L 417.37 644.92 A 10.43 10.43 0 0 0 417.75 630.57 A 187.81 187.81 0 0 1 682.98 365.33 A 10.43 10.43 0 0 0 697.34 364.95 L 741.65 320.64 A 10.43 10.43 0 0 0 741.35 305.6 Z"/>
+<path fill="#f2a23a" fill-rule="evenodd" d="M 425.87 717.29 A 44.34 44.34 0 1 1 514.56 717.29 A 44.34 44.34 0 1 1 425.87 717.29 Z M 558.17 730 A 44.34 44.34 0 1 1 646.86 730 A 44.34 44.34 0 1 1 558.17 730 Z M 675.31 667.26 A 44.34 44.34 0 1 1 764 667.26 A 44.34 44.34 0 1 1 675.31 667.26 Z"/>
+</svg>
+
+<h2 class="step-title" id="step2-waiting-title"><span lang="th">ให้ Clipnoir วางให้คุณ</span><span lang="en">Let Clipnoir paste for you</span></h2><div class="step-copy">
+<p class=""><span lang="th">กด Return หรือคลิกรายการ เพื่อวางลงในแอปที่คุณกำลังใช้</span><span lang="en">Press Return or click an item to paste it into the app you’re using.</span></p>
+<p class="scope-copy"><span lang="th">ใช้การช่วยการเข้าถึงเพื่อกด ⌘V ให้คุณเท่านั้น ไม่อ่านหน้าจอหรือสิ่งที่คุณพิมพ์</span><span lang="en">Accessibility is used only to press ⌘V for you. Clipnoir does not read your screen or what you type.</span></p>
+<div class="permission-status" role="status" aria-live="polite"><svg class="waiting-indicator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span class="status-copy"><span lang="th">กำลังรอการอนุญาต…</span><span lang="en">Waiting for permission…</span></span></div>
+<p class="copy-only"><span lang="th">ถ้ายังไม่อนุญาต การกด Return หรือคลิกจะคัดลอกให้อย่างเดียว แล้วคุณกด ⌘V วางเอง</span><span lang="en">Without it, Return or a click only copies. Then press ⌘V to paste.</span></p>
+<p class="settings-path"><span lang="th"><span class="path-segment">การตั้งค่าระบบ</span> <span class="path-segment">→ ความเป็นส่วนตัวและความปลอดภัย</span> <span class="path-segment">→ การช่วยการเข้าถึง</span></span><span lang="en"><span class="path-segment">System Settings</span> <span class="path-segment">→ Privacy &amp; Security</span> <span class="path-segment">→ Accessibility</span></span></p></div>
+<div class="actions"><div class="actions-leading"><button type="button" class="back" data-go="step1"><span lang="th">ย้อนกลับ</span><span lang="en">Back</span></button></div><p class="step-progress"><span lang="th">ขั้นที่ 2 จาก 3</span><span lang="en">Step 2 of 3</span></p><div class="actions-trailing"><button type="button" class="skip" data-go="step3-skipped"><span lang="th">ไว้ภายหลัง</span><span lang="en">Not now</span></button><button type="button" class="default permission-action" data-system-settings><span lang="th">เปิดการตั้งค่าระบบ</span><span lang="en">Open System Settings</span></button></div></div></div></section><div class="closed-preview" hidden>
+<p class=""><span lang="th">ปิดหน้าต่างตัวอย่างแล้ว</span><span lang="en">Preview window closed.</span></p><button type="button" class="reopen"><span lang="th">แสดงอีกครั้ง</span><span lang="en">Show again</span></button></div></div><figcaption><span lang="th">การช่วยการเข้าถึง — รอการอนุญาต</span><span lang="en">Accessibility — waiting</span></figcaption></figure>
+<figure id="step2-granted" data-step="2"><div class="scene">
+<section class="first-run-window" aria-labelledby="step2-granted-title"><div class="titlebar"><span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">Clipnoir</span></div>
+<div class="window-body"><svg class="app-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Clipnoir">
+<defs><linearGradient id="step2-granted-bodyTone" x1="0" y1="100" x2="0" y2="924" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#101114"/><stop offset="1" stop-color="#1c1e22"/></linearGradient></defs>
+<path fill="#30363e" fill-rule="evenodd" d="M285 100 H739 C776.00 100.00 850.00 100.00 887.00 137.00 C924.00 174.00 924.00 248.00 924.00 285.00 V739 C924.00 776.00 924.00 850.00 887.00 887.00 C850.00 924.00 776.00 924.00 739.00 924.00 H285 C248.00 924.00 174.00 924.00 137.00 887.00 C100.00 850.00 100.00 776.00 100.00 739.00 V285 C100.00 248.00 100.00 174.00 137.00 137.00 C174.00 100.00 248.00 100.00 285.00 100.00 Z"/>
+<path fill="url(#step2-granted-bodyTone)" fill-rule="evenodd" d="M285 102 H739 C775.60 102.00 848.80 102.00 885.40 138.60 C922.00 175.20 922.00 248.40 922.00 285.00 V739 C922.00 775.60 922.00 848.80 885.40 885.40 C848.80 922.00 775.60 922.00 739.00 922.00 H285 C248.40 922.00 175.20 922.00 138.60 885.40 C102.00 848.80 102.00 775.60 102.00 739.00 V285 C102.00 248.40 102.00 175.20 138.60 138.60 C175.20 102.00 248.40 102.00 285.00 102.00 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 741.35 305.6 A 271.28 271.28 0 0 0 358.01 688.94 A 10.43 10.43 0 0 0 373.06 689.24 L 417.37 644.92 A 10.43 10.43 0 0 0 417.75 630.57 A 187.81 187.81 0 0 1 682.98 365.33 A 10.43 10.43 0 0 0 697.34 364.95 L 741.65 320.64 A 10.43 10.43 0 0 0 741.35 305.6 Z"/>
+<path fill="#f2a23a" fill-rule="evenodd" d="M 425.87 717.29 A 44.34 44.34 0 1 1 514.56 717.29 A 44.34 44.34 0 1 1 425.87 717.29 Z M 558.17 730 A 44.34 44.34 0 1 1 646.86 730 A 44.34 44.34 0 1 1 558.17 730 Z M 675.31 667.26 A 44.34 44.34 0 1 1 764 667.26 A 44.34 44.34 0 1 1 675.31 667.26 Z"/>
+</svg>
+
+<h2 class="step-title" id="step2-granted-title"><span lang="th">ให้ Clipnoir วางให้คุณ</span><span lang="en">Let Clipnoir paste for you</span></h2><div class="step-copy">
+<p class=""><span lang="th">กด Return หรือคลิกรายการ เพื่อวางลงในแอปที่คุณกำลังใช้</span><span lang="en">Press Return or click an item to paste it into the app you’re using.</span></p>
+<p class="scope-copy"><span lang="th">ใช้การช่วยการเข้าถึงเพื่อกด ⌘V ให้คุณเท่านั้น ไม่อ่านหน้าจอหรือสิ่งที่คุณพิมพ์</span><span lang="en">Accessibility is used only to press ⌘V for you. Clipnoir does not read your screen or what you type.</span></p>
+<div class="permission-status" role="status" aria-live="polite"><svg class="permission-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path class="check-path" pathLength="1" d="m5 12 4 4L19 6"/></svg><span class="status-copy"><span lang="th">Clipnoir วางให้คุณได้แล้ว</span><span lang="en">Clipnoir can paste for you</span></span></div></div>
+<div class="actions"><div class="actions-leading"><button type="button" class="back" data-go="step1"><span lang="th">ย้อนกลับ</span><span lang="en">Back</span></button></div><p class="step-progress"><span lang="th">ขั้นที่ 2 จาก 3</span><span lang="en">Step 2 of 3</span></p><div class="actions-trailing"><button type="button" class="default permission-action" data-go="step3"><span lang="th">ดำเนินการต่อ</span><span lang="en">Continue</span></button></div></div></div></section><div class="closed-preview" hidden>
+<p class=""><span lang="th">ปิดหน้าต่างตัวอย่างแล้ว</span><span lang="en">Preview window closed.</span></p><button type="button" class="reopen"><span lang="th">แสดงอีกครั้ง</span><span lang="en">Show again</span></button></div></div><figcaption><span lang="th">การช่วยการเข้าถึง — อนุญาตแล้ว</span><span lang="en">Accessibility — granted</span></figcaption></figure>
+<figure id="step2-trouble" data-step="2"><div class="scene">
+<section class="first-run-window" aria-labelledby="step2-trouble-title"><div class="titlebar"><span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">Clipnoir</span></div>
+<div class="window-body"><svg class="app-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Clipnoir">
+<defs><linearGradient id="step2-trouble-bodyTone" x1="0" y1="100" x2="0" y2="924" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#101114"/><stop offset="1" stop-color="#1c1e22"/></linearGradient></defs>
+<path fill="#30363e" fill-rule="evenodd" d="M285 100 H739 C776.00 100.00 850.00 100.00 887.00 137.00 C924.00 174.00 924.00 248.00 924.00 285.00 V739 C924.00 776.00 924.00 850.00 887.00 887.00 C850.00 924.00 776.00 924.00 739.00 924.00 H285 C248.00 924.00 174.00 924.00 137.00 887.00 C100.00 850.00 100.00 776.00 100.00 739.00 V285 C100.00 248.00 100.00 174.00 137.00 137.00 C174.00 100.00 248.00 100.00 285.00 100.00 Z"/>
+<path fill="url(#step2-trouble-bodyTone)" fill-rule="evenodd" d="M285 102 H739 C775.60 102.00 848.80 102.00 885.40 138.60 C922.00 175.20 922.00 248.40 922.00 285.00 V739 C922.00 775.60 922.00 848.80 885.40 885.40 C848.80 922.00 775.60 922.00 739.00 922.00 H285 C248.40 922.00 175.20 922.00 138.60 885.40 C102.00 848.80 102.00 775.60 102.00 739.00 V285 C102.00 248.40 102.00 175.20 138.60 138.60 C175.20 102.00 248.40 102.00 285.00 102.00 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 741.35 305.6 A 271.28 271.28 0 0 0 358.01 688.94 A 10.43 10.43 0 0 0 373.06 689.24 L 417.37 644.92 A 10.43 10.43 0 0 0 417.75 630.57 A 187.81 187.81 0 0 1 682.98 365.33 A 10.43 10.43 0 0 0 697.34 364.95 L 741.65 320.64 A 10.43 10.43 0 0 0 741.35 305.6 Z"/>
+<path fill="#f2a23a" fill-rule="evenodd" d="M 425.87 717.29 A 44.34 44.34 0 1 1 514.56 717.29 A 44.34 44.34 0 1 1 425.87 717.29 Z M 558.17 730 A 44.34 44.34 0 1 1 646.86 730 A 44.34 44.34 0 1 1 558.17 730 Z M 675.31 667.26 A 44.34 44.34 0 1 1 764 667.26 A 44.34 44.34 0 1 1 675.31 667.26 Z"/>
+</svg>
+
+<h2 class="step-title" id="step2-trouble-title"><span lang="th">ให้ Clipnoir วางให้คุณ</span><span lang="en">Let Clipnoir paste for you</span></h2><div class="step-copy">
+<p class=""><span lang="th">กด Return หรือคลิกรายการ เพื่อวางลงในแอปที่คุณกำลังใช้</span><span lang="en">Press Return or click an item to paste it into the app you’re using.</span></p>
+<p class="scope-copy"><span lang="th">ใช้การช่วยการเข้าถึงเพื่อกด ⌘V ให้คุณเท่านั้น ไม่อ่านหน้าจอหรือสิ่งที่คุณพิมพ์</span><span lang="en">Accessibility is used only to press ⌘V for you. Clipnoir does not read your screen or what you type.</span></p>
+<div class="permission-status" role="status" aria-live="polite"><svg class="waiting-indicator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span class="status-copy"><span lang="th">กำลังรอการอนุญาต…</span><span lang="en">Waiting for permission…</span></span></div>
+
+
+<div class="inline-warning"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m12 3 10 18H2zM12 9v5m0 3v.01"/></svg><div>
+<p class=""><span lang="th">เปิดสวิตช์แล้ว แต่ยังวางอัตโนมัติไม่ได้ใช่ไหม</span><span lang="en">Turned it on, but auto-paste still isn’t available?</span></p><ol><li><span lang="th"><span class="path-segment">ในความเป็นส่วนตัวและความปลอดภัย</span> <span class="path-segment">→ การช่วยการเข้าถึง</span> เลือก Clipnoir</span><span lang="en"><span class="path-segment">In Privacy &amp; Security</span> <span class="path-segment">→ Accessibility,</span> select Clipnoir.</span></li><li><span lang="th">คลิก −</span><span lang="en">Click −.</span></li><li><span lang="th">เปิดอีกครั้ง หรือเพิ่ม Clipnoir ด้วย +</span><span lang="en">Turn it on again, or add Clipnoir with +.</span></li></ol></div></div></div>
+<div class="actions"><div class="actions-leading"><button type="button" class="back" data-go="step1"><span lang="th">ย้อนกลับ</span><span lang="en">Back</span></button></div><p class="step-progress"><span lang="th">ขั้นที่ 2 จาก 3</span><span lang="en">Step 2 of 3</span></p><div class="actions-trailing"><button type="button" class="skip" data-go="step3-skipped"><span lang="th">ไว้ภายหลัง</span><span lang="en">Not now</span></button><button type="button" class="default permission-action" data-system-settings><span lang="th">เปิดการตั้งค่าระบบ</span><span lang="en">Open System Settings</span></button></div></div></div></section><div class="closed-preview" hidden>
+<p class=""><span lang="th">ปิดหน้าต่างตัวอย่างแล้ว</span><span lang="en">Preview window closed.</span></p><button type="button" class="reopen"><span lang="th">แสดงอีกครั้ง</span><span lang="en">Show again</span></button></div></div><figcaption><span lang="th">การช่วยการเข้าถึง — แก้ปัญหา</span><span lang="en">Accessibility — troubleshooting</span></figcaption></figure>
+<figure id="step3" data-step="3"><div class="scene">
+<section class="first-run-window" aria-labelledby="step3-title"><div class="titlebar"><span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">Clipnoir</span></div>
+<div class="window-body"><svg class="app-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Clipnoir">
+<defs><linearGradient id="step3-bodyTone" x1="0" y1="100" x2="0" y2="924" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#101114"/><stop offset="1" stop-color="#1c1e22"/></linearGradient></defs>
+<path fill="#30363e" fill-rule="evenodd" d="M285 100 H739 C776.00 100.00 850.00 100.00 887.00 137.00 C924.00 174.00 924.00 248.00 924.00 285.00 V739 C924.00 776.00 924.00 850.00 887.00 887.00 C850.00 924.00 776.00 924.00 739.00 924.00 H285 C248.00 924.00 174.00 924.00 137.00 887.00 C100.00 850.00 100.00 776.00 100.00 739.00 V285 C100.00 248.00 100.00 174.00 137.00 137.00 C174.00 100.00 248.00 100.00 285.00 100.00 Z"/>
+<path fill="url(#step3-bodyTone)" fill-rule="evenodd" d="M285 102 H739 C775.60 102.00 848.80 102.00 885.40 138.60 C922.00 175.20 922.00 248.40 922.00 285.00 V739 C922.00 775.60 922.00 848.80 885.40 885.40 C848.80 922.00 775.60 922.00 739.00 922.00 H285 C248.40 922.00 175.20 922.00 138.60 885.40 C102.00 848.80 102.00 775.60 102.00 739.00 V285 C102.00 248.40 102.00 175.20 138.60 138.60 C175.20 102.00 248.40 102.00 285.00 102.00 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 741.35 305.6 A 271.28 271.28 0 0 0 358.01 688.94 A 10.43 10.43 0 0 0 373.06 689.24 L 417.37 644.92 A 10.43 10.43 0 0 0 417.75 630.57 A 187.81 187.81 0 0 1 682.98 365.33 A 10.43 10.43 0 0 0 697.34 364.95 L 741.65 320.64 A 10.43 10.43 0 0 0 741.35 305.6 Z"/>
+<path fill="#f2a23a" fill-rule="evenodd" d="M 425.87 717.29 A 44.34 44.34 0 1 1 514.56 717.29 A 44.34 44.34 0 1 1 425.87 717.29 Z M 558.17 730 A 44.34 44.34 0 1 1 646.86 730 A 44.34 44.34 0 1 1 558.17 730 Z M 675.31 667.26 A 44.34 44.34 0 1 1 764 667.26 A 44.34 44.34 0 1 1 675.31 667.26 Z"/>
+</svg>
+
+<h2 class="step-title" id="step3-title"><span lang="th">พร้อมใช้งาน</span><span lang="en">Ready</span></h2><div class="step-copy"><div class="shortcut-prompt ready-prompt">
+<p class=""><span lang="th">คัดลอกสิ่งที่ต้องการ แล้วกด</span><span lang="en">Copy anything, then press</span></p><span class="keycaps" aria-label="⇧⌘C"><kbd class="keycap">⇧</kbd><kbd class="keycap">⌘</kbd><kbd class="keycap">C</kbd></span></div><div class="share-line"><svg class="share-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+  
+<path fill="currentColor" fill-rule="evenodd" d="M214.282674 48.164244 A104 104 0 0 0 48.032384 164.054168 A5.0 5.0 0 0 0 54.766758 166.732500 L82.059020 154.145255 A5.0 5.0 0 0 0 84.645172 147.845364 A64 64 0 0 1 186.408040 76.908398 A5.0 5.0 0 0 0 193.213615 76.661495 L214.465748 55.409362 A5.0 5.0 0 0 0 214.282674 48.164244 Z"/>
+  
+<path fill="currentColor" fill-rule="evenodd" d="M71.09 191.32 A21.5 21.5 0 1 1 114.09 191.32 A21.5 21.5 0 1 1 71.09 191.32 Z M128.02 209.18 A21.5 21.5 0 1 1 171.02 209.18 A21.5 21.5 0 1 1 128.02 209.18 Z M182.45 184.72 A21.5 21.5 0 1 1 225.45 184.72 A21.5 21.5 0 1 1 182.45 184.72 Z"/>
+</svg><span lang="th">โหมดแชร์ซ่อนพรีวิวขณะแชร์จอ</span><span lang="en">Sharing your screen? Press</span><span class="keycaps" aria-label="⌃⇧⌘C"><kbd class="keycap">⌃</kbd><kbd class="keycap">⇧</kbd><kbd class="keycap">⌘</kbd><kbd class="keycap">C</kbd></span></div><label class="login-option"><input type="checkbox" checked><span lang="th">เปิด Clipnoir เมื่อเข้าสู่ระบบ</span><span lang="en">Open Clipnoir at login</span></label></div>
+<div class="actions"><div class="actions-leading"><button type="button" class="back" data-go="step2-granted"><span lang="th">ย้อนกลับ</span><span lang="en">Back</span></button></div><p class="step-progress"><span lang="th">ขั้นที่ 3 จาก 3</span><span lang="en">Step 3 of 3</span></p><div class="actions-trailing"><button type="button" class="default start"><span lang="th">เริ่มใช้ Clipnoir</span><span lang="en">Start using Clipnoir</span></button></div></div></div></section><div class="closed-preview" hidden>
+<p class=""><span lang="th">ปิดหน้าต่างตัวอย่างแล้ว</span><span lang="en">Preview window closed.</span></p><button type="button" class="reopen"><span lang="th">แสดงอีกครั้ง</span><span lang="en">Show again</span></button></div></div><figcaption><span lang="th">พร้อมใช้งาน</span><span lang="en">Ready</span></figcaption></figure>
+<figure id="step3-skipped" data-step="3"><div class="scene">
+<section class="first-run-window" aria-labelledby="step3-skipped-title"><div class="titlebar"><span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">Clipnoir</span></div>
+<div class="window-body"><svg class="app-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Clipnoir">
+<defs><linearGradient id="step3-skipped-bodyTone" x1="0" y1="100" x2="0" y2="924" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#101114"/><stop offset="1" stop-color="#1c1e22"/></linearGradient></defs>
+<path fill="#30363e" fill-rule="evenodd" d="M285 100 H739 C776.00 100.00 850.00 100.00 887.00 137.00 C924.00 174.00 924.00 248.00 924.00 285.00 V739 C924.00 776.00 924.00 850.00 887.00 887.00 C850.00 924.00 776.00 924.00 739.00 924.00 H285 C248.00 924.00 174.00 924.00 137.00 887.00 C100.00 850.00 100.00 776.00 100.00 739.00 V285 C100.00 248.00 100.00 174.00 137.00 137.00 C174.00 100.00 248.00 100.00 285.00 100.00 Z"/>
+<path fill="url(#step3-skipped-bodyTone)" fill-rule="evenodd" d="M285 102 H739 C775.60 102.00 848.80 102.00 885.40 138.60 C922.00 175.20 922.00 248.40 922.00 285.00 V739 C922.00 775.60 922.00 848.80 885.40 885.40 C848.80 922.00 775.60 922.00 739.00 922.00 H285 C248.40 922.00 175.20 922.00 138.60 885.40 C102.00 848.80 102.00 775.60 102.00 739.00 V285 C102.00 248.40 102.00 175.20 138.60 138.60 C175.20 102.00 248.40 102.00 285.00 102.00 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 741.35 305.6 A 271.28 271.28 0 0 0 358.01 688.94 A 10.43 10.43 0 0 0 373.06 689.24 L 417.37 644.92 A 10.43 10.43 0 0 0 417.75 630.57 A 187.81 187.81 0 0 1 682.98 365.33 A 10.43 10.43 0 0 0 697.34 364.95 L 741.65 320.64 A 10.43 10.43 0 0 0 741.35 305.6 Z"/>
+<path fill="#f2a23a" fill-rule="evenodd" d="M 425.87 717.29 A 44.34 44.34 0 1 1 514.56 717.29 A 44.34 44.34 0 1 1 425.87 717.29 Z M 558.17 730 A 44.34 44.34 0 1 1 646.86 730 A 44.34 44.34 0 1 1 558.17 730 Z M 675.31 667.26 A 44.34 44.34 0 1 1 764 667.26 A 44.34 44.34 0 1 1 675.31 667.26 Z"/>
+</svg>
+
+<h2 class="step-title" id="step3-skipped-title"><span lang="th">พร้อมใช้งาน</span><span lang="en">Ready</span></h2><div class="step-copy"><div class="shortcut-prompt ready-prompt">
+<p class=""><span lang="th">คัดลอกสิ่งที่ต้องการ แล้วกด</span><span lang="en">Copy anything, then press</span></p><span class="keycaps" aria-label="⇧⌘C"><kbd class="keycap">⇧</kbd><kbd class="keycap">⌘</kbd><kbd class="keycap">C</kbd></span></div><div class="share-line"><svg class="share-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+  
+<path fill="currentColor" fill-rule="evenodd" d="M214.282674 48.164244 A104 104 0 0 0 48.032384 164.054168 A5.0 5.0 0 0 0 54.766758 166.732500 L82.059020 154.145255 A5.0 5.0 0 0 0 84.645172 147.845364 A64 64 0 0 1 186.408040 76.908398 A5.0 5.0 0 0 0 193.213615 76.661495 L214.465748 55.409362 A5.0 5.0 0 0 0 214.282674 48.164244 Z"/>
+  
+<path fill="currentColor" fill-rule="evenodd" d="M71.09 191.32 A21.5 21.5 0 1 1 114.09 191.32 A21.5 21.5 0 1 1 71.09 191.32 Z M128.02 209.18 A21.5 21.5 0 1 1 171.02 209.18 A21.5 21.5 0 1 1 128.02 209.18 Z M182.45 184.72 A21.5 21.5 0 1 1 225.45 184.72 A21.5 21.5 0 1 1 182.45 184.72 Z"/>
+</svg><span lang="th">โหมดแชร์ซ่อนพรีวิวขณะแชร์จอ</span><span lang="en">Sharing your screen? Press</span><span class="keycaps" aria-label="⌃⇧⌘C"><kbd class="keycap">⌃</kbd><kbd class="keycap">⇧</kbd><kbd class="keycap">⌘</kbd><kbd class="keycap">C</kbd></span></div><label class="login-option"><input type="checkbox" checked><span lang="th">เปิด Clipnoir เมื่อเข้าสู่ระบบ</span><span lang="en">Open Clipnoir at login</span></label>
+<p class="copy-only skipped-note"><span lang="th">ตอนนี้คัดลอกได้เท่านั้น เปิดวางอัตโนมัติได้ทุกเมื่อที่ การตั้งค่า → ทั่วไป</span><span lang="en">Copy-only for now. Turn on auto-paste any time in Settings → General.</span></p></div>
+<div class="actions"><div class="actions-leading"><button type="button" class="back" data-go="step2-waiting"><span lang="th">ย้อนกลับ</span><span lang="en">Back</span></button></div><p class="step-progress"><span lang="th">ขั้นที่ 3 จาก 3</span><span lang="en">Step 3 of 3</span></p><div class="actions-trailing"><button type="button" class="default start"><span lang="th">เริ่มใช้ Clipnoir</span><span lang="en">Start using Clipnoir</span></button></div></div></div></section><div class="closed-preview" hidden>
+<p class=""><span lang="th">ปิดหน้าต่างตัวอย่างแล้ว</span><span lang="en">Preview window closed.</span></p><button type="button" class="reopen"><span lang="th">แสดงอีกครั้ง</span><span lang="en">Show again</span></button></div></div><figcaption><span lang="th">พร้อมใช้งาน — ข้ามการอนุญาต</span><span lang="en">Ready — permission skipped</span></figcaption></figure>
+<figure id="step3-noticed" data-step="3"><div class="scene">
+<section class="first-run-window" aria-labelledby="step3-noticed-title"><div class="titlebar"><span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">Clipnoir</span></div>
+<div class="window-body"><svg class="app-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Clipnoir">
+<defs><linearGradient id="step3-noticed-bodyTone" x1="0" y1="100" x2="0" y2="924" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#101114"/><stop offset="1" stop-color="#1c1e22"/></linearGradient></defs>
+<path fill="#30363e" fill-rule="evenodd" d="M285 100 H739 C776.00 100.00 850.00 100.00 887.00 137.00 C924.00 174.00 924.00 248.00 924.00 285.00 V739 C924.00 776.00 924.00 850.00 887.00 887.00 C850.00 924.00 776.00 924.00 739.00 924.00 H285 C248.00 924.00 174.00 924.00 137.00 887.00 C100.00 850.00 100.00 776.00 100.00 739.00 V285 C100.00 248.00 100.00 174.00 137.00 137.00 C174.00 100.00 248.00 100.00 285.00 100.00 Z"/>
+<path fill="url(#step3-noticed-bodyTone)" fill-rule="evenodd" d="M285 102 H739 C775.60 102.00 848.80 102.00 885.40 138.60 C922.00 175.20 922.00 248.40 922.00 285.00 V739 C922.00 775.60 922.00 848.80 885.40 885.40 C848.80 922.00 775.60 922.00 739.00 922.00 H285 C248.40 922.00 175.20 922.00 138.60 885.40 C102.00 848.80 102.00 775.60 102.00 739.00 V285 C102.00 248.40 102.00 175.20 138.60 138.60 C175.20 102.00 248.40 102.00 285.00 102.00 Z"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M 741.35 305.6 A 271.28 271.28 0 0 0 358.01 688.94 A 10.43 10.43 0 0 0 373.06 689.24 L 417.37 644.92 A 10.43 10.43 0 0 0 417.75 630.57 A 187.81 187.81 0 0 1 682.98 365.33 A 10.43 10.43 0 0 0 697.34 364.95 L 741.65 320.64 A 10.43 10.43 0 0 0 741.35 305.6 Z"/>
+<path fill="#f2a23a" fill-rule="evenodd" d="M 425.87 717.29 A 44.34 44.34 0 1 1 514.56 717.29 A 44.34 44.34 0 1 1 425.87 717.29 Z M 558.17 730 A 44.34 44.34 0 1 1 646.86 730 A 44.34 44.34 0 1 1 558.17 730 Z M 675.31 667.26 A 44.34 44.34 0 1 1 764 667.26 A 44.34 44.34 0 1 1 675.31 667.26 Z"/>
+</svg>
+
+<h2 class="step-title" id="step3-noticed-title"><span lang="th">พร้อมใช้งาน</span><span lang="en">Ready</span></h2><div class="step-copy"><div class="permission-status noticed-status" role="status"><svg class="permission-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path class="check-path" pathLength="1" d="m5 12 4 4L19 6"/></svg><span><span lang="th">เปิด Clipnoir แล้ว พร้อมใช้งาน</span><span lang="en">Clipnoir opened. You’re all set.</span></span></div><div class="share-line"><svg class="share-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true">
+  
+<path fill="currentColor" fill-rule="evenodd" d="M214.282674 48.164244 A104 104 0 0 0 48.032384 164.054168 A5.0 5.0 0 0 0 54.766758 166.732500 L82.059020 154.145255 A5.0 5.0 0 0 0 84.645172 147.845364 A64 64 0 0 1 186.408040 76.908398 A5.0 5.0 0 0 0 193.213615 76.661495 L214.465748 55.409362 A5.0 5.0 0 0 0 214.282674 48.164244 Z"/>
+  
+<path fill="currentColor" fill-rule="evenodd" d="M71.09 191.32 A21.5 21.5 0 1 1 114.09 191.32 A21.5 21.5 0 1 1 71.09 191.32 Z M128.02 209.18 A21.5 21.5 0 1 1 171.02 209.18 A21.5 21.5 0 1 1 128.02 209.18 Z M182.45 184.72 A21.5 21.5 0 1 1 225.45 184.72 A21.5 21.5 0 1 1 182.45 184.72 Z"/>
+</svg><span lang="th">โหมดแชร์ซ่อนพรีวิวขณะแชร์จอ</span><span lang="en">Sharing your screen? Press</span><span class="keycaps" aria-label="⌃⇧⌘C"><kbd class="keycap">⌃</kbd><kbd class="keycap">⇧</kbd><kbd class="keycap">⌘</kbd><kbd class="keycap">C</kbd></span></div><label class="login-option"><input type="checkbox" checked><span lang="th">เปิด Clipnoir เมื่อเข้าสู่ระบบ</span><span lang="en">Open Clipnoir at login</span></label></div>
+<div class="actions"><div class="actions-leading"><button type="button" class="back" data-go="step2-granted"><span lang="th">ย้อนกลับ</span><span lang="en">Back</span></button></div><p class="step-progress"><span lang="th">ขั้นที่ 3 จาก 3</span><span lang="en">Step 3 of 3</span></p><div class="actions-trailing"><button type="button" class="default start"><span lang="th">เริ่มใช้ Clipnoir</span><span lang="en">Start using Clipnoir</span></button></div></div></div></section><div class="closed-preview" hidden>
+<p class=""><span lang="th">ปิดหน้าต่างตัวอย่างแล้ว</span><span lang="en">Preview window closed.</span></p><button type="button" class="reopen"><span lang="th">แสดงอีกครั้ง</span><span lang="en">Show again</span></button></div></div><figcaption><span lang="th">พร้อมใช้งาน — เปิด Clipnoir แล้ว</span><span lang="en">Ready — Clipnoir opened</span></figcaption></figure>
+</main><script>
+const root=document.documentElement;
+function syncTheme(){const theme=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.querySelectorAll('button[data-theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===theme));}
+document.querySelectorAll('button[data-theme],button[data-lang]').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.theme?'theme':'lang';root.dataset[key]=b.dataset[key];if(key==='lang'){root.lang=b.dataset.lang;document.querySelectorAll('button[data-lang]').forEach(x=>x.setAttribute('aria-pressed',x===b));}syncTheme();}));
+syncTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTheme);
+for(const [id,query,on,off] of [['transparency','prefers-reduced-transparency: reduce','reduce','normal'],['contrast','prefers-contrast: more','more','normal'],['motion','prefers-reduced-motion: reduce','reduce','normal']]){const field=document.getElementById(id),media=matchMedia('('+query+')');field.checked=media.matches;media.addEventListener('change',()=>{if(!root.dataset[id])field.checked=media.matches});field.addEventListener('change',()=>root.dataset[id]=field.checked?on:off);}
+
+
+
+// Board-only interactions. No operating-system permission or clipboard access.
+const waitingFigure=document.getElementById('step2-waiting');
+const waitingMarkup=waitingFigure.querySelector('.window-body').innerHTML;
+const grantedStatus=document.querySelector('#step2-granted .permission-status').innerHTML;
+const demoResult=document.querySelector('.demo-result');
+function message(th,en){demoResult.innerHTML='<span lang="th">'+th+'</span><span lang="en">'+en+'</span>';}
+function showFigure(id){
+ const figure=document.getElementById(id);figure.querySelector('.first-run-window').hidden=false;figure.querySelector('.closed-preview').hidden=true;
+ figure.scrollIntoView({behavior:'instant',block:'center'});
+ figure.querySelector('.default').focus({preventScroll:true});
+}
+document.getElementById('demo-grant').addEventListener('click',()=>{
+ const status=waitingFigure.querySelector('.permission-status');
+ status.classList.remove('animate');status.innerHTML=grantedStatus;
+ // Restart the check animation when the reviewer repeats the demo.
+ void status.offsetWidth;status.classList.add('animate');
+ const action=waitingFigure.querySelector('.permission-action');
+ action.innerHTML='<span lang="th">ดำเนินการต่อ</span><span lang="en">Continue</span>';
+ delete action.dataset.systemSettings;action.dataset.go='step3';
+ waitingFigure.querySelector('.skip').hidden=true;
+ waitingFigure.querySelector('.first-run-window').hidden=false;
+ waitingFigure.querySelector('.closed-preview').hidden=true;
+ waitingFigure.scrollIntoView({behavior:'instant',block:'center'});
+});
+function noticePanelOpen(){
+ showFigure('step3-noticed');
+ const status=document.querySelector('#step3-noticed .noticed-status');
+ status.classList.remove('animate');void status.offsetWidth;status.classList.add('animate');
+}
+document.getElementById('demo-open').addEventListener('click',noticePanelOpen);
+document.addEventListener('keydown',event=>{
+ const figure=event.target.closest('figure');
+ if(figure&&['step3','step3-skipped'].includes(figure.id)&&event.metaKey&&event.shiftKey&&!event.altKey&&!event.ctrlKey&&event.code==='KeyC'){
+  event.preventDefault();noticePanelOpen();
+ }
+});
+document.getElementById('demo-reset').addEventListener('click',()=>{waitingFigure.querySelector('.window-body').innerHTML=waitingMarkup;message('กลับสู่สถานะรอการอนุญาตแล้ว','Waiting state restored.');});
+document.addEventListener('click',event=>{
+ const button=event.target.closest('button');if(!button)return;
+ if(button.dataset.go){showFigure(button.dataset.go);return;}
+ if(button.hasAttribute('data-system-settings'))message('ตัวอย่างเท่านั้น: เปิดการตั้งค่าระบบ → ความเป็นส่วนตัวและความปลอดภัย → การช่วยการเข้าถึง','Preview only: open System Settings → Privacy & Security → Accessibility.');
+ if(button.classList.contains('start')){
+  const figure=button.closest('figure');figure.querySelector('.first-run-window').hidden=true;figure.querySelector('.closed-preview').hidden=false;figure.querySelector('.reopen').focus({preventScroll:true});
+ }
+ if(button.classList.contains('reopen'))showFigure(button.closest('figure').id);
+});
+</script></body></html>

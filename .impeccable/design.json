@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-17T19:05:49Z",
+  "generatedAt": "2026-11-18T02:57:30Z",
   "title": "Design System: Clipnoir",
   "extensions": {
     "colorMeta": {
@@ -312,20 +312,22 @@
         "veil": "line",
         "decoys": "hidden",
         "backdropBlur": "none",
-        "settingsToolbarGlass": "base"
+        "settingsToolbarGlass": "base",
+        "firstRunTitlebarGlass": "base"
       },
       "increase-contrast": {
         "muted": "ink",
         "glass": "paper",
         "veil": "paper",
         "controlOutline": "1pt ink",
-        "settingsBorders": "ink (group boxes, buttons, pop-up buttons, switches)"
+        "settingsBorders": "ink (group boxes, buttons, pop-up buttons, switches)",
+        "firstRunBorders": "ink (buttons, keycaps, menu-bar illustration)"
       }
     },
     "typographyMeta": {
       "title": {
         "displayName": "Title",
-        "purpose": "Preview headings and empty-state headings."
+        "purpose": "Preview headings, empty-state headings and first-run step titles."
       },
       "alert-title": {
         "displayName": "Alert Title",
@@ -337,7 +339,7 @@
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Row content, preview text, menu items, Settings row labels, sheet body, keycaps. 28pt line in preview paragraphs."
+        "purpose": "Row content, preview text, menu items, Settings row labels, sheet body, keycaps. 28pt line in preview paragraphs. First-run step copy, permission status line, login checkbox label."
       },
       "row-label": {
         "displayName": "Row Label",
@@ -345,11 +347,11 @@
       },
       "callout": {
         "displayName": "Callout",
-        "purpose": "Veil copy, empty-state body, menu key equivalents, file metadata; Settings tab labels, form notes, pop-up text, status text, inline warnings and recorder messages."
+        "purpose": "Veil copy, empty-state body, menu key equivalents, file metadata; Settings tab labels, form notes, pop-up text, status text, inline warnings and recorder messages. First-run scope sentence, copy-only line, menu-bar callout (muted) and share-mode line (ink)."
       },
       "secondary": {
         "displayName": "Secondary",
-        "purpose": "Relative times, preview header, footer hints, segmented filter, banner, last line of the Settings honest-limit note. macOS small-control size."
+        "purpose": "Relative times, preview header, footer hints, segmented filter, banner, last line of the Settings honest-limit note. macOS small-control size. First-run step label and settings path."
       },
       "mask-label": {
         "displayName": "Mask Label",
@@ -415,6 +417,11 @@
         "name": "sheet-dim",
         "value": "rgb(0 0 0 / 0.12) over the whole window",
         "purpose": "Window behind an attached sheet; toolbar stays visible and dimmed."
+      },
+      {
+        "name": "first-run-window",
+        "value": "0 16px 40px rgb(0 0 0 / 0.24), inset 0 0 0 1px var(--edge)",
+        "purpose": "First-run window; the window's own shadow and edge (same as panel)."
       }
     ],
     "materials": [
@@ -437,6 +444,11 @@
         "name": "settings-chrome",
         "value": "glass tint + backdrop-filter: blur(24px); 1pt line bottom border; Reduce Transparency: base fill, no blur",
         "purpose": "Settings title bar and toolbar."
+      },
+      {
+        "name": "first-run-titlebar",
+        "value": "glass tint + backdrop-filter: blur(24px); 1pt line bottom border; Reduce Transparency: base fill, no blur",
+        "purpose": "First-run window title bar; the body below is paper, not glass."
       }
     ],
     "motion": [
@@ -464,6 +476,11 @@
         "name": "disclosure-chevron",
         "value": "rotate(90deg) 150ms ease-out",
         "purpose": "Disclosure open; none under Reduce Motion."
+      },
+      {
+        "name": "permission-check",
+        "value": "stroke draw 180ms cubic-bezier(0.16, 1, 0.3, 1); Reduce Motion: instant swap, no fade",
+        "purpose": "Granted check in the permission status row and the step 3 noticed line."
       }
     ],
     "fixedSizes": [
@@ -542,6 +559,34 @@
       {
         "name": "alert-app-tile",
         "value": "48pt (badge 24pt)"
+      },
+      {
+        "name": "first-run-window",
+        "value": "504 × 528pt on every step; body 24pt top/bottom, 32pt sides"
+      },
+      {
+        "name": "first-run-titlebar",
+        "value": "32pt"
+      },
+      {
+        "name": "first-run-app-icon",
+        "value": "64pt, 8pt below"
+      },
+      {
+        "name": "first-run-footer",
+        "value": "grid 64pt | 1fr | 240pt, 8pt gaps, 24pt above; buttons 28pt; Open System Settings min 160pt"
+      },
+      {
+        "name": "permission-status",
+        "value": "min 40pt, 8pt inset, 1pt line hairlines above and below, 16pt icon"
+      },
+      {
+        "name": "menu-bar-illustration",
+        "value": "40pt strip, 8pt 16pt padding, 24pt glyph, 1 × 16pt leader line"
+      },
+      {
+        "name": "share-mode-glyph",
+        "value": "16pt"
       }
     ],
     "placeholders": [
@@ -549,7 +594,8 @@
       "The lettered 'C' tile in Settings sheets is a placeholder for the real app icon.",
       "Traffic-light colors are native window chrome, not tokens.",
       "Destructive hex values stand in for systemRed; the app uses the native destructive role.",
-      "All mock content is synthetic."
+      "All mock content is synthetic.",
+      "The first-run menu-bar illustration's Wi-Fi and battery icons and 09:41 clock are generic stand-ins for the real menu bar."
     ],
     "pxScale": {
       "unit": "Mock CSS px equal pt at 1:1.",
@@ -736,6 +782,30 @@
       "description": "464pt attached sheet: 48pt app tile, 17pt title, equal-width buttons, Cancel as default, destructive text in red.",
       "html": "<div class=\"ds-sheet\" role=\"dialog\"><span class=\"ds-tile\">C</span><h3>Clear history?</h3><p>Unpinned items will be removed. Pinned items are kept.</p><div class=\"ds-sheet-actions\"><button type=\"button\" class=\"ds-sbtn destructive\">Clear history</button><button type=\"button\" class=\"ds-sbtn default\">Cancel</button></div></div>",
       "css": ".ds-sheet{width:464px;padding:24px;background:#fff;border-radius:16px;box-shadow:0 12px 32px rgb(0 0 0 / .24),inset 0 0 0 1px #fff;text-align:center;font:13px/24px -apple-system,'SF Pro Text',sans-serif;color:#1c1e22}.ds-tile{display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin:0 auto 16px;border-radius:12px;background:#101114;color:#fff;font-size:28px;font-weight:600;line-height:32px}.ds-sheet h3{font-size:17px;font-weight:600;line-height:24px;margin:0 0 8px}.ds-sheet p{margin:0 0 24px}.ds-sheet-actions{display:flex;gap:8px}.ds-sbtn{flex:1;min-height:24px;padding:0 8px;border:1px solid #d5dce5;border-radius:6px;background:#fff;color:#1c1e22;font:inherit;box-shadow:0 1px 2px rgb(0 0 0 / .12)}.ds-sbtn:hover{background:#f3f5f8}.ds-sbtn.destructive{color:#b42318}.ds-sbtn.default{background:#0068d9;border-color:#0068d9;color:#fff}.ds-sbtn.default:hover{filter:brightness(.96)}.ds-sbtn:focus-visible{outline:3px solid rgb(0 104 217 / .5);outline-offset:2px}"
+    },
+    {
+      "name": "Permission Status",
+      "kind": "custom",
+      "refersTo": "permission-status",
+      "description": "Signature: live status row between hairlines; static muted clock while waiting, ink check drawn in 180ms when granted.",
+      "html": "<div class=\"ds-pstat-demo\"><div class=\"ds-pstat\" role=\"status\" aria-live=\"polite\"><svg class=\"wait\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 7v5l3 2\"/></svg><span>Waiting for permission…</span></div><button class=\"ds-pstat\" type=\"button\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path class=\"ds-check\" pathLength=\"1\" d=\"m5 12 4 4L19 6\"/></svg><span>Clipnoir can paste for you</span></button></div>",
+      "css": ".ds-pstat-demo{width:440px;display:grid;gap:16px;font:13px/24px -apple-system,'SF Pro Text',sans-serif}.ds-pstat{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px;border:0;border-top:1px solid #d5dce5;border-bottom:1px solid #d5dce5;background:none;color:#1c1e22;font:inherit;width:100%}.ds-pstat svg{width:16px;height:24px;flex:none}.ds-pstat .wait{color:#454e59}.ds-check{stroke-dasharray:1;stroke-dashoffset:0}.ds-pstat:hover .ds-check,.ds-pstat:focus-visible .ds-check{animation:ds-draw .18s cubic-bezier(.16,1,.3,1) both}.ds-pstat:focus-visible{outline:3px solid rgb(0 104 217 / .5);outline-offset:2px}@keyframes ds-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){.ds-pstat .ds-check{animation:none!important}}"
+    },
+    {
+      "name": "First-run Footer",
+      "kind": "nav",
+      "refersTo": "first-run-footer",
+      "description": "Three-column footer: bordered Back in a 64pt column, the 'Step N of 3' label, then the secondary and default buttons trailing.",
+      "html": "<div class=\"ds-frfoot\"><div><button type=\"button\" class=\"ds-frbtn\">Back</button></div><p>Step 2 of 3</p><div class=\"ds-frtrail\"><button type=\"button\" class=\"ds-frbtn\">Not now</button><button type=\"button\" class=\"ds-frbtn default\">Open System Settings</button></div></div>",
+      "css": ".ds-frfoot{width:440px;display:grid;grid-template-columns:64px minmax(0,1fr) 240px;align-items:center;gap:8px;font:13px/24px -apple-system,'SF Pro Text',sans-serif;color:#1c1e22}.ds-frfoot p{margin:0;font-size:11px;color:#454e59;text-align:left;white-space:nowrap}.ds-frtrail{display:flex;justify-content:flex-end;gap:8px}.ds-frbtn{min-height:28px;padding:0 8px;white-space:nowrap;border:1px solid #d5dce5;border-radius:6px;background:#fff;color:#1c1e22;font:inherit;box-shadow:0 1px 2px rgb(0 0 0 / .12)}.ds-frbtn:hover{background:#f3f5f8}.ds-frbtn:active{background:#d5dce5}.ds-frbtn.default{min-width:160px;background:#0068d9;border-color:#0068d9;color:#fff}.ds-frbtn.default:hover{filter:brightness(.96)}.ds-frbtn:focus-visible{outline:3px solid rgb(0 104 217 / .5);outline-offset:2px}"
+    },
+    {
+      "name": "Share-mode Line",
+      "kind": "custom",
+      "refersTo": "share-mode-glyph",
+      "description": "Step 3: the 16pt menu-bar glyph tinted share-amber beside share mode, with keycaps; an application of the One Job Rule.",
+      "html": "<div class=\"ds-shline\"><svg viewBox=\"0 0 256 256\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M214.28 48.16A104 104 0 0 0 48.03 164.05a5 5 0 0 0 6.74 2.68l27.29-12.59a5 5 0 0 0 2.59-6.3 64 64 0 0 1 101.76-70.94 5 5 0 0 0 6.81-.25l21.25-21.25a5 5 0 0 0-.18-7.25Z\"/><path fill=\"currentColor\" d=\"M71.09 191.32a21.5 21.5 0 1 1 43 0 21.5 21.5 0 1 1-43 0Zm56.93 17.86a21.5 21.5 0 1 1 43 0 21.5 21.5 0 1 1-43 0Zm54.43-24.46a21.5 21.5 0 1 1 43 0 21.5 21.5 0 1 1-43 0Z\"/></svg><span>Sharing your screen? Press</span><span class=\"ds-kcs\"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>C</kbd></span></div>",
+      "css": ".ds-shline{display:flex;align-items:center;justify-content:center;gap:8px;font:12px/24px -apple-system,'SF Pro Text',sans-serif;color:#1c1e22}.ds-shline svg{width:16px;height:16px;color:#f2a23a;flex:none}.ds-kcs{display:inline-flex;gap:2px}.ds-kcs kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:24px;padding:0 4px;background:#fff;border:1px solid #d5dce5;border-radius:4px;box-shadow:0 1px 2px rgb(0 0 0 / .12);font:13px/24px -apple-system,'SF Pro Text',sans-serif}.ds-kcs kbd:hover{background:#f3f5f8}"
     }
   ],
   "narrative": {
@@ -745,8 +815,8 @@
       "System materials, system fonts, native controls; the frost is the only custom surface.",
       "Frost over decoy glyphs, never over real content.",
       "Two signal colors with one job each: accent for selection and focus, amber for share mode; destructive red only on destructive button text.",
-      "8 pt module; rows 32 pt, footer 32 pt, share strip 28 pt, left column 304 pt; Settings window 592 pt, form rows 40 pt.",
-      "The ⌘Y defrost wipe is the signature motion; the shortcut recorder is the Settings window's signature interaction.",
+      "8 pt module; rows 32 pt, footer 32 pt, share strip 28 pt, left column 304 pt; Settings window 592 pt, form rows 40 pt; first-run window 504 × 528 pt.",
+      "The ⌘Y defrost wipe is the signature motion; the shortcut recorder is the Settings window's signature interaction; the live permission status is the first-run window's.",
       "Thai is a first-class script: line heights are set so tone marks and vowels never clip."
     ],
     "rules": [
@@ -772,7 +842,7 @@
       },
       {
         "name": "The Settings Accessibility Rule",
-        "body": "Under Reduce Transparency the Settings toolbar glass becomes the `base` fill with no blur. Under Increase Contrast muted text becomes ink, the toolbar glass becomes `paper`, and group boxes, buttons, pop-up buttons and switches take ink borders; a shortcut conflict then relies on its warning icon and message, not on a border change.",
+        "body": "Under Reduce Transparency the Settings toolbar glass becomes the `base` fill with no blur. Under Increase Contrast muted text becomes ink, the toolbar glass becomes `paper`, and group boxes, buttons, pop-up buttons and switches take ink borders; a shortcut conflict then relies on its warning icon and message, not on a border change. The first-run window follows the same rule: its title-bar glass becomes `base` with no blur under Reduce Transparency, and under Increase Contrast muted becomes ink, the glass becomes `paper`, and buttons, keycaps and the menu-bar illustration take ink borders.",
         "section": "colors"
       },
       {
@@ -791,9 +861,19 @@
         "section": "layout"
       },
       {
+        "name": "The Progress Is Words Rule",
+        "body": "Step progress is the text \"Step N of 3\" / \"ขั้นที่ N จาก 3\", never dots: in Clipnoir a row of dots means a masked secret (`••••`).",
+        "section": "layout"
+      },
+      {
         "name": "The Flat Inside Rule",
         "body": "Nothing inside the panel casts a shadow. Rows, frost, preview and footer are flat; separation is hairlines and tone. In Settings the same holds for group boxes, rows and the app list: only native controls and keycaps carry the control shadow.",
         "section": "elevation"
+      },
+      {
+        "name": "The Still Clock Rule",
+        "body": "Waiting is a static clock, never a spinner: a rotating arc next to the arc-shaped Clipnoir glyph would read as the mark animating as a loop, which the logo rules forbid.",
+        "section": "components"
       }
     ],
     "dos": [
@@ -805,7 +885,9 @@
       "**Do** give Thai text at least a 24 pt line and truncate horizontally only.",
       "**Do** honor Reduce Transparency (solid veil, no decoys), Increase Contrast (solid surfaces, ink outlines) and Reduce Motion (crossfade, static hairline).",
       "**Do** apply Settings changes at once, with no Save button, and keep the window 592 pt wide with its height fitting the content.",
-      "**Do** confirm destructive actions in an attached sheet whose default is Cancel."
+      "**Do** confirm destructive actions in an attached sheet whose default is Cancel.",
+      "**Do** keep the first-run window 504 × 528 pt on every step, with a `paper` body and the footer pinned to the bottom.",
+      "**Do** show step progress as \"Step N of 3\" text and waiting as a static clock; draw the granted check in 180 ms, and swap it in instantly under Reduce Motion."
     ],
     "donts": [
       "**Don't** put the veil over the real text of a secret, at any opacity.",
@@ -814,6 +896,7 @@
       "**Don't** use destructive red for anything but destructive button text, and don't colour warnings; a drawn icon and ink text carry them.",
       "**Don't** accept a conflicting shortcut; return to the saved value and name the owner.",
       "**Don't** add shadows inside the panel.",
+      "**Don't** show step progress as dots or waiting as a spinner; dots mean secrets, and a spinning arc reads as the mark looping.",
       "**Don't** let the panel look like a web page or a dark \"hacker\" tool: no custom display fonts, no neon, no terminal styling."
     ]
   }
