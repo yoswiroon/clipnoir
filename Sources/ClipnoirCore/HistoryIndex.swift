@@ -1,0 +1,82 @@
+import Foundation
+import Darwin
+
+public enum TypeFilter: Int, CaseIterable, Sendable {
+    case all, text, images, files, secrets
+    public var next: Self { Self(rawValue: (rawValue + 1) % Self.allCases.count)! }
+    public var previous: Self { Self(rawValue: (rawValue + Self.allCases.count - 1) % Self.allCases.count)! }
+    fileprivate func matches(_ entry: IndexEntry) -> Bool {
+        switch self {
+        case .all: true
+        case .text: entry.kind == .text
+        case .images: entry.kind == .image
+        case .files: entry.kind == .file
+        case .secrets: entry.isSecret
+        }
+    }
+}
+public struct SearchResults: Sendable {
+    public let pinned: [IndexEntry]
+    public let history: [IndexEntry]
+}
+public struct HistoryIndex: Sendable {
+    private struct IndexedEntry: Sendable {
+        let entry: IndexEntry
+        let searchKey: [UInt8]
+
+        init(_ entry: IndexEntry) {
+            let fields = entry.isSecret ? [entry.label, entry.sourceApp.name] :
+                [entry.preview, entry.searchText, entry.label, entry.sourceApp.name]
+            searchKey = Array(fields.compactMap { $0 }.map(HistoryIndex.fold).joined(separator: "\0").utf8)
+            var compactEntry = entry
+            compactEntry.searchText = ""
+            self.entry = compactEntry
+        }
+    }
+    private var entries: [ItemID: IndexedEntry]
+
+    private static func fold(_ text: String) -> String {
+        text.folding(options: [.caseInsensitive], locale: nil).precomposedStringWithCanonicalMapping
+    }
+
+    public init(entries: [IndexEntry] = []) {
+        self.entries = [:]
+        self.entries.reserveCapacity(entries.count)
+        for entry in entries { update(entry) }
+    }
+    public mutating func apply(_ result: AddResult) {
+        update(result.entry)
+        remove(result.prunedIDs)
+    }
+    /// Supply the complete entry (including searchText), e.g. from HistoryStore.
+    /// Search results omit raw searchText and cannot reconstruct it for an update.
+    public mutating func update(_ entry: IndexEntry) { entries[entry.id] = IndexedEntry(entry) }
+    public mutating func remove(_ ids: [ItemID]) { for id in ids { entries.removeValue(forKey: id) } }
+    public func results(query: String = "", filter: TypeFilter = .all) -> SearchResults {
+        let needle = Array(Self.fold(query.trimmingCharacters(in: .whitespacesAndNewlines)).utf8)
+        // NUL is the field boundary. Reject it in queries so even a supplied separator
+        // cannot turn a field suffix and the next field's prefix into a match.
+        guard !needle.contains(0) else { return SearchResults(pinned: [], history: []) }
+        let matches: [IndexEntry] = needle.withUnsafeBytes { queryBytes in
+            entries.values.compactMap { indexed in
+                guard filter.matches(indexed.entry) else { return nil }
+                if needle.isEmpty { return indexed.entry }
+                let found = indexed.searchKey.withUnsafeBytes { keyBytes in
+                    guard keyBytes.count >= queryBytes.count else { return false }
+                    return memmem(keyBytes.baseAddress!, keyBytes.count,
+                                  queryBytes.baseAddress!, queryBytes.count) != nil
+                }
+                return found ? indexed.entry : nil
+            }
+        }
+        func newer(_ lhs: IndexEntry, _ rhs: IndexEntry) -> Bool {
+            if lhs.lastUsedAt != rhs.lastUsedAt { return lhs.lastUsedAt > rhs.lastUsedAt }
+            if lhs.createdAt != rhs.createdAt { return lhs.createdAt > rhs.createdAt }
+            return lhs.id.uuidString < rhs.id.uuidString
+        }
+        return SearchResults(pinned: matches.filter(\.isPinned).sorted {
+            if $0.pinOrder != $1.pinOrder { return ($0.pinOrder ?? Int.max) < ($1.pinOrder ?? Int.max) }
+            return newer($0, $1)
+        }, history: matches.filter { !$0.isPinned }.sorted(by: newer))
+    }
+}
