@@ -8,7 +8,7 @@ enum CaptureFixture {
             print("frame=unavailable")
             exit(1)
         }
-        let panel = ClipboardPanel()
+        let panel = ClipboardPanel(model: HistoryModel(), checkNow: {})
         // Borderless makes the entire reported rectangle a pixel-test surface.
         panel.styleMask = [.borderless, .nonactivatingPanel]
         panel.sharingType = mode == "none" ? .none : .readOnly

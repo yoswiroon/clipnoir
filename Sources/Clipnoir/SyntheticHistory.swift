@@ -1,0 +1,62 @@
+import Foundation
+import CryptoKit
+import CoreGraphics
+import ImageIO
+import ClipnoirCore
+
+/// Public, deterministic fixture key: only for explicitly requested synthetic stores.
+/// Never used by the normal application or its Keychain provider.
+enum SyntheticHistory {
+    struct Keys: DataKeyProvider {
+        func existingKey() throws -> SymmetricKey? { SymmetricKey(data: Data(repeating: 0x53, count: 32)) }
+        func createKey() throws -> SymmetricKey { SymmetricKey(data: Data(repeating: 0x53, count: 32)) }
+        func deleteKey() throws {}
+    }
+    static let keys = Keys()
+    static func benchmarkEntries() -> [IndexEntry] {
+        (0..<500).map { n in
+            let date = Date(timeIntervalSince1970: 1_795_000_000 - Double(n * 60))
+            return IndexEntry(id: UUID(), kind: .text, createdAt: date, lastUsedAt: date,
+                sourceApp: SourceApp(bundleID: "com.apple.Notes", name: "Notes"),
+                byteSize: 32, charCount: 32, preview: "Synthetic history item \(n)", searchText: "Synthetic history item \(n)")
+        }
+    }
+    static func seed(_ directory: URL) async throws {
+        // Refuse existing stores so this dev command cannot overwrite history.
+        guard !FileManager.default.fileExists(atPath: directory.appendingPathComponent("clipnoir.sqlite").path) else {
+            throw HistoryStoreError.invalidItem
+        }
+        let store = try HistoryStore.open(directory: directory, keys: keys)
+        let apps = [("com.apple.Notes", "Notes"), ("com.apple.Safari", "Safari"), ("com.apple.Terminal", "Terminal"), ("com.apple.finder", "Finder"), ("com.apple.mail", "Mail")]
+        let texts = ["Planning the next meeting", "สรุปประชุมวันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.",
+                     "Monday notes\nReview the plan and deadlines.\nPrepare the meeting agenda.",
+                     "https://github.com/yoswiroon/clipnoir", "SELECT * FROM orders WHERE status = 'paid';"]
+        for (n, text) in texts.enumerated() {
+            let app = apps[n % apps.count]
+            let date = Date().addingTimeInterval(-Double(n * 29000 + 120))
+            let snapshot = PasteboardSnapshot(changeCount: n, representations: [.init(type: CapturePolicy.plainType, data: Data(text.utf8))],
+                sourceApp: SourceApp(bundleID: app.0, name: app.1), createdAt: date)
+            if case .record(let item) = CapturePolicy.decide(snapshot, state: CaptureState()).decision { _ = try await store.add(item, now: date) }
+        }
+        for (n, dimensions) in [(640, 480), (1440, 900)].enumerated() {
+            guard let context = CGContext(data: nil, width: dimensions.0, height: dimensions.1, bitsPerComponent: 8,
+                bytesPerRow: dimensions.0 * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw HistoryStoreError.invalidItem }
+            context.setFillColor(CGColor(red: 0.3, green: 0.5, blue: 0.6, alpha: 1)); context.fill(CGRect(x: 0, y: 0, width: dimensions.0, height: dimensions.1))
+            let data = NSMutableData()
+            guard let image = context.makeImage(), let destination = CGImageDestinationCreateWithData(data, "public.png" as CFString, 1, nil) else { throw HistoryStoreError.invalidItem }
+            CGImageDestinationAddImage(destination, image, nil)
+            guard CGImageDestinationFinalize(destination) else { throw HistoryStoreError.invalidItem }
+            let date = Date().addingTimeInterval(-Double(1200 + n * 600))
+            let snapshot = PasteboardSnapshot(changeCount: n, representations: [.init(type: "public.png", data: data as Data)],
+                sourceApp: SourceApp(bundleID: "com.apple.Safari", name: "Safari"), createdAt: date)
+            if case .record(let item) = CapturePolicy.decide(snapshot, state: CaptureState()).decision { _ = try await store.add(item, now: date) }
+        }
+        for (index, paths) in [["/etc/hosts"], ["/etc/hosts", "/etc/shells"]].enumerated() {
+            let date = Date().addingTimeInterval(-Double((index + 1) * 3600))
+            let snapshot = PasteboardSnapshot(changeCount: 9 + index, representations: [], fileURLs: paths.map { URL(fileURLWithPath: $0) },
+                sourceApp: SourceApp(bundleID: "com.apple.finder", name: "Finder"), createdAt: date)
+            if case .record(let item) = CapturePolicy.decide(snapshot, state: CaptureState()).decision { _ = try await store.add(item, now: date) }
+        }
+        try await store.close()
+    }
+}

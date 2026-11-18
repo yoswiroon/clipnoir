@@ -82,7 +82,7 @@ public enum CapturePolicy {
             kind = .image
             guard let png = image.type == "public.png" ? image.data : pngData(image.data) else { return skip(.unsupported) }
             reps = [Representation(type: "public.png", data: png)]
-            preview = ""; search = ""; chars = 0
+            preview = pixelSize(png); search = ""; chars = 0
         } else {
             return skip(plain == "" ? .empty : .unsupported)
         }
@@ -94,6 +94,13 @@ public enum CapturePolicy {
         var remaining = HistoryStore.maximumItemBytes
         for rep in reps { if rep.data.count > remaining { return true }; remaining -= rep.data.count }
         return false
+    }
+    public static func pixelSize(_ data: Data) -> String {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int else { return "" }
+        return "\(width) × \(height)"
     }
     private static func pngData(_ data: Data) -> Data? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),

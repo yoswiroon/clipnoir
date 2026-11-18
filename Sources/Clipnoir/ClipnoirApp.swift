@@ -53,8 +53,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         quit.target = self
         item.menu = menu
         statusItem = item
-        pasteboardWatcher = PasteboardWatcher(model: historyModel)
-        Task { await historyModel.load() }
+        switch command {
+        case .benchmark: historyModel.installBenchmark()
+        case .dataDirectory: break
+        default: pasteboardWatcher = PasteboardWatcher(model: historyModel)
+        }
         coldLaunchMS = Self.processAgeMS()
         logger.info("Cold launch ms: \(self.coldLaunchMS, privacy: .public)")
         do {
@@ -70,10 +73,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // runs on the next main-loop turn, without ever ordering the panel onscreen.
         let count = benchmarkCount
         DispatchQueue.main.async { [self] in
-            let prepared = ClipboardPanel()
+            var forceUntrusted = false
+            if case .dataDirectory(_, let options) = command {
+                forceUntrusted = options.forceUntrusted
+                if let appearance = options.appearance {
+                    NSApp.appearance = NSAppearance(named: appearance == "dark" ? .darkAqua : .aqua)
+                }
+            }
+            let prepared = ClipboardPanel(model: historyModel, forceUntrusted: forceUntrusted) { [weak self] in self?.pasteboardWatcher?.checkNow() }
             prepared.prepareOffscreen()
             panel = prepared
             if let count { Task { await benchmark(count: count) } }
+            else {
+                Task {
+                    if case .dataDirectory(let directory, let options) = command {
+                        await historyModel.load(directory: directory)
+                        if options.show {
+                            _ = await showPanel(start: CACurrentMediaTime())
+                            prepared.applyDevOptions(query: options.query, selection: options.selection)
+                        }
+                    } else { await historyModel.load() }
+                }
+            }
         }
     }
 

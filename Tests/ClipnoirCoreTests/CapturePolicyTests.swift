@@ -125,7 +125,7 @@ private func encodedImage(_ type: String) throws -> Data {
         var s = snapshot(nil)
         s.representations = [Representation(type: type, data: data)]
         let item = try recorded(s)
-        expectSafe(item.kind == .image && !item.isSecret && item.charCount == 0 && item.preview.isEmpty && item.searchText.isEmpty)
+        expectSafe(item.kind == .image && !item.isSecret && item.charCount == 0 && item.preview == "3 × 2" && item.searchText.isEmpty)
         expectSafe(item.representations.count == 1 && item.representations[0].type == "public.png")
         let output = item.representations[0].data
         let source = CGImageSourceCreateWithData(output as CFData, nil)!

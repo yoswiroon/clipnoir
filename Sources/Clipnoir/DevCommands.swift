@@ -4,10 +4,15 @@ import ClipnoirCore
 
 @MainActor
 enum DevCommands {
-    enum Command { case normal, historyStats, benchmark(Int), checkAX, pasteTest, login(String), keystore(String), capture(String) }
+    enum Command { case dataDirectory(URL, options: PanelDevOptions), seed(URL), normal, historyStats, benchmark(Int), checkAX, pasteTest, login(String), keystore(String), capture(String) }
     static func parse(_ args: [String]) -> Command {
         if args.isEmpty { return .normal }
         switch args.first {
+        case "--seed-synthetic" where args.count == 2: return .seed(URL(fileURLWithPath: args[1], isDirectory: true))
+        case "--data-dir" where args.count >= 2:
+            if !args[1].isEmpty, !args[1].hasPrefix("--"), let options = PanelDevOptions.parse(Array(args.dropFirst(2))) {
+                return .dataDirectory(URL(fileURLWithPath: args[1], isDirectory: true), options: options)
+            }
         case "--history-stats" where args.count == 1: return .historyStats
         case "--check-ax" where args.count == 1: return .checkAX
         case "--paste-test" where args.count == 1: return .pasteTest
@@ -22,7 +27,7 @@ enum DevCommands {
             if ["none", "readonly"].contains(args[1]) { return .capture(args[1]) }
         default: break
         }
-        let usage = "Usage: Clipnoir [--history-stats | --check-ax | --paste-test | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-panel N]\n"
+        let usage = "Usage: Clipnoir [--data-dir <path> [--show-panel [--panel-query <text>] [--panel-select <n>] [--appearance light|dark] [--force-untrusted]] | --seed-synthetic <path> | --history-stats | --check-ax | --paste-test | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-panel N]\n"
         FileHandle.standardError.write(Data(usage.utf8))
         exit(2)
     }
@@ -48,6 +53,9 @@ enum DevCommands {
     }
     static func runHeadless(_ command: Command) async {
         switch command {
+        case .seed(let directory):
+            do { try await Task.detached { try await SyntheticHistory.seed(directory) }.value; exit(0) }
+            catch { print("error=\((error as? HistoryStoreError)?.caseName ?? "io")"); exit(1) }
         case .historyStats: exit(await historyStats())
         case .checkAX:
             print("ax_trusted=\(PasteEngine.trusted)")

@@ -27,14 +27,18 @@ final class HistoryModel {
     private(set) var state: State = .loading
     private(set) var index = HistoryIndex()
     private var store: HistoryStore?
+    private var benchmarkContent: [ItemID: [Representation]] = [:]
     var onChange: (() -> Void)?
     private let logger = Logger(subsystem: "io.github.yoswiroon.clipnoir", category: "capture")
 
-    func load() async {
+    func load(directory: URL? = nil) async {
         guard store == nil, state == .loading else { return }
         do {
             let opened = try await Task.detached {
-                try HistoryStore.open(directory: HistoryStore.defaultDirectory(), keys: KeychainDataKeyProvider())
+                if let directory {
+                    return try HistoryStore.open(directory: directory, keys: SyntheticHistory.keys)
+                }
+                return try HistoryStore.open(directory: HistoryStore.defaultDirectory(), keys: KeychainDataKeyProvider())
             }.value
             let loaded = try await opened.loadIndex()
             let prepared = await Task.detached { HistoryIndex(entries: loaded.entries) }.value
@@ -58,6 +62,26 @@ final class HistoryModel {
                 logger.error("history item_skipped error=\(failure.caseName, privacy: .public)")
             }
         }
+    }
+    func installBenchmark() {
+        let entries = SyntheticHistory.benchmarkEntries()
+        index = HistoryIndex(entries: entries)
+        benchmarkContent = Dictionary(uniqueKeysWithValues: entries.map {
+            ($0.id, [Representation(type: CapturePolicy.plainType, data: Data($0.preview.utf8))])
+        })
+        state = .ready
+        onChange?()
+    }
+    func content(of id: ItemID) async throws -> [Representation] {
+        if let content = benchmarkContent[id] { return content }
+        guard let store else { throw HistoryStoreError.closed }
+        // HistoryStore is an actor, so disk reads/decryption execute on its executor.
+        return try await store.content(of: id)
+    }
+    func markUsed(_ id: ItemID) async {
+        guard let store else { return }
+        do { index.update(try await store.markUsed(id, now: Date())); onChange?() }
+        catch { logger.error("markUsed error=\((error as? HistoryStoreError)?.caseName ?? "io", privacy: .public)") }
     }
     private func fail(_ error: any Error) {
         let failure = error as? HistoryStoreError ?? .io(operation: "history", code: 0)

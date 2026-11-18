@@ -1,4 +1,5 @@
 import AppKit
+import ClipnoirCore
 @preconcurrency import ApplicationServices
 import Carbon
 import OSLog
@@ -19,9 +20,17 @@ enum PasteEngine {
         item.setData(Data(), forType: NSPasteboard.PasteboardType("io.github.yoswiroon.clipnoir.origin"))
         return board.writeObjects([item])
     }
+    static func write(_ plan: PastePlan) -> Bool {
+        let items = plan.items.map { representations in
+            let item = NSPasteboardItem()
+            for rep in representations { item.setData(rep.data, forType: .init(rep.type)) }
+            return item
+        }
+        NSPasteboard.general.clearContents()
+        return NSPasteboard.general.writeObjects(items)
+    }
     static func post(start: CFTimeInterval) -> (secure: Bool, posted: Bool) {
-        // Panel paste posts ⌘V right after orderOut; M0 will determine whether
-        // a small delay is needed before posting to the target app.
+        // M0 verified immediate posting after orderOut, including Secure Event Input.
         let secure = IsSecureEventInputEnabled()
         var posted = false
         if trusted,
