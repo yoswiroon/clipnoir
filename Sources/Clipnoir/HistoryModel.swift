@@ -31,21 +31,58 @@ final class HistoryModel {
     var onChange: (() -> Void)?
     private let logger = Logger(subsystem: "io.github.yoswiroon.clipnoir", category: "capture")
 
-    func load(directory: URL? = nil) async {
-        guard store == nil, state == .loading else { return }
+    private var directory: URL?
+    private var keys: (any DataKeyProvider)?
+    private var busy = false
+    var failure: HistoryFailure? {
+        if case .failed(let error) = state { return HistoryFailure(error) }
+        return nil
+    }
+
+    func load(directory: URL? = nil, keyFixture: SyntheticHistory.KeyFixture? = nil) async {
+        guard !busy, state != .ready else { return }
+        if self.directory == nil {
+            self.directory = directory ?? HistoryStore.defaultDirectory()
+            keys = directory != nil ? SyntheticHistory.provider(fixture: keyFixture) : KeychainDataKeyProvider()
+        }
+        await retry()
+    }
+
+    func retry() async {
+        guard !busy, state != .ready, let directory, let keys else { return }
+        busy = true
+        defer { busy = false }
+        state = .loading; onChange?()
         do {
+            if let store { try await store.close(); self.store = nil }
             let opened = try await Task.detached {
-                if let directory {
-                    return try HistoryStore.open(directory: directory, keys: SyntheticHistory.keys)
-                }
-                return try HistoryStore.open(directory: HistoryStore.defaultDirectory(), keys: KeychainDataKeyProvider())
+                try HistoryStore.open(directory: directory, keys: keys)
             }.value
+            store = opened
             let loaded = try await opened.loadIndex()
             let prepared = await Task.detached { HistoryIndex(entries: loaded.entries) }.value
-            store = opened; index = prepared; state = .ready
+            index = prepared; state = .ready
             logger.info("history entries=\(loaded.entries.count, privacy: .public) undecryptable=\(loaded.undecryptableCount, privacy: .public)")
             onChange?()
         } catch { fail(error) }
+    }
+
+    /// The caller must obtain explicit confirmation before invoking this method.
+    func resetAndReload() async {
+        guard !busy, failure?.offersReset == true, let directory, let keys else { return }
+        busy = true
+        state = .loading; onChange?()
+        do {
+            if let store { try await store.close(); self.store = nil }
+            try await Task.detached { try HistoryStore.reset(directory: directory, keys: keys) }.value
+            index = HistoryIndex()
+            busy = false
+            await retry()
+        } catch {
+            busy = false
+            // A reset failure is a read/recovery problem, never another reset offer.
+            fail(HistoryStoreError.io(operation: "reset", code: (error as NSError).code))
+        }
     }
     func add(_ item: NewItem) async {
         guard state == .ready, let store else { return }

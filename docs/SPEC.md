@@ -116,6 +116,9 @@ Makefile             # build, app, run, test, install, uninstall, release
   - The SE key's opaque blob and the wrapped data key are stored in the **login Keychain**, usable on this device only.
 - **Fallback (Macs without a Secure Enclave):** store the data key directly as a login-Keychain generic password whose ACL is limited to Clipnoir's code signature. M0 confirmed that both paths work for the self-signed app and survive rebuilds (§18).
 - If the key is missing or unusable, history can't be decrypted. Clipnoir says so plainly and offers to reset. It never silently starts a new key over old data.
+  - **At launch**, a key problem (missing, unusable, mismatched) or history saved by a newer version shows an alert that says what happened in plain words. Its buttons are **Not Now** (default), **Reset History…** and **Quit**. Reset asks a second time ("cannot be undone", Cancel is the default) before it deletes the history and the key and creates a new key.
+  - **Not Now** keeps Clipnoir running with capture off. The panel shows the failure line, and the menu offers "History Unavailable…" to bring the alert back.
+  - A read error (disk or file) is not a key problem: its alert offers **Try Again** and **Not Now**, never reset.
 - Consequence: a Time Machine / Migration Assistant restore onto **another Mac** cannot decrypt the old history (see §17).
 
 ---

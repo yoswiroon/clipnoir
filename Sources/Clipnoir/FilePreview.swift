@@ -8,7 +8,10 @@ private final class FilePreviewDocument: NSView {
 
 @MainActor
 enum FilePreview {
-    static func make(urls: [URL], bounds: NSRect, sizeString: (Int64) -> String) -> NSScrollView {
+    static func fileSize(_ url: URL) -> Int64? {
+        (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize.map(Int64.init)
+    }
+    static func make(urls: [URL], bounds: NSRect, singleFileSize: Int64?, sizeString: (Int64) -> String) -> NSScrollView {
         let document = FilePreviewDocument(frame: NSRect(origin: .zero, size: bounds.size))
         if urls.count == 1, let url = urls.first {
             let icon = NSImageView(frame: NSRect(x: 0, y: 0, width: 64, height: 64))
@@ -19,7 +22,6 @@ enum FilePreview {
             name.lineBreakMode = .byTruncatingTail
             name.frame = NSRect(x: 80, y: 4, width: bounds.width - 80, height: 28)
             document.addSubview(name)
-            let values = try? url.resourceValues(forKeys: [.fileSizeKey])
             let contentType = (try? url.resourceValues(forKeys: [.contentTypeKey]))?.contentType ?? UTType(filenameExtension: url.pathExtension)
             let kind = contentType?.localizedDescription ?? String(localized: "File", comment: "Unknown file kind")
             let kindLabel = label(kind, muted: true)
@@ -40,7 +42,7 @@ enum FilePreview {
             let sizeTitle = label(String(localized: "Size", comment: "File preview size label"), muted: true)
             sizeTitle.frame = NSRect(x: 0, y: sizeY, width: bounds.width, height: 24)
             document.addSubview(sizeTitle)
-            let size = label(values?.fileSize.map { sizeString(Int64($0)) } ?? String(localized: "Not found", comment: "Missing file status"), muted: values?.fileSize == nil)
+            let size = label(singleFileSize.map(sizeString) ?? String(localized: "Not found", comment: "Missing file status"), muted: singleFileSize == nil)
             size.frame = NSRect(x: 0, y: sizeY + 24, width: bounds.width, height: 24)
             document.addSubview(size)
             document.frame.size.height = max(bounds.height, size.frame.maxY)

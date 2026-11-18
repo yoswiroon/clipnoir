@@ -23,7 +23,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     init(command: DevCommands.Command) { self.command = command }
     private let historyModel = HistoryModel()
     private var pasteboardWatcher: PasteboardWatcher?
-    private var statusItem: NSStatusItem?
+    private var statusMenu: StatusMenu?
+    private var failureAlert: HistoryFailureAlert?
     private var hotKey: GlobalHotKey?
     private var panel: ClipboardPanel?
     private struct PanelSample {
@@ -39,25 +40,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             CaptureFixture.run(mode: mode)
             return
         }
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        let image = NSImage(systemSymbolName: "clipboard", accessibilityDescription: "Clipnoir")
-        image?.isTemplate = true
-        item.button?.image = image
-        let menu = NSMenu()
-        let open = menu.addItem(withTitle: "Open Clipnoir", action: #selector(openPanel), keyEquivalent: "")
-        open.target = self
-        let grant = menu.addItem(withTitle: "Grant Accessibility…", action: #selector(grantAccessibility), keyEquivalent: "")
-        grant.target = self
-        menu.addItem(.separator())
-        let quit = menu.addItem(withTitle: "Quit Clipnoir", action: #selector(quitApp), keyEquivalent: "q")
-        quit.target = self
-        item.menu = menu
-        statusItem = item
         switch command {
         case .benchmark: historyModel.installBenchmark()
         case .dataDirectory: break
         default: pasteboardWatcher = PasteboardWatcher(model: historyModel)
         }
+        failureAlert = HistoryFailureAlert(model: historyModel)
+        statusMenu = StatusMenu(model: historyModel, watcher: pasteboardWatcher,
+            openPanel: { [weak self] in self?.openPanel() },
+            showFailure: { [weak self] in self?.failureAlert?.show() })
         coldLaunchMS = Self.processAgeMS()
         logger.info("Cold launch ms: \(self.coldLaunchMS, privacy: .public)")
         do {
@@ -87,24 +78,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             else {
                 Task {
                     if case .dataDirectory(let directory, let options) = command {
-                        await historyModel.load(directory: directory)
+                        await historyModel.load(directory: directory, keyFixture: options.keyFixture)
                         if options.show {
                             _ = await showPanel(start: CACurrentMediaTime())
                             prepared.applyDevOptions(query: options.query, selection: options.selection)
                         }
                     } else { await historyModel.load() }
+                    if historyModel.failure != nil { failureAlert?.show() }
                 }
             }
         }
     }
 
-    @objc private func grantAccessibility() { PasteEngine.prompt() }
-
     @objc private func openPanel() {
         let start = CACurrentMediaTime()
         Task { _ = await showPanel(start: start) }
     }
-    @objc private func quitApp() { NSApplication.shared.terminate(nil) }
 
     private func showPanel(start: CFTimeInterval) async -> PanelSample? {
         guard let panel else {

@@ -8,6 +8,7 @@ let package = Package(
                .executable(name: "Clipnoir", targets: ["Clipnoir"])],
     targets: [.target(name: "ClipnoirCore"),
               .executableTarget(name: "Clipnoir", dependencies: ["ClipnoirCore"]),
-              .testTarget(name: "ClipnoirCoreTests", dependencies: ["ClipnoirCore"])],
+              .testTarget(name: "ClipnoirCoreTests", dependencies: ["ClipnoirCore"]),
+              .testTarget(name: "ClipnoirTests", dependencies: ["Clipnoir", "ClipnoirCore"])],
     swiftLanguageModes: [.v6]
 )

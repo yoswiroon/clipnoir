@@ -1,5 +1,6 @@
 import Foundation
 import CryptoKit
+import Synchronization
 import CoreGraphics
 import ImageIO
 import ClipnoirCore
@@ -11,6 +12,32 @@ enum SyntheticHistory {
         func existingKey() throws -> SymmetricKey? { SymmetricKey(data: Data(repeating: 0x53, count: 32)) }
         func createKey() throws -> SymmetricKey { SymmetricKey(data: Data(repeating: 0x53, count: 32)) }
         func deleteKey() throws {}
+    }
+    enum KeyFixture: String, Sendable { case missing, wrong }
+    /// Fault injection is session-local. Only an explicit reset enables key creation.
+    final class FixtureKeys: DataKeyProvider {
+        private struct State {
+            var key: SymmetricKey?
+            var mayCreate = false
+        }
+        private let state: Mutex<State>
+        init(_ fixture: KeyFixture) {
+            state = Mutex(State(key: fixture == .wrong ? SymmetricKey(data: Data(repeating: 0x57, count: 32)) : nil))
+        }
+        func existingKey() throws -> SymmetricKey? { state.withLock { $0.key } }
+        func createKey() throws -> SymmetricKey {
+            try state.withLock {
+                guard $0.mayCreate else { throw HistoryStoreError.keyMissing }
+                let key = SymmetricKey(size: .bits256)
+                $0.key = key
+                return key
+            }
+        }
+        func deleteKey() throws { state.withLock { $0.key = nil; $0.mayCreate = true } }
+    }
+    static func provider(fixture: KeyFixture?) -> any DataKeyProvider {
+        if let fixture { return FixtureKeys(fixture) }
+        return keys
     }
     static let keys = Keys()
     static func benchmarkEntries() -> [IndexEntry] {

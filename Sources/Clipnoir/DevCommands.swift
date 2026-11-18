@@ -27,7 +27,7 @@ enum DevCommands {
             if ["none", "readonly"].contains(args[1]) { return .capture(args[1]) }
         default: break
         }
-        let usage = "Usage: Clipnoir [--data-dir <path> [--show-panel [--panel-query <text>] [--panel-select <n>] [--appearance light|dark] [--force-untrusted]] | --seed-synthetic <path> | --history-stats | --check-ax | --paste-test | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-panel N]\n"
+        let usage = "Usage: Clipnoir [--data-dir <path> [--key-fixture missing|wrong] [--show-panel [--panel-query <text>] [--panel-select <n>] [--appearance light|dark] [--force-untrusted]] | --seed-synthetic <path> | --history-stats | --check-ax | --paste-test | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-panel N]\n"
         FileHandle.standardError.write(Data(usage.utf8))
         exit(2)
     }

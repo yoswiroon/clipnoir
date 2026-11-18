@@ -29,6 +29,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     private var lastFilter: TypeFilter?
     private var allIDs = Set<ItemID>()
     private var fileCounts: [ItemID: Int] = [:]
+    private var fileSizes: [ItemID: Int64] = [:]
     private var renderedID: ItemID?
     private var renderedSize = NSSize.zero
     private var opening = false
@@ -97,12 +98,17 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         root.addSubview(header); root.addSubview(preview)
         empty.alignment = .center; empty.textColor = .secondaryLabelColor
         root.addSubview(empty)
-        let message = NSTextField(labelWithString: String(localized: "Grant Accessibility to paste automatically", comment: "Copy-only permission banner"))
+        let message = CenteredLabel(labelWithString: String(localized: "Grant Accessibility to paste automatically", comment: "Copy-only permission banner"))
         message.font = .systemFont(ofSize: 11); message.frame = NSRect(x: 12, y: 4, width: 480, height: 24)
         banner.addSubview(message)
         let settings = NSButton(title: String(localized: "Open Settings", comment: "Open Accessibility settings button"), target: self, action: #selector(openSettings))
         settings.bezelStyle = .rounded; settings.controlSize = .small
         settings.frame = NSRect(x: 588, y: 4, width: 120, height: 24); banner.addSubview(settings)
+        let bannerLine = NSBox(frame: NSRect(x: 0, y: 0, width: 720, height: 1))
+        bannerLine.boxType = .custom; bannerLine.borderWidth = 0
+        bannerLine.contentViewMargins = .zero
+        bannerLine.fillColor = .separatorColor
+        banner.addSubview(bannerLine)
         root.addSubview(banner)
         footer.orientation = .horizontal; footer.spacing = 16; footer.alignment = .centerY
         for (key, action) in [("↩", String(localized: "Paste", comment: "Paste key hint")),
@@ -234,6 +240,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         cache = cache.filter { valid.contains($0.key) }
         cacheOrder.removeAll { !valid.contains($0) }
         fileCounts = fileCounts.filter { valid.contains($0.key) }
+        fileSizes = fileSizes.filter { valid.contains($0.key) }
         table.reloadData()
         let row = old.flatMap { id in rows.firstIndex { $0?.id == id } } ?? rows.firstIndex { $0 != nil }
         if let row { table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false) }
@@ -330,7 +337,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         }
         if selectedID != entry.id { pasteRequest = UUID() }
         selectedID = entry.id
-        header.stringValue = [entry.sourceApp.name ?? String(localized: "Unknown app", comment: "Missing source app name"), relative(entry.lastUsedAt), (fileCounts[entry.id].flatMap { $0 > 1 ? String(localized: "\($0) files", comment: "File count in preview header") : nil } ?? formattedSize(Int64(entry.byteSize)))].joined(separator: " · ")
+        updateHeader(entry)
         if renderedID != entry.id {
             preview.subviews.forEach { $0.removeFromSuperview() }; renderedID = nil
         }
@@ -352,6 +359,15 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
                 self?.logger.error("content error=\((error as? HistoryStoreError)?.caseName ?? "io", privacy: .public)")
             }
         }
+    }
+    private func updateHeader(_ entry: IndexEntry) {
+        var parts = [entry.sourceApp.name ?? String(localized: "Unknown app", comment: "Missing source app name"), relative(entry.lastUsedAt)]
+        if entry.kind == .file {
+            if let count = fileCounts[entry.id], count > 1 {
+                parts.append(String(localized: "\(count) files", comment: "File count in preview header"))
+            } else if let size = fileSizes[entry.id] { parts.append(formattedSize(size)) }
+        } else { parts.append(formattedSize(Int64(entry.byteSize))) }
+        header.stringValue = parts.joined(separator: " · ")
     }
     private func render(_ entry: IndexEntry, _ content: [Representation]) {
         renderedID = entry.id; renderedSize = preview.bounds.size
@@ -379,10 +395,10 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         case .file:
             guard let rep = content.first(where: { $0.type == CapturePolicy.fileType }), let urls = try? PastePlan.fileURLs(rep.data) else { return }
             fileCounts[entry.id] = urls.count
-            if urls.count > 1 {
-                header.stringValue = [entry.sourceApp.name ?? String(localized: "Unknown app", comment: "Missing source app name"), relative(entry.lastUsedAt), String(localized: "\(urls.count) files", comment: "File count in preview header")].joined(separator: " · ")
-            }
-            preview.addSubview(FilePreview.make(urls: urls, bounds: preview.bounds, sizeString: formattedSize))
+            let size = urls.count == 1 ? urls.first.flatMap { FilePreview.fileSize($0) } : nil
+            fileSizes[entry.id] = size
+            updateHeader(entry)
+            preview.addSubview(FilePreview.make(urls: urls, bounds: preview.bounds, singleFileSize: size, sizeString: formattedSize))
         }
     }
     @objc private func clicked() {
