@@ -7,6 +7,7 @@ extension HistoryStoreError {
     var caseName: String {
         switch self {
         case .keyMissing: "keyMissing"
+        case .keyUnavailable: "keyUnavailable"
         case .keyUnusable: "keyUnusable"
         case .keyMismatch: "keyMismatch"
         case .unsupportedSchema: "unsupportedSchema"
@@ -39,6 +40,7 @@ final class HistoryModel {
     private var writing = false
     private var waitingWriters: [CheckedContinuation<Void, Never>] = []
     private var expiryTask: Task<Void, Never>?
+    private var keyRetryTask: Task<Void, Never>?
     private var scheduledSweep: Date?
     var failure: HistoryFailure? {
         if case .failed(let error) = state { return HistoryFailure(error) }
@@ -49,7 +51,7 @@ final class HistoryModel {
         guard !busy, state != .ready else { return }
         if self.directory == nil {
             self.directory = directory ?? HistoryStore.defaultDirectory()
-            keys = directory != nil ? SyntheticHistory.provider(fixture: keyFixture) : KeychainDataKeyProvider()
+            keys = directory.map { SyntheticHistory.provider(fixture: keyFixture, directory: $0) } ?? KeychainDataKeyProvider()
         }
         await retry()
     }
@@ -58,7 +60,7 @@ final class HistoryModel {
         guard !busy, state != .ready, let directory, let keys else { return }
         busy = true
         defer { busy = false }
-        state = .loading; onChange?()
+        if failure != .keyUnavailable { state = .loading; onChange?() }
         do {
             if let store { try await store.close(); self.store = nil }
             let opened = try await Task.detached {
@@ -73,10 +75,33 @@ final class HistoryModel {
                 return index
             }.value
             index = prepared; state = .ready
+            keyRetryTask?.cancel()
+            keyRetryTask = nil
             scheduleExpirySweep()
             logger.info("history entries=\(loaded.entries.count, privacy: .public) undecryptable=\(loaded.undecryptableCount, privacy: .public)")
             onChange?()
         } catch { fail(error) }
+    }
+
+    func retryUnavailableKey() async {
+        guard failure == .keyUnavailable else { return }
+        await retry()
+    }
+
+    private func scheduleKeyRetry() {
+        guard failure == .keyUnavailable else {
+            keyRetryTask?.cancel()
+            keyRetryTask = nil
+            return
+        }
+        guard keyRetryTask == nil else { return }
+        keyRetryTask = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(5 * 60)) }
+            catch { return }
+            guard let self else { return }
+            keyRetryTask = nil
+            await retryUnavailableKey()
+        }
     }
 
     /// The caller must obtain explicit confirmation before invoking this method.
@@ -108,7 +133,7 @@ final class HistoryModel {
         } catch {
             let failure = error as? HistoryStoreError ?? .io(operation: "history", code: 0)
             switch failure {
-            case .keyMissing, .keyUnusable, .keyMismatch, .unsupportedSchema, .closed:
+            case .keyMissing, .keyUnavailable, .keyUnusable, .keyMismatch, .unsupportedSchema, .closed:
                 fail(failure)
             case .invalidItem, .itemTooLarge, .sqlite, .io, .corruptRow, .itemNotFound, .pinLimit, .invalidPinMove:
                 logger.error("history item_skipped error=\(failure.caseName, privacy: .public)")
@@ -241,6 +266,7 @@ final class HistoryModel {
     private func fail(_ error: any Error) {
         let failure = error as? HistoryStoreError ?? .io(operation: "history", code: 0)
         state = .failed(failure)
+        scheduleKeyRetry()
         expiryTask?.cancel()
         expiryTask = nil
         scheduledSweep = nil

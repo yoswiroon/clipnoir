@@ -79,6 +79,23 @@ private extension ClipKind {
     expectSafe(accented.results(query: "cafe").history.isEmpty)
 }
 
+@Test func shareModeSearchUsesOnlyLabelsAndAppsAcrossKinds() {
+    let items = ClipKind.allTestKinds.map {
+        entry(kind: $0, label: "ทีม", preview: "hidden-preview", search: "hidden-content", app: "Notes")
+    }
+    let secret = entry(pin: 0, secret: true, label: "ทีม", app: "Vault")
+    let index = HistoryIndex(entries: items + [secret])
+    expectSafe(index.secretCount == 1)
+    for hidden in ["hidden-preview", "hidden-content"] {
+        expectSafe(index.results(query: hidden).history.count == 3)
+        expectSafe(index.results(query: hidden, metadataOnly: true).history.isEmpty)
+    }
+    expectSafe(index.results(query: "ที", metadataOnly: true).history.count == 3)
+    expectSafe(index.results(query: "ที", metadataOnly: true).pinned.map(\.id) == [secret.id])
+    expectSafe(index.results(query: "NOTES", filter: .images, metadataOnly: true).history.count == 1)
+    expectSafe(index.results(query: "VAULT", metadataOnly: true).pinned.map(\.id) == [secret.id])
+}
+
 @Test func searchKeysStayWithinFieldsAndDiscardRawText() {
     let value = entry(preview: "prefix", search: "search-only", app: "suffix")
     let pinned = entry(pin: 0, search: "pinned-only")

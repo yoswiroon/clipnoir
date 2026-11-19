@@ -1,4 +1,5 @@
 import Testing
+import Security
 @testable import ClipnoirCore
 
 @Test func menuBarPrecedence() {
@@ -11,6 +12,7 @@ import Testing
 @Test func historyFailureMapping() {
     let cases: [(HistoryStoreError, HistoryFailure, Bool)] = [
         (.keyMissing, .keyLost, true), (.keyUnusable, .keyWrong, true),
+        (.keyUnavailable, .keyUnavailable, false),
         (.keyMismatch, .keyWrong, true), (.unsupportedSchema, .newerVersion, true),
         (.sqlite(operation: "test", code: 1), .unreadable, false),
         (.io(operation: "test", code: 1), .unreadable, false),
@@ -26,4 +28,20 @@ import Testing
     struct Other: Error {}
     #expect(HistoryFailure(Other()) == .unreadable)
     #expect(!HistoryFailure(Other()).offersReset)
+}
+
+@Test func keychainStatusMapping() {
+    #expect(HistoryStoreError.keychainFailure(for: errSecSuccess) == nil)
+    #expect(HistoryStoreError.keychainFailure(for: errSecItemNotFound) == .keyMissing)
+    let unavailable: [OSStatus] = [
+        errSecInteractionNotAllowed, errSecInteractionRequired, errSecInDarkWake,
+        errSecAuthFailed, errSecUserCanceled, errSecNotAvailable, errSecServiceNotAvailable,
+        errAuthorizationDenied, errAuthorizationCanceled, errAuthorizationInteractionNotAllowed, errAuthorizationInternal,
+        -2147416032, -2147416031, -2147416030, -2147413984, -2147413983, -2147413982,
+        -2147415840, -2147415839, -2147413792, -2147413791, 100060
+    ]
+    for status in unavailable { #expect(HistoryStoreError.keychainFailure(for: status) == .keyUnavailable) }
+    for status in [errSecDecode, errSecDuplicateItem, errSecInvalidKeychain] {
+        #expect(HistoryStoreError.keychainFailure(for: status) == .keyUnusable)
+    }
 }

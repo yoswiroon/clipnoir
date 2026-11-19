@@ -52,6 +52,7 @@ import ClipnoirCore
 @Test func keyFixtureParserIsStrict() {
     #expect(PanelDevOptions.parse(["--key-fixture", "missing"])?.keyFixture == .missing)
     #expect(PanelDevOptions.parse(["--key-fixture", "wrong"])?.keyFixture == .wrong)
+    #expect(PanelDevOptions.parse(["--key-fixture", "unavailable"])?.keyFixture == .unavailable)
     #expect(PanelDevOptions.parse(["--key-fixture", "wrong", "--show-panel"])?.show == true)
     for arguments in [["--key-fixture"], ["--key-fixture", "other"],
                       ["--key-fixture", "missing", "--key-fixture", "wrong"],
@@ -59,6 +60,34 @@ import ClipnoirCore
                       ["--key-fixture", "missing", "--unknown"]] {
         #expect(PanelDevOptions.parse(arguments) == nil)
     }
+}
+
+@Test @MainActor func unavailableFixtureRecoversWithoutReset() async throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let store = try HistoryStore.open(directory: directory, keys: SyntheticHistory.keys)
+    let now = Date()
+    let item = NewItem(kind: .text, representations: [.init(type: CapturePolicy.plainType, data: Data([65]))],
+                       preview: "A", searchText: "A", charCount: 1, createdAt: now)
+    let id = try await store.add(item, now: now).entry.id
+    try await store.close()
+
+    let model = HistoryModel()
+    await model.load(directory: directory, keyFixture: .unavailable)
+    #expect(model.failure == .keyUnavailable)
+    await model.resetAndReload()
+    await model.retryUnavailableKey()
+    #expect(model.failure == .keyUnavailable)
+    try Data().write(to: directory.appendingPathComponent("key-available"))
+    await model.retryUnavailableKey()
+    #expect(model.state == .ready)
+    #expect(model.index.entry(for: id) != nil)
+}
+
+@Test func shareModeRequiresAnExplicitScreenshotLaunch() {
+    #expect(PanelDevOptions.parse(["--show-panel", "--share-mode"])?.shareMode == true)
+    #expect(PanelDevOptions.parse(["--show-panel"])?.shareMode == false)
+    #expect(PanelDevOptions.parse(["--share-mode"]) == nil)
 }
 
 @Test @MainActor func loadCanRetryAfterReadFailure() async throws {

@@ -9,6 +9,7 @@ struct PanelDevOptions: Equatable, Sendable {
     var appearance: String?
     var forceUntrusted = false
     var revealWithoutAuth = false
+    var shareMode = false
 
     static func parse(_ arguments: [String]) -> Self? {
         var result = Self()
@@ -20,6 +21,7 @@ struct PanelDevOptions: Equatable, Sendable {
             index += 1
             switch flag {
             case "--show-panel": result.show = true
+            case "--share-mode": result.shareMode = true
             case "--force-untrusted": result.forceUntrusted = true
             case "--reveal-without-auth": result.revealWithoutAuth = true
             case "--panel-query", "--panel-select", "--appearance", "--key-fixture":

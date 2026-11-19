@@ -39,6 +39,11 @@ public actor HistoryStore {
             }
         }
     }
+    private static func accessKey<T>(_ getKey: () throws -> T) throws -> T {
+        do { return try getKey() }
+        catch HistoryStoreError.keyUnavailable { throw HistoryStoreError.keyUnavailable }
+        catch { throw HistoryStoreError.keyUnusable }
+    }
     public static func open(directory: URL, keys: any DataKeyProvider, limits: StoreLimits = StoreLimits()) throws -> HistoryStore {
         guard limits.maxUnpinnedItems >= 0, limits.maxTotalBytes >= 0 else { throw HistoryStoreError.invalidItem }
         try prepareDirectory(directory)
@@ -67,13 +72,12 @@ public actor HistoryStore {
         let cipher: ItemCipher = try db.transaction {
             let stored = try db.query("SELECT value FROM meta WHERE name = 'key_check'", operation: "keyCheck") { SQLiteDatabase.blob($0, 0) }.first
             let count = try db.query("SELECT count(*) FROM items", operation: "count") { SQLiteDatabase.int($0, 0) }.first!
-            let existing: SymmetricKey?
-            do { existing = try keys.existingKey() } catch { throw HistoryStoreError.keyUnusable }
+            let existing = try accessKey { try keys.existingKey() }
             let key: SymmetricKey
             if let existing { key = existing }
             else {
                 guard count == 0, stored == nil else { throw HistoryStoreError.keyMissing }
-                do { key = try keys.createKey() } catch { throw HistoryStoreError.keyUnusable }
+                key = try accessKey { try keys.createKey() }
             }
             let cipher = try ItemCipher(key: key)
             if let stored {
@@ -108,9 +112,7 @@ public actor HistoryStore {
         let db = try SQLiteDatabase(url: directory.appendingPathComponent("clipnoir.sqlite"), readOnly: true)
         let version = try db.query("PRAGMA user_version", operation: "version") { SQLiteDatabase.int($0, 0) }.first
         guard version == 1 else { throw HistoryStoreError.unsupportedSchema }
-        let existing: SymmetricKey?
-        do { existing = try keys.existingKey() } catch { throw HistoryStoreError.keyUnusable }
-        guard let existing else { throw HistoryStoreError.keyMissing }
+        guard let existing = try accessKey({ try keys.existingKey() }) else { throw HistoryStoreError.keyMissing }
         let cipher = try ItemCipher(key: existing)
         let check = try db.query("SELECT value FROM meta WHERE name = 'key_check'", operation: "keyCheck") { SQLiteDatabase.blob($0, 0) }.first
         guard let check, cipher.matchesKeyCheck(check) else { throw HistoryStoreError.keyMismatch }
@@ -126,7 +128,7 @@ public actor HistoryStore {
                 if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
             }
         }
-        do { try keys.deleteKey() } catch { throw HistoryStoreError.keyUnusable }
+        try accessKey { try keys.deleteKey() }
     }
     public func setLimits(_ limits: StoreLimits) throws {
         guard limits.maxUnpinnedItems >= 0, limits.maxTotalBytes >= 0 else { throw HistoryStoreError.invalidItem }
@@ -396,6 +398,7 @@ public actor HistoryStore {
                 guard let type = String(data: typeData, encoding: .utf8) else { throw HistoryStoreError.corruptRow }
                 let sealed = SQLiteDatabase.text(row, 2) == "blob" ?
                     try Self.io("readBlob") { try Data(contentsOf: blobURL(id, ordinal)) } : SQLiteDatabase.blob(row, 3)
+                try Task.checkCancellation()
                 let data = try cipher.open(sealed, itemID: id, field: "rep:\(ordinal)")
                 guard data.count == SQLiteDatabase.int(row, 4) else { throw HistoryStoreError.corruptRow }
                 return Representation(type: type, data: data)

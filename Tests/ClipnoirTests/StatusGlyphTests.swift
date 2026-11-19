@@ -10,9 +10,9 @@ import Testing
         try Data(contentsOf: kit.appendingPathComponent($0))
     }
     let sources = try data.map { try #require(NSBitmapImageRep(data: $0)) }
-    for opacity: CGFloat in [1, 0.4] {
-        let image = try #require(StatusMenu.glyph(imageData: data, opacity: opacity))
-        #expect(image.isTemplate)
+    for (opacity, tint): (CGFloat, NSColor?) in [(1, nil), (0.4, nil), (1, .shareAmber)] {
+        let image = try #require(StatusMenu.glyph(imageData: data, opacity: opacity, tint: tint))
+        #expect(image.isTemplate == (tint == nil))
         #expect(image.size == NSSize(width: 18, height: 18))
         let reps = image.representations.compactMap { $0 as? NSBitmapImageRep }
         #expect(reps.count == 2)
@@ -29,6 +29,12 @@ import Testing
             #expect(zip(original, alpha).allSatisfy { $0 != 0 || $1 == 0 })
             // Check the whole mask too, including antialiased edges, without NSColor conversion.
             #expect(zip(original, alpha).allSatisfy { abs(Double($1) - Double($0) * Double(opacity)) <= 1 })
+            if tint != nil, let opaque = alpha.firstIndex(of: 255) {
+                var pixel = [UInt](repeating: 0, count: rep.samplesPerPixel)
+                rep.getPixel(&pixel, atX: opaque % pixels, y: opaque / pixels)
+                let rgb = rep.bitmapFormat.contains(.alphaFirst) ? pixel.dropFirst() : pixel.dropLast()
+                #expect(Array(rgb) == [242, 162, 58])
+            }
             print("glyph pixels=\(pixels) opacity=\(opacity) max_alpha=\(maximum)")
         }
     }

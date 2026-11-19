@@ -2,6 +2,7 @@ import Foundation
 import CryptoKit
 import Security
 import ClipnoirCore
+import OSLog
 
 struct KeychainDataKeyProvider: DataKeyProvider {
     private struct Record: Codable {
@@ -9,6 +10,22 @@ struct KeychainDataKeyProvider: DataKeyProvider {
         let envelope: KeyWrapping.Envelope
     }
     struct StatusError: Error { let status: OSStatus }
+    private static let logger = Logger(subsystem: "io.github.yoswiroon.clipnoir", category: "keystore")
+    private static func storeError(_ error: StatusError) -> HistoryStoreError {
+        logger.error("Keychain status=\(error.status, privacy: .public)")
+        return HistoryStoreError.keychainFailure(for: error.status) ?? .keyUnusable
+    }
+
+    private static func enclaveStatus(_ error: any Error) -> StatusError {
+        let detail = error as NSError
+        if detail.domain == NSOSStatusErrorDomain, let status = OSStatus(exactly: detail.code) {
+            return StatusError(status: status)
+        }
+        if detail.domain == NSPOSIXErrorDomain, detail.code == Int(POSIXErrorCode.ETIMEDOUT.rawValue) {
+            return StatusError(status: 100060)
+        }
+        return StatusError(status: errSecDecode)
+    }
     private func query(_ account: String) -> [String: Any] {
         // Legacy login Keychain, matching M0. Its default ACL trusts the creating app.
         [kSecClass as String: kSecClassGenericPassword,
@@ -37,7 +54,7 @@ struct KeychainDataKeyProvider: DataKeyProvider {
                 guard key.bitCount == 256 else { throw StatusError(status: errSecDecode) }
                 return key
             } catch let error as StatusError { throw error }
-            catch { throw StatusError(status: errSecDecode) }
+            catch { throw Self.enclaveStatus(error) }
         }
         path = "fallback"
         if let data = try load("v1-fallback") {
@@ -49,9 +66,14 @@ struct KeychainDataKeyProvider: DataKeyProvider {
     }
     func existingKey() throws -> SymmetricKey? {
         var path = "none"
-        return try read(path: &path)
+        do { return try read(path: &path) }
+        catch let error as StatusError { throw Self.storeError(error) }
     }
     func createKey() throws -> SymmetricKey {
+        do { return try createKeyRecord() }
+        catch let error as StatusError { throw Self.storeError(error) }
+    }
+    private func createKeyRecord() throws -> SymmetricKey {
         // Check both accounts, including malformed records. Never replace an existing item.
         if try load("v1") != nil { throw StatusError(status: errSecDuplicateItem) }
         if try load("v1-fallback") != nil { throw StatusError(status: errSecDuplicateItem) }
@@ -63,7 +85,7 @@ struct KeychainDataKeyProvider: DataKeyProvider {
                 let enclave = try SecureEnclave.P256.KeyAgreement.PrivateKey()
                 data = try JSONEncoder().encode(Record(enclave: enclave.dataRepresentation,
                     envelope: KeyWrapping.wrap(key, for: enclave.publicKey)))
-            } catch { throw StatusError(status: errSecDecode) }
+            } catch { throw Self.enclaveStatus(error) }
         } else { data = key.withUnsafeBytes { Data($0) } }
         var q = query(useEnclave ? "v1" : "v1-fallback")
         q[kSecValueData as String] = data
@@ -77,7 +99,7 @@ struct KeychainDataKeyProvider: DataKeyProvider {
             let status = SecItemDelete(query(account) as CFDictionary)
             if status != errSecSuccess && status != errSecItemNotFound { failure = status }
         }
-        if let failure { throw StatusError(status: failure) }
+        if let failure { throw Self.storeError(StatusError(status: failure)) }
     }
     static func run(_ action: String) -> Int32 {
         let provider = Self()
@@ -85,7 +107,7 @@ struct KeychainDataKeyProvider: DataKeyProvider {
         do {
             var key = try provider.read(path: &path)
             if action == "ensure", key == nil {
-                _ = try provider.createKey()
+                _ = try provider.createKeyRecord()
                 key = try provider.read(path: &path)
             }
             let fingerprint = key.map {

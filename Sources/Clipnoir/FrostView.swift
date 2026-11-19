@@ -17,10 +17,13 @@ final class FrostView: NSView {
     private weak var unveiled: NSView?
     private var selected: Bool
     private var maskLabel: String
+    private var requiresAuthentication: Bool
 
-    init(style: Style, maskLabel: String, selected: Bool = false, reveal: (() -> Void)? = nil) {
+    init(style: Style, maskLabel: String, selected: Bool = false, requiresAuthentication: Bool = false, reveal: (() -> Void)? = nil) {
         self.style = style; self.maskLabel = maskLabel; self.selected = selected; self.reveal = reveal
-        host = NSHostingView(rootView: FrostSurface(style: style, maskLabel: maskLabel, selected: selected, reveal: reveal))
+        self.requiresAuthentication = requiresAuthentication
+        host = NSHostingView(rootView: FrostSurface(style: style, maskLabel: maskLabel, selected: selected,
+                                                    requiresAuthentication: requiresAuthentication, reveal: reveal))
         super.init(frame: .zero)
         wantsLayer = true
         clipsToBounds = true
@@ -41,10 +44,12 @@ final class FrostView: NSView {
         style == .inline ? nil : super.hitTest(point)
     }
 
-    func update(maskLabel: String, selected: Bool) {
-        guard self.maskLabel != maskLabel || self.selected != selected else { return }
+    func update(maskLabel: String, selected: Bool, requiresAuthentication: Bool = false) {
+        guard self.maskLabel != maskLabel || self.selected != selected || self.requiresAuthentication != requiresAuthentication else { return }
         self.maskLabel = maskLabel; self.selected = selected
-        host.rootView = FrostSurface(style: style, maskLabel: maskLabel, selected: selected, reveal: reveal)
+        self.requiresAuthentication = requiresAuthentication
+        host.rootView = FrostSurface(style: style, maskLabel: maskLabel, selected: selected,
+                                     requiresAuthentication: requiresAuthentication, reveal: reveal)
     }
 
     func reset() {
@@ -106,6 +111,7 @@ private struct FrostSurface: View {
     let style: FrostView.Style
     let maskLabel: String
     let selected: Bool
+    let requiresAuthentication: Bool
     let reveal: (() -> Void)?
 
     @Environment(\.colorScheme) private var colorScheme
@@ -170,7 +176,11 @@ private struct FrostSurface: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(ink)
             if let reveal {
-                Text("⌘Y to reveal (Touch ID)", comment: "Keyboard and authentication hint for a masked secret")
+                if requiresAuthentication {
+                    Text("⌘Y to reveal (Touch ID)", comment: "Keyboard and authentication hint for a masked secret")
+                } else {
+                    Text("⌘Y to peek", comment: "Keyboard hint for a masked non-secret in share mode")
+                }
                 Text("Reveal one item for 5 seconds.", comment: "Reveal duration note")
                 HStack(spacing: 8) {
                     RevealPushButton(action: reveal)

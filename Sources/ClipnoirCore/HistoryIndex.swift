@@ -23,11 +23,13 @@ public struct HistoryIndex: Sendable {
     private struct IndexedEntry: Sendable {
         var entry: IndexEntry
         let searchKey: [UInt8]
+        let metadataOffset: Int
 
         init(_ entry: IndexEntry) {
-            let fields = entry.isSecret ? [entry.label, entry.sourceApp.name] :
-                [entry.preview, entry.searchText, entry.label, entry.sourceApp.name]
-            searchKey = Array(fields.compactMap { $0 }.map(HistoryIndex.fold).joined(separator: "\0").utf8)
+            let metadata = [entry.label, entry.sourceApp.name].compactMap { $0 }.map(HistoryIndex.fold).joined(separator: "\0")
+            let content = entry.isSecret ? "" : HistoryIndex.fold(entry.preview) + "\0" + HistoryIndex.fold(entry.searchText) + "\0"
+            metadataOffset = content.utf8.count
+            searchKey = Array((content + metadata).utf8)
             var compactEntry = entry
             compactEntry.searchText = ""
             if entry.isSecret { compactEntry.preview = "" }
@@ -82,7 +84,9 @@ public struct HistoryIndex: Sendable {
         entries.values.lazy.map(\.entry).filter { $0.isSecret && !$0.isPinned }.compactMap(\.expiresAt).min()
     }
     public var hasUnpinnedItems: Bool { !unindexedUnpinnedIDs.isEmpty || entries.values.contains { !$0.entry.isPinned } }
-    public func results(query: String = "", filter: TypeFilter = .all) -> SearchResults {
+    public var secretCount: Int { entries.values.count { $0.entry.isSecret } }
+
+    public func results(query: String = "", filter: TypeFilter = .all, metadataOnly: Bool = false) -> SearchResults {
         let needle = Array(Self.fold(query.trimmingCharacters(in: .whitespacesAndNewlines)).utf8)
         // NUL is the field boundary. Reject it in queries so even a supplied separator
         // cannot turn a field suffix and the next field's prefix into a match.
@@ -92,8 +96,10 @@ public struct HistoryIndex: Sendable {
                 guard filter.matches(indexed.entry) else { return nil }
                 if needle.isEmpty { return indexed.entry }
                 let found = indexed.searchKey.withUnsafeBytes { keyBytes in
-                    guard keyBytes.count >= queryBytes.count else { return false }
-                    return memmem(keyBytes.baseAddress!, keyBytes.count,
+                    let offset = metadataOnly ? indexed.metadataOffset : 0
+                    let length = keyBytes.count - offset
+                    guard length >= queryBytes.count else { return false }
+                    return memmem(keyBytes.baseAddress!.advanced(by: offset), length,
                                   queryBytes.baseAddress!, queryBytes.count) != nil
                 }
                 return found ? indexed.entry : nil

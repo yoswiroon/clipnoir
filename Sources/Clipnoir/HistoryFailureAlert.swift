@@ -21,7 +21,9 @@ final class HistoryFailureAlert {
                 case .reset:
                     guard await confirmReset() else { return }
                     await model.resetAndReload()
-                case .retry: await model.retry()
+                case .retry:
+                    await model.retry()
+                    if failure == .keyUnavailable { return }
                 case .quit: NSApp.terminate(nil); return
                 case .cancel, .confirm: return
                 }
@@ -33,6 +35,8 @@ final class HistoryFailureAlert {
         let title = switch failure {
         case .keyLost, .keyWrong:
             String(localized: "Clipnoir can’t unlock your history", comment: "History key failure alert title")
+        case .keyUnavailable:
+            String(localized: "Clipnoir can’t reach your keychain", comment: "Temporarily unavailable keychain alert title")
         case .newerVersion, .unreadable:
             String(localized: "Clipnoir can’t open your history", comment: "History read failure alert title")
         }
@@ -41,6 +45,8 @@ final class HistoryFailureAlert {
             String(localized: "The key for your saved history isn’t in your keychain. This can happen after restoring from a backup or moving to another Mac. Without it, the saved history can’t be read.", comment: "Missing history key explanation")
         case .keyWrong:
             String(localized: "The key in your keychain doesn’t open your saved history, so it can’t be read.", comment: "Wrong history key explanation")
+        case .keyUnavailable:
+            String(localized: "macOS didn’t allow access to the key for your history just now. Clipnoir will try again when your Mac is unlocked.", comment: "Temporarily unavailable keychain explanation")
         case .newerVersion:
             String(localized: "Your history was saved by a newer version of Clipnoir. Update Clipnoir to open it.", comment: "Newer history schema explanation")
         case .unreadable:

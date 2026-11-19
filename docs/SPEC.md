@@ -119,6 +119,10 @@ Makefile             # build, app, run, test, install, uninstall, release
   - **At launch**, a key problem (missing, unusable, mismatched) or history saved by a newer version shows an alert that says what happened in plain words. Its buttons are **Not Now** (default), **Reset History…** and **Quit**. Reset asks a second time ("cannot be undone", Cancel is the default) before it deletes the history and the key and creates a new key.
   - **Not Now** keeps Clipnoir running with capture off. The panel shows the failure line, and the menu offers "History Unavailable…" to bring the alert back.
   - A read error (disk or file) is not a key problem: its alert offers **Try Again** and **Not Now**, never reset.
+  - **The key can be temporarily unreachable (decided 2026-11-19).** This happens when the Keychain refuses access without saying the key is gone: authorization denied, interaction not allowed, a prompt that times out, or the screen locked.
+    - It is **not** a key problem and never offers reset.
+    - Clipnoir retries on its own when the session unlocks or the Mac wakes, and every 5 minutes. The menu shows "History Unavailable…", whose alert offers Try Again and Not Now.
+    - This came from a real incident: a Keychain prompt left unanswered overnight was refused when the display slept, and capture stayed off for a whole day.
 - Consequence: a Time Machine / Migration Assistant restore onto **another Mac** cannot decrypt the old history (see §17).
 
 ---
@@ -219,7 +223,7 @@ All shortcuts use **physical key codes**, so they work with the Thai keyboard la
 ### Global hotkeys (all customizable)
 | Default | Action |
 |---|---|
-| ⇧⌘C | open panel (**dev builds use ⌥⇧⌘V until M3**, so Maccy keeps working) |
+| ⇧⌘C | open panel. Builds before M3-2 used ⌥⇧⌘V so Maccy kept working. From M3-2, if ⇧⌘C can't be registered (another app holds it), Clipnoir falls back to ⌥⇧⌘V, and the menu and the empty state show the shortcut actually in use. |
 | ⌃⇧⌘C | toggle share mode |
 | — (unset) | pause / resume capture |
 | — (unset) | ignore next copy |
@@ -354,7 +358,7 @@ SemVer. `0.x` during development, `1.0.0` at public launch.
 | **M1 — core** | capture, encrypted storage (from day one), panel, search, filters, paste/copy/plain-text, menu bar, launch at login. Until M4, "Grant Accessibility…" and "Open at Login ✓" are temporary menu items (decided 2026-11-18) | daily-usable on dev hotkey |
 | **M2 — organize** | pins (section, reorder), labels, delete/clear | pins & labels usable daily |
 | **M3 — secrets & share** | secret sources & rules, masking, reveal, clipboard hygiene, expiry, layer 1 + share mode | switch hotkey to ⇧⌘C, retire Maccy |
-| **M4 — polish** | Settings, first-run window (§12), perf targets, accessibility, Thai localization, critique/polish | all §13 targets met |
+| **M4 — polish** | Settings, first-run window (§12), perf targets, accessibility, Thai localization, then a **polish pass** as the last step, after Thai (decided 2026-11-19). The pass covers: every state of panel, menu, alerts, Settings and first run checked against the mocks from real screenshots, in light/dark and EN/TH; Reduce Transparency, Increase Contrast and Reduce Motion; VoiceOver and keyboard-only use; the backlog items; daily-use friction the user noted; and an `impeccable` critique and audit of real screenshots | all §13 targets met; polish pass done |
 | **M5 — release** | release script, README EN/TH, SECURITY/CONTRIBUTING/CHANGELOG, GitHub Actions, manual trademark check (EUIPO, WIPO, Thai DIP) | v1.0.0 public |
 
 ### Later (v1.1+)

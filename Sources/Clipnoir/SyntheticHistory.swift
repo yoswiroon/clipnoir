@@ -3,6 +3,7 @@ import CryptoKit
 import Synchronization
 import CoreGraphics
 import ImageIO
+import Security
 import ClipnoirCore
 
 /// Public, deterministic fixture key: only for explicitly requested synthetic stores.
@@ -13,7 +14,19 @@ enum SyntheticHistory {
         func createKey() throws -> SymmetricKey { SymmetricKey(data: Data(repeating: 0x53, count: 32)) }
         func deleteKey() throws {}
     }
-    enum KeyFixture: String, Sendable { case missing, wrong }
+    enum KeyFixture: String, Sendable { case missing, wrong, unavailable }
+    private struct UnavailableKeys: DataKeyProvider {
+        let recoveryFlag: URL
+
+        func existingKey() throws -> SymmetricKey? {
+            guard FileManager.default.fileExists(atPath: recoveryFlag.path) else {
+                throw HistoryStoreError.keychainFailure(for: errSecAuthFailed) ?? .keyUnavailable
+            }
+            return try keys.existingKey()
+        }
+        func createKey() throws -> SymmetricKey { throw HistoryStoreError.keyUnavailable }
+        func deleteKey() throws { throw HistoryStoreError.keyUnavailable }
+    }
     /// Fault injection is session-local. Only an explicit reset enables key creation.
     final class FixtureKeys: DataKeyProvider {
         private struct State {
@@ -35,9 +48,12 @@ enum SyntheticHistory {
         }
         func deleteKey() throws { state.withLock { $0.key = nil; $0.mayCreate = true } }
     }
-    static func provider(fixture: KeyFixture?) -> any DataKeyProvider {
-        if let fixture { return FixtureKeys(fixture) }
-        return keys
+    static func provider(fixture: KeyFixture?, directory: URL) -> any DataKeyProvider {
+        switch fixture {
+        case .unavailable: UnavailableKeys(recoveryFlag: directory.appendingPathComponent("key-available"))
+        case let .some(fixture): FixtureKeys(fixture)
+        case nil: keys
+        }
     }
     static let keys = Keys()
     static func benchmarkEntries() -> [IndexEntry] {

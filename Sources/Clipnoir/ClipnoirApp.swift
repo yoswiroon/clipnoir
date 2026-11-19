@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var failureAlert: HistoryFailureAlert?
     private var hotKey: GlobalHotKey?
     private var panel: ClipboardPanel?
+    private static let shareModeKey = "shareMode"
     private struct PanelSample {
         let shownMS: Double
         let visibleMS: Double?
@@ -46,19 +47,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .dataDirectory: break
         default: pasteboardWatcher = PasteboardWatcher(model: historyModel)
         }
+        let shareMode = switch command {
+        case .dataDirectory(_, let options): options.shareMode
+        case .benchmark: false
+        default: UserDefaults.standard.bool(forKey: Self.shareModeKey)
+        }
         failureAlert = HistoryFailureAlert(model: historyModel, alerts: historyAlerts)
-        statusMenu = StatusMenu(model: historyModel, alerts: historyAlerts, watcher: pasteboardWatcher,
+        let menu = StatusMenu(model: historyModel, alerts: historyAlerts, watcher: pasteboardWatcher, shareMode: shareMode,
             openPanel: { [weak self] in self?.openPanel() },
+            shareModeChanged: { [weak self] enabled in self?.applyShareMode(enabled) },
             showFailure: { [weak self] in self?.failureAlert?.show() })
+        statusMenu = menu
+        let openShortcut = registerHotKeys(menu: menu)
+        menu.setOpenShortcut(openShortcut)
+        observeKeyRecovery()
         coldLaunchMS = Self.processAgeMS()
         logger.info("Cold launch ms: \(self.coldLaunchMS, privacy: .public)")
-        do {
-            hotKey = try GlobalHotKey(keyCode: UInt32(kVK_ANSI_V), modifiers: UInt32(optionKey | shiftKey | cmdKey)) { [weak self] start in
-                Task { _ = await self?.showPanel(start: start) }
-            }
-        } catch {
-            logger.error("Global hotkey registration failed")
-        }
         var benchmarkCount: Int?
         if case .benchmark(let count) = command { benchmarkCount = count }
         // Keep status-item readiness independent of panel construction. This block
@@ -74,7 +78,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     NSApp.appearance = NSAppearance(named: appearance == "dark" ? .darkAqua : .aqua)
                 }
             }
-            let prepared = ClipboardPanel(model: historyModel, forceUntrusted: forceUntrusted, revealWithoutAuth: revealWithoutAuth) {
+            let prepared = ClipboardPanel(model: historyModel, forceUntrusted: forceUntrusted, revealWithoutAuth: revealWithoutAuth,
+                                          shareMode: menu.shareMode, openShortcut: openShortcut) {
                 [weak self] in self?.pasteboardWatcher?.checkNow()
             }
             prepared.prepareOffscreen()
@@ -93,6 +98,56 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
         }
+    }
+
+    private func registerHotKeys(menu: StatusMenu) -> GlobalShortcut? {
+        let keys: GlobalHotKey
+        do { keys = try GlobalHotKey() }
+        catch {
+            logger.error("Global hotkey handler failed status=\(error.code, privacy: .public)")
+            return nil
+        }
+        hotKey = keys
+        do { try keys.register(.shareMode) { _ in menu.toggleShareMode(source: .hotkey) } }
+        catch { logger.error("Share Mode hotkey registration failed status=\(error.code, privacy: .public)") }
+
+        let show: (CFTimeInterval) -> Void = { [weak self] start in
+            Task { _ = await self?.showPanel(start: start) }
+        }
+        do {
+            try keys.register(.openPanel, action: show)
+            return .openPanel
+        } catch {
+            logger.error("Primary panel hotkey unavailable status=\(error.code, privacy: .public). Trying fallback.")
+        }
+        do {
+            try keys.register(.fallback, action: show)
+            return .fallback
+        } catch {
+            logger.error("Fallback panel hotkey registration failed status=\(error.code, privacy: .public)")
+            return nil
+        }
+    }
+
+    private func applyShareMode(_ enabled: Bool) {
+        panel?.setShareMode(enabled)
+        switch command {
+        case .dataDirectory, .benchmark: break
+        default: UserDefaults.standard.set(enabled, forKey: Self.shareModeKey)
+        }
+    }
+
+    private func observeKeyRecovery() {
+        let workspace = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.sessionDidBecomeActiveNotification, NSWorkspace.didWakeNotification] {
+            workspace.addObserver(self, selector: #selector(retryUnavailableKey), name: name, object: nil)
+        }
+        DistributedNotificationCenter.default().addObserver(self, selector: #selector(retryUnavailableKey),
+            name: Notification.Name("com.apple.screenIsUnlocked"), object: nil, suspensionBehavior: .deliverImmediately)
+    }
+
+    @objc nonisolated private func retryUnavailableKey(_ notification: Notification) {
+        Task { @MainActor [weak self] in await self?.historyModel.retryUnavailableKey() }
     }
 
     @objc private func openPanel() {
@@ -180,5 +235,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return (Date().timeIntervalSince1970 - epoch) * 1_000
     }
 
-    func applicationWillTerminate(_ notification: Notification) { pasteboardWatcher?.stop(); hotKey?.invalidate() }
+    func applicationWillTerminate(_ notification: Notification) {
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
+        DistributedNotificationCenter.default().removeObserver(self)
+        pasteboardWatcher?.stop()
+        hotKey?.invalidate()
+    }
 }
