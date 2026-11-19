@@ -4,6 +4,7 @@ import SQLite3
 public enum HistoryStoreError: Error, Sendable, Equatable {
     case keyMissing, keyUnusable, keyMismatch, unsupportedSchema
     case invalidItem, itemTooLarge, itemNotFound, corruptRow, closed
+    case pinLimit, invalidPinMove
     case sqlite(operation: String, code: Int32)
     case io(operation: String, code: Int)
 }

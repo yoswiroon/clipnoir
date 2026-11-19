@@ -22,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let command: DevCommands.Command
     init(command: DevCommands.Command) { self.command = command }
     private let historyModel = HistoryModel()
+    private let historyAlerts = HistoryAlertPresenter()
     private var pasteboardWatcher: PasteboardWatcher?
     private var statusMenu: StatusMenu?
     private var failureAlert: HistoryFailureAlert?
@@ -45,8 +46,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .dataDirectory: break
         default: pasteboardWatcher = PasteboardWatcher(model: historyModel)
         }
-        failureAlert = HistoryFailureAlert(model: historyModel)
-        statusMenu = StatusMenu(model: historyModel, watcher: pasteboardWatcher,
+        failureAlert = HistoryFailureAlert(model: historyModel, alerts: historyAlerts)
+        statusMenu = StatusMenu(model: historyModel, alerts: historyAlerts, watcher: pasteboardWatcher,
             openPanel: { [weak self] in self?.openPanel() },
             showFailure: { [weak self] in self?.failureAlert?.show() })
         coldLaunchMS = Self.processAgeMS()
@@ -96,6 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func showPanel(start: CFTimeInterval) async -> PanelSample? {
+        guard !historyAlerts.isPresenting else { return nil }
         guard let panel else {
             logger.error("Panel prewarming has not completed")
             return nil
@@ -103,18 +105,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Observe before presenting: the notification can arrive during present().
         let visibility = WindowOcclusionWait(window: panel, visible: true)
         defer { visibility.stop() }
-        panel.present()
+        let presentation = panel.present()
+        defer { panel.finishPresenting(presentation) }
         guard panel.isKeyWindow, panel.isVisible else {
             logger.error("Panel did not become key and ordered onscreen; timing discarded")
             return nil
         }
-        let shownMS = (CACurrentMediaTime() - start) * 1_000
+        let shownAt = CACurrentMediaTime()
+        let shownMS = (shownAt - start) * 1_000
         visibility.check()
         let visibleAt = await visibility.wait(deadline: start + 0.5)
         let visibleMS = visibleAt.map { ($0 - start) * 1_000 }
         logger.info("Panel shown_ms: \(shownMS, privacy: .public)")
         if let visibleMS {
             logger.info("Panel visible_ms: \(visibleMS, privacy: .public)")
+            logger.info("panel_order_to_visible_ms=\(max(0, visibleMS - shownMS), privacy: .public)")
         } else {
             logger.info("Panel visibility timeout: \(1, privacy: .public)")
         }

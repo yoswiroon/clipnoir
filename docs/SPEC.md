@@ -180,6 +180,11 @@ Makefile             # build, app, run, test, install, uninstall, release
 - Opens at the **mouse cursor** by default (kept fully on-screen); option: center of screen.
 - Search field is focused on open; typing filters immediately (substring, case-insensitive, works with Thai). Matches against preview/search text, labels and app names.
   - Matching is by code point on case-folded, NFC-normalised text, so a Thai query matches while it is still being typed ("ที" finds "ที่"). It stays diacritic-sensitive ("cafe" does not find "café"). Keys are built once per item, so a query over 500 items takes a few milliseconds.
+- **Selection when the panel opens:** the first History item, which is the most recent copy, as in the approved mock. If History is empty, the first pin is selected instead. While a search or filter is active, the first visible result is selected. Pins stay one keystroke away with ⌘1…
+- **Mouse (decided 2026-11-18):** the selection follows the pointer, as in Spotlight, so mouse users see the preview before they click.
+  - It moves only when the mouse actually moves. It stays put when the panel opens under a still pointer, or when the list scrolls under one.
+  - The preview follows the selection. A click pastes and a ⌘-click copies, as before.
+  - After an arrow key, the keyboard keeps control until the mouse moves again.
 - **Type filter** cycles with Tab / ⇧Tab: All → Text → Images → Files → Secrets.
 - If Accessibility isn't granted: a banner explains it, and Return / click fall back to copy-only.
 - Look: native macOS 26 (Liquid Glass, SF Pro / SF Mono, system accent, light/dark). Respects Reduce Transparency (solid background instead of glass), Reduce Motion, Increase Contrast.
@@ -215,6 +220,14 @@ All shortcuts use **physical key codes**, so they work with the Thai keyboard la
 | — (unset) | ignore next copy |
 
 Implemented with Carbon `RegisterEventHotKey` and a home-made recorder control.
+
+### Pins, labels and delete (decided 2026-11-18)
+- **Pin (⌥P):** a new pin goes to the **end** of the Pinned section, so the ⌘1–9 numbers of existing pins don't move. Unpinning returns the item to History at its last-used position and keeps its label. Using a pinned item updates its last-used time but never moves it out of Pinned.
+- **Reorder:** ⌥⌘↑ / ⌥⌘↓ or drag, within the Pinned section only.
+- **Label (⌥R):** edited **inline in the row**, like renaming in Finder. Return saves, Esc cancels, and an empty label removes it. **Saving a label also pins the item**, so a named item is never pruned. Removing a label does not unpin. The label shows in the row in semibold before the content, and search matches it.
+- **Delete (⌥⌫):** an unpinned item is deleted at once and the selection moves to the next row. A **pinned** item needs ⌥⌫ twice within 2 s; the first press shows a notice in the footer. Deleted content is gone (secure delete); there is no undo.
+- **Clear history** (menu): asks first, with Cancel as the default. It removes unpinned items and keeps pins.
+- **Pin limit:** when pins alone would exceed 1 GB, the pin is refused and the footer says so.
 
 ---
 

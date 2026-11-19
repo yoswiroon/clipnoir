@@ -8,18 +8,23 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let menu = NSMenu()
     private let model: HistoryModel
+    private let alerts: HistoryAlertPresenter
     private let watcher: PasteboardWatcher?
     private let openPanel: () -> Void
     private let showFailure: () -> Void
     private var pause: NSMenuItem!
     private var ignore: NSMenuItem!
+    private var clear: NSMenuItem!
+    private var clearing = false
     private var grant: NSMenuItem!
     private var login: NSMenuItem!
     private var failure: NSMenuItem!
     private let normalImage = StatusMenu.glyph(opacity: 1)
     private lazy var pausedImage = StatusMenu.glyph(opacity: 0.4)
 
-    init(model: HistoryModel, watcher: PasteboardWatcher?, openPanel: @escaping () -> Void, showFailure: @escaping () -> Void) {
+    init(model: HistoryModel, alerts: HistoryAlertPresenter, watcher: PasteboardWatcher?,
+         openPanel: @escaping () -> Void, showFailure: @escaping () -> Void) {
+        self.alerts = alerts
         self.model = model; self.watcher = watcher; self.openPanel = openPanel; self.showFailure = showFailure
         super.init()
         menu.delegate = self; menu.autoenablesItems = false
@@ -28,6 +33,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
         pause = add(String(localized: "Pause Capture", comment: "Toggle capture menu item"), #selector(togglePause))
         ignore = add(String(localized: "Ignore Next Copy", comment: "Skip one clipboard change menu item"), #selector(ignoreNext))
+        clear = add(String(localized: "Clear History…", comment: "Ask to remove unpinned history menu item"), #selector(clearHistory))
         menu.addItem(.separator())
         grant = add(String(localized: "Grant Accessibility…", comment: "Temporary permission menu item"), #selector(grantAccessibility))
         login = add(String(localized: "Open at Login", comment: "Toggle launch at login menu item"), #selector(toggleLogin))
@@ -52,6 +58,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         ignore.state = watcher?.state.ignoreNext == true ? .on : .off
         pause.isEnabled = model.state == .ready && watcher != nil
         ignore.isEnabled = pause.isEnabled && !paused
+        clear.isEnabled = !clearing && model.state == .ready && model.index.hasUnpinnedItems
         grant.isHidden = PasteEngine.trusted
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         failure.isHidden = model.failure == nil
@@ -85,6 +92,26 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func ignoreNext() {
         guard model.state == .ready, let watcher, !watcher.state.paused else { return }
         watcher.armIgnoreNext()
+    }
+    @objc private func clearHistory() {
+        guard !clearing, model.state == .ready, model.index.hasUnpinnedItems else { return }
+        clearing = true
+        Task {
+            defer { clearing = false }
+            guard await confirmClearHistory() else { return }
+            do { try await model.clearUnpinned() }
+            catch { NSSound.beep() }
+        }
+    }
+    private func confirmClearHistory() async -> Bool {
+        await alerts.show(
+            title: String(localized: "Clear history?", comment: "Clear unpinned history confirmation title"),
+            message: String(localized: "Unpinned items will be removed. Your pinned items will be kept.", comment: "Clear history confirmation explanation"),
+            actions: [
+                .init(choice: .confirm, title: String(localized: "Clear History", comment: "Confirm clearing unpinned history"), destructive: true),
+                .init(choice: .cancel, title: String(localized: "Cancel", comment: "Cancel clearing history"))
+            ]
+        ) == .confirm
     }
     @objc private func grantAccessibility() { PasteEngine.prompt() }
     @objc private func showHistoryFailure() { showFailure() }

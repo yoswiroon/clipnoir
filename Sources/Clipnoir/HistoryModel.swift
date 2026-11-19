@@ -13,6 +13,8 @@ extension HistoryStoreError {
         case .invalidItem: "invalidItem"
         case .itemTooLarge: "itemTooLarge"
         case .itemNotFound: "itemNotFound"
+        case .pinLimit: "pinLimit"
+        case .invalidPinMove: "invalidPinMove"
         case .corruptRow: "corruptRow"
         case .closed: "closed"
         case .sqlite: "sqlite"
@@ -34,6 +36,8 @@ final class HistoryModel {
     private var directory: URL?
     private var keys: (any DataKeyProvider)?
     private var busy = false
+    private var writing = false
+    private var waitingWriters: [CheckedContinuation<Void, Never>] = []
     var failure: HistoryFailure? {
         if case .failed(let error) = state { return HistoryFailure(error) }
         return nil
@@ -60,7 +64,9 @@ final class HistoryModel {
             }.value
             store = opened
             let loaded = try await opened.loadIndex()
-            let prepared = await Task.detached { HistoryIndex(entries: loaded.entries) }.value
+            let prepared = await Task.detached {
+                HistoryIndex(entries: loaded.entries, unindexedUnpinnedIDs: loaded.unindexedUnpinnedIDs)
+            }.value
             index = prepared; state = .ready
             logger.info("history entries=\(loaded.entries.count, privacy: .public) undecryptable=\(loaded.undecryptableCount, privacy: .public)")
             onChange?()
@@ -85,6 +91,8 @@ final class HistoryModel {
         }
     }
     func add(_ item: NewItem) async {
+        await beginWrite()
+        defer { endWrite() }
         guard state == .ready, let store else { return }
         do {
             let result = try await store.add(item, now: item.createdAt)
@@ -95,7 +103,7 @@ final class HistoryModel {
             switch failure {
             case .keyMissing, .keyUnusable, .keyMismatch, .unsupportedSchema, .closed:
                 fail(failure)
-            case .invalidItem, .itemTooLarge, .sqlite, .io, .corruptRow, .itemNotFound:
+            case .invalidItem, .itemTooLarge, .sqlite, .io, .corruptRow, .itemNotFound, .pinLimit, .invalidPinMove:
                 logger.error("history item_skipped error=\(failure.caseName, privacy: .public)")
             }
         }
@@ -116,9 +124,62 @@ final class HistoryModel {
         return try await store.content(of: id)
     }
     func markUsed(_ id: ItemID) async {
-        guard let store else { return }
-        do { index.update(try await store.markUsed(id, now: Date())); onChange?() }
-        catch { logger.error("markUsed error=\((error as? HistoryStoreError)?.caseName ?? "io", privacy: .public)") }
+        let now = Date()
+        try? await edit { store in
+            self.index.update(try await store.markUsed(id, now: now))
+        }
+    }
+    func pin(_ id: ItemID) async throws {
+        try await edit { store in self.index.update(try await store.setPinned(id, true)) }
+    }
+    func unpin(_ id: ItemID) async throws {
+        try await edit { store in self.index.update(try await store.setPinned(id, false)) }
+    }
+    func togglePin(_ id: ItemID) async throws {
+        try await edit { store in
+            guard let entry = self.index.entry(for: id) else { throw HistoryStoreError.itemNotFound }
+            self.index.update(try await store.setPinned(id, !entry.isPinned))
+        }
+    }
+    func movePin(_ id: ItemID, to index: Int) async throws {
+        try await edit { store in self.index.update(try await store.movePin(id, to: index)) }
+    }
+    func setLabel(_ id: ItemID, label: String?) async throws {
+        try await edit { store in self.index.update(try await store.setLabel(id, label: label)) }
+    }
+    func delete(_ id: ItemID) async throws {
+        try await edit { store in
+            try await store.delete(id)
+            self.index.remove([id])
+        }
+    }
+    func clearUnpinned() async throws {
+        try await edit { store in self.index.remove(try await store.clearUnpinned()) }
+    }
+    private func edit(_ change: (HistoryStore) async throws -> Void) async throws {
+        await beginWrite()
+        defer { endWrite() }
+        do {
+            guard state == .ready, let store else { throw HistoryStoreError.closed }
+            try await change(store)
+            onChange?()
+        } catch {
+            let failure = error as? HistoryStoreError ?? .io(operation: "history", code: 0)
+            logger.error("history edit error=\(failure.caseName, privacy: .public)")
+            throw failure
+        }
+    }
+    // Keep store writes and their index updates in the same order across actor hops.
+    private func beginWrite() async {
+        if writing {
+            await withCheckedContinuation { waitingWriters.append($0) }
+        } else {
+            writing = true
+        }
+    }
+    private func endWrite() {
+        if waitingWriters.isEmpty { writing = false }
+        else { waitingWriters.removeFirst().resume() }
     }
     private func fail(_ error: any Error) {
         let failure = error as? HistoryStoreError ?? .io(operation: "history", code: 0)

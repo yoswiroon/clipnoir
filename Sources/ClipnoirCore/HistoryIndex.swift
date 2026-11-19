@@ -21,7 +21,7 @@ public struct SearchResults: Sendable {
 }
 public struct HistoryIndex: Sendable {
     private struct IndexedEntry: Sendable {
-        let entry: IndexEntry
+        var entry: IndexEntry
         let searchKey: [UInt8]
 
         init(_ entry: IndexEntry) {
@@ -34,13 +34,15 @@ public struct HistoryIndex: Sendable {
         }
     }
     private var entries: [ItemID: IndexedEntry]
+    private var unindexedUnpinnedIDs: Set<ItemID>
 
     private static func fold(_ text: String) -> String {
         text.folding(options: [.caseInsensitive], locale: nil).precomposedStringWithCanonicalMapping
     }
 
-    public init(entries: [IndexEntry] = []) {
+    public init(entries: [IndexEntry] = [], unindexedUnpinnedIDs: Set<ItemID> = []) {
         self.entries = [:]
+        self.unindexedUnpinnedIDs = unindexedUnpinnedIDs
         self.entries.reserveCapacity(entries.count)
         for entry in entries { update(entry) }
     }
@@ -50,8 +52,32 @@ public struct HistoryIndex: Sendable {
     }
     /// Supply the complete entry (including searchText), e.g. from HistoryStore.
     /// Search results omit raw searchText and cannot reconstruct it for an update.
-    public mutating func update(_ entry: IndexEntry) { entries[entry.id] = IndexedEntry(entry) }
-    public mutating func remove(_ ids: [ItemID]) { for id in ids { entries.removeValue(forKey: id) } }
+    public mutating func update(_ entry: IndexEntry) {
+        unindexedUnpinnedIDs.remove(entry.id)
+        let previous = entries.updateValue(IndexedEntry(entry), forKey: entry.id)
+        if !entry.isPinned, let order = previous?.entry.pinOrder { closePinGaps([order]) }
+    }
+    public mutating func update(_ changed: [IndexEntry]) {
+        for entry in changed { update(entry) }
+    }
+    public mutating func remove(_ ids: [ItemID]) {
+        unindexedUnpinnedIDs.subtract(ids)
+        var removedOrders: [Int] = []
+        for id in ids {
+            if let order = entries.removeValue(forKey: id)?.entry.pinOrder { removedOrders.append(order) }
+        }
+        closePinGaps(removedOrders)
+    }
+    private mutating func closePinGaps(_ removedOrders: [Int]) {
+        guard !removedOrders.isEmpty else { return }
+        for id in entries.keys {
+            guard let order = entries[id]?.entry.pinOrder else { continue }
+            let shift = removedOrders.count { $0 < order }
+            if shift > 0 { entries[id]?.entry.pinOrder = order - shift }
+        }
+    }
+    public func entry(for id: ItemID) -> IndexEntry? { entries[id]?.entry }
+    public var hasUnpinnedItems: Bool { !unindexedUnpinnedIDs.isEmpty || entries.values.contains { !$0.entry.isPinned } }
     public func results(query: String = "", filter: TypeFilter = .all) -> SearchResults {
         let needle = Array(Self.fold(query.trimmingCharacters(in: .whitespacesAndNewlines)).utf8)
         // NUL is the field boundary. Reject it in queries so even a supplied separator

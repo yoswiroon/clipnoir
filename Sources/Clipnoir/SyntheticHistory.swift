@@ -65,6 +65,20 @@ enum SyntheticHistory {
                 sourceApp: SourceApp(bundleID: app.0, name: app.1), createdAt: date)
             if case .record(let item) = CapturePolicy.decide(snapshot, state: CaptureState()).decision { _ = try await store.add(item, now: date) }
         }
+        let labelled = [
+            (label: "ที่อยู่ส่งของ", text: "99/1 ถ.สุขุมวิท คลองเตย กรุงเทพฯ 10110", hoursAgo: 3, pinned: true),
+            (label: "Zoom ID ทีม", text: "812 4471 0093", hoursAgo: 2, pinned: true),
+            (label: "Agenda", text: "Design review at 2 pm", hoursAgo: 0.1, pinned: false)
+        ]
+        for fixture in labelled {
+            let date = Date().addingTimeInterval(-fixture.hoursAgo * 3600)
+            let item = NewItem(kind: .text, sourceApp: SourceApp(bundleID: "com.apple.Notes", name: "Notes"),
+                representations: [.init(type: CapturePolicy.plainType, data: Data(fixture.text.utf8))],
+                preview: fixture.text, searchText: fixture.text, charCount: fixture.text.count, createdAt: date)
+            let added = try await store.add(item, now: date)
+            _ = try await store.setLabel(added.entry.id, label: fixture.label)
+            if !fixture.pinned { _ = try await store.setPinned(added.entry.id, false) }
+        }
         for (n, dimensions) in [(640, 480), (1440, 900)].enumerated() {
             guard let context = CGContext(data: nil, width: dimensions.0, height: dimensions.1, bitsPerComponent: 8,
                 bytesPerRow: dimensions.0 * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw HistoryStoreError.invalidItem }

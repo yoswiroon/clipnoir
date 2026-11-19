@@ -80,6 +80,7 @@ public struct AddResult: Sendable {
 public struct IndexLoadResult: Sendable {
     public let entries: [IndexEntry]
     public let undecryptableCount: Int
+    public let unindexedUnpinnedIDs: Set<ItemID>
 }
 public struct StoreStats: Sendable, Equatable {
     public let itemCount: Int

@@ -134,9 +134,7 @@ import Testing
     let f = try StoreFixture(); defer { f.clean() }
     let store = try f.open(limits: StoreLimits(maxUnpinnedItems: 2, maxTotalBytes: 100))
     let pinned = try await store.add(item("pin", kind: .image), now: date(0))
-    try f.sql { db in
-        try db.transaction { try db.execute("UPDATE items SET is_pinned = 1, pin_order = 0 WHERE id = ?", [.text(pinned.entry.id.uuidString.lowercased())], operation: "test") }
-    }
+    _ = try await store.setPinned(pinned.entry.id, true)
     let first = try await store.add(item("first", created: 1), now: date(1))
     let second = try await store.add(item("second", created: 2), now: date(1))
     let third = try await store.add(item("third"), now: date(3))
@@ -173,10 +171,15 @@ import Testing
     let loaded = try await store.loadIndex()
     expectSafe(loaded.undecryptableCount == 1)
     expectSafe(loaded.entries.count == 2)
+    expectSafe(loaded.unindexedUnpinnedIDs == [first.entry.id])
+    var index = HistoryIndex(unindexedUnpinnedIDs: loaded.unindexedUnpinnedIDs)
+    expectSafe(index.hasUnpinnedItems)
     let blob = try #require(f.blobs().first)
     var data = try Data(contentsOf: blob); data[data.count / 2] ^= 1
     try data.write(to: blob)
     await #expect(throws: (any Error).self) { _ = try await store.content(of: image.entry.id) }
+    index.remove(try await store.clearUnpinned())
+    expectSafe(!index.hasUnpinnedItems)
     try await store.close()
 }
 
@@ -185,8 +188,10 @@ import Testing
     let store = try f.open()
     let ascii = "unique-at-rest-\(UUID().uuidString)"
     let thai = "ทดสอบความลับกิ้\(UUID().uuidString)"
+    let label = "ป้ายตัวอย่าง-\(UUID().uuidString)"
     let types = ["public.utf8-plain-text", "public.png"]
-    _ = try await store.add(item(ascii + thai, type: types[0]), now: date(1))
+    let labelled = try await store.add(item(ascii + thai, type: types[0]), now: date(1))
+    _ = try await store.setLabel(labelled.entry.id, label: label)
     _ = try await store.add(item(String(repeating: ascii + thai, count: 1_000), type: types[0]), now: date(2))
     let secret = try await store.add(item(thai, secret: true), now: date(3))
     _ = try await store.add(item(ascii, kind: .image, type: types[1]), now: date(4))
@@ -194,7 +199,7 @@ import Testing
     func scan() throws {
         for file in try f.files() {
             let data = try Data(contentsOf: file)
-            for marker in [ascii, thai] + types {
+            for marker in [ascii, thai, label] + types {
                 let absentUTF8 = data.range(of: Data(marker.utf8)) == nil
                 let absentUTF16 = data.range(of: marker.data(using: .utf16LittleEndian)!) == nil
                 expectSafe(absentUTF8)
@@ -240,23 +245,14 @@ import Testing
     input.secretSource = .manual
     input.expiresAt = date(100)
     let added = try await store.add(input, now: date(2))
-    guard let key = try f.keys.existingKey() else { throw HistoryStoreError.keyMissing }
-    let cipher = try ItemCipher(key: key)
     let label = "private-label-fixture"
-    let sealed = try cipher.seal(Data(label.utf8), itemID: added.entry.id, field: "label")
-    // Pin/label actions remain M2; seed their persisted columns directly for round-trip coverage.
-    try f.sql { db in
-        try db.transaction {
-            try db.execute("UPDATE items SET label_sealed = ?, is_pinned = 1, pin_order = 7 WHERE id = ?",
-                [.blob(sealed), .text(added.entry.id.uuidString.lowercased())], operation: "test")
-        }
-    }
+    _ = try await store.setLabel(added.entry.id, label: label)
     let before = try await store.loadIndex()
     expectSafe(before.entries.first?.label == label)
     expectSafe(before.entries.first?.secretSource == .manual)
     expectSafe(before.entries.first?.expiresAt == date(100))
     expectSafe(before.entries.first?.sourceApp == input.sourceApp)
-    expectSafe(before.entries.first?.pinOrder == 7)
+    expectSafe(before.entries.first?.pinOrder == 0)
     try await store.close()
     let reopened = try f.open()
     let after = try await reopened.loadIndex()

@@ -151,8 +151,17 @@ public actor HistoryStore {
         return entry
     }
     public func loadIndex() throws -> IndexLoadResult {
-        let rows: [IndexEntry?] = try db.query("SELECT \(Self.columns) FROM items ORDER BY id", operation: "loadIndex") { row in try? decode(row) }
-        return IndexLoadResult(entries: rows.compactMap { $0 }, undecryptableCount: rows.filter { $0 == nil }.count)
+        var unindexedUnpinnedIDs = Set<ItemID>()
+        let rows: [IndexEntry?] = try db.query("SELECT \(Self.columns) FROM items ORDER BY id", operation: "loadIndex") { row in
+            if let entry = try? decode(row) { return entry }
+            if SQLiteDatabase.int(row, 6) == 0, let raw = SQLiteDatabase.text(row, 0), let id = ItemID(uuidString: raw) {
+                unindexedUnpinnedIDs.insert(id)
+            }
+            return nil
+        }
+        let entries = rows.compactMap { $0 }
+        return IndexLoadResult(entries: entries, undecryptableCount: rows.count - entries.count,
+                               unindexedUnpinnedIDs: unindexedUnpinnedIDs)
     }
     public func stats() throws -> StoreStats {
         try db.query("SELECT count(*), coalesce(sum(is_pinned), 0), coalesce(sum(byte_size), 0) FROM items", operation: "stats") {
@@ -181,6 +190,71 @@ public actor HistoryStore {
             return try entry(id)
         }
     }
+    public func setPinned(_ id: ItemID, _ pinned: Bool) throws -> IndexEntry {
+        try db.transaction {
+            let current = try entry(id)
+            guard current.isPinned != pinned else { return current }
+            if pinned {
+                try appendPin(current)
+            } else {
+                try db.execute("UPDATE items SET is_pinned = 0, pin_order = NULL WHERE id = ?",
+                    [.text(id.uuidString.lowercased())], operation: "unpin")
+                try closePinGap(after: current.pinOrder)
+            }
+            return try entry(id)
+        }
+    }
+    private func appendPin(_ entry: IndexEntry) throws {
+        let (bytes, nextOrder) = try db.query("""
+            SELECT coalesce(sum(byte_size), 0), coalesce(max(pin_order), -1) + 1
+            FROM items WHERE is_pinned = 1
+            """, operation: "pinCapacity") { (SQLiteDatabase.int($0, 0), SQLiteDatabase.int($0, 1)) }.first!
+        guard entry.byteSize <= limits.maxTotalBytes - bytes else { throw HistoryStoreError.pinLimit }
+        try db.execute("UPDATE items SET is_pinned = 1, pin_order = ? WHERE id = ?",
+            [.integer(nextOrder), .text(entry.id.uuidString.lowercased())], operation: "pin")
+    }
+    private func closePinGap(after order: Int?) throws {
+        guard let order else { return }
+        try db.execute("UPDATE items SET pin_order = pin_order - 1 WHERE is_pinned = 1 AND pin_order > ?",
+            [.integer(order)], operation: "renumberPins")
+    }
+    /// Move to a zero-based position in the complete Pinned section.
+    public func movePin(_ id: ItemID, to index: Int) throws -> [IndexEntry] {
+        try db.transaction {
+            var pins = try db.query("""
+                SELECT \(Self.columns) FROM items WHERE is_pinned = 1 ORDER BY pin_order, id
+                """, operation: "loadPins", row: decode)
+            guard pins.indices.contains(index), let source = pins.firstIndex(where: { $0.id == id }) else {
+                throw HistoryStoreError.invalidPinMove
+            }
+            let moved = pins.remove(at: source)
+            pins.insert(moved, at: index)
+            for position in pins.indices where pins[position].pinOrder != position {
+                pins[position].pinOrder = position
+                try db.execute("UPDATE items SET pin_order = ? WHERE id = ?",
+                    [.integer(position), .text(pins[position].id.uuidString.lowercased())], operation: "movePin")
+            }
+            return pins
+        }
+    }
+    public func setLabel(_ id: ItemID, label: String?) throws -> IndexEntry {
+        let trimmed = label?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let singleLine = String(trimmed.prefix(100).map { $0.isNewline ? " " : $0 })
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return try db.transaction {
+            let current = try entry(id)
+            let sealed: SQLiteDatabase.Value
+            if singleLine.isEmpty {
+                sealed = .null
+            } else {
+                if !current.isPinned { try appendPin(current) }
+                sealed = .blob(try cipher.seal(Data(singleLine.utf8), itemID: id, field: "label"))
+            }
+            try db.execute("UPDATE items SET label_sealed = ? WHERE id = ?",
+                [sealed, .text(id.uuidString.lowercased())], operation: "setLabel")
+            return try entry(id)
+        }
+    }
     private func blobURL(_ id: ItemID, _ ordinal: Int) -> URL {
         directory.appendingPathComponent("blobs", isDirectory: true).appendingPathComponent(cipher.blobName(itemID: id, ordinal: ordinal))
     }
@@ -196,15 +270,38 @@ public actor HistoryStore {
     }
     public func delete(_ id: ItemID) throws {
         let urls = try db.transaction {
+            let key: SQLiteDatabase.Value = .text(id.uuidString.lowercased())
+            let order = try db.query("SELECT pin_order FROM items WHERE id = ? AND is_pinned = 1",
+                [key], operation: "delete") { SQLiteDatabase.optionalInt($0, 0) }.first ?? nil
             let urls = try blobURLs(id)
-            try db.execute("DELETE FROM items WHERE id = ?", [.text(id.uuidString.lowercased())], operation: "delete")
+            try db.execute("DELETE FROM items WHERE id = ?", [key], operation: "delete")
+            try closePinGap(after: order)
             return urls
         }
-        try removeBlobs(urls)
+        cleanUpCommittedBlobs(urls)
+    }
+    public func clearUnpinned() throws -> [ItemID] {
+        let (ids, urls) = try db.transaction {
+            let ids = try db.query("SELECT id FROM items WHERE is_pinned = 0 ORDER BY id", operation: "clearUnpinned") { row in
+                guard let raw = SQLiteDatabase.text(row, 0), let id = UUID(uuidString: raw) else { throw HistoryStoreError.corruptRow }
+                return id
+            }
+            let urls = try ids.flatMap { try blobURLs($0) }
+            try db.execute("DELETE FROM items WHERE is_pinned = 0", operation: "clearUnpinned")
+            return (ids, urls)
+        }
+        cleanUpCommittedBlobs(urls)
+        return ids
+    }
+    private func cleanUpCommittedBlobs(_ urls: [URL]) {
+        // Unlink only after commit so rollback never restores a reference to a missing blob.
+        // An interrupted unlink leaves only ciphertext. Opening the store retries orphan cleanup.
+        for url in urls { try? removeBlobs([url]) }
     }
     public func content(of id: ItemID) throws -> [Representation] {
+        try Task.checkCancellation()
         // The write reservation prevents other connections deleting blobs during this read.
-        try db.transaction {
+        return try db.transaction {
             let exists = try db.query("SELECT 1 FROM items WHERE id = ?", [.text(id.uuidString.lowercased())], operation: "content") { _ in true }
             guard !exists.isEmpty else { throw HistoryStoreError.itemNotFound }
             return try db.query("SELECT ordinal, type_sealed, storage, data_sealed, byte_size FROM representations WHERE item_id = ? ORDER BY ordinal",
@@ -273,8 +370,7 @@ public actor HistoryStore {
             try? removeBlobs(written)
             throw error
         }
-        // If cleanup fails, the committed result remains valid; open retries orphan cleanup.
-        try? removeBlobs(removed)
+        cleanUpCommittedBlobs(removed)
         return result
     }
     private func writeBlob(_ data: Data, to url: URL) throws {

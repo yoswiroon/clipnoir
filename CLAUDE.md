@@ -13,10 +13,10 @@ Engineering rules shared with every agent are in **`AGENTS.md`** — read it. **
 ### Loop per task
 1. Write a brief to `.handoff/<id>.md` (gitignored): goal, SPEC sections, scope / out of scope, acceptance checks, report format.
 2. Run in the background:
-   `codex exec -m gpt-6-astra -C <repo> -s workspace-write --json -o <scratchpad>/codex/<id>.last.md - < .handoff/<id>.md > <scratchpad>/codex/<id>.events.jsonl`
+   `codex exec -m gpt-6.2-sol -c model_reasoning_effort='"high"' -C <repo> -s workspace-write --json -o <scratchpad>/codex/<id>.last.md - < .handoff/<id>.md > <scratchpad>/codex/<id>.events.jsonl`
    Keep the `thread_id` from the first event.
 3. Review: `git diff`, build, `make test`, check against SPEC and AGENTS.md rules; run what Codex couldn't (signing, GUI, permissions).
-4. Send fixes from the repo dir with `codex exec resume <thread_id> -m gpt-6-astra -c sandbox_mode='"workspace-write"' --json -o <scratchpad>/codex/<id>-rN.last.md - < .handoff/<id>-rN.md` until it passes, then commit and report to the user in Thai.
+4. Send fixes from the repo dir with `codex exec resume <thread_id> -m gpt-6.2-sol -c model_reasoning_effort='"high"' -c sandbox_mode='"workspace-write"' --json -o <scratchpad>/codex/<id>-rN.last.md - < .handoff/<id>-rN.md` until it passes, then commit and report to the user in Thai.
 
 ## Environment
-macOS 26, Command Line Tools only (no Xcode), Swift 6, Swift Testing (no XCTest). Codex CLI 0.169 with skills `impeccable`, `logo-design`, `diagram-design`. **Codex model: `gpt-6-astra`** (user's choice; always pass `-m`, the global Codex config is left untouched because other projects share it).
+macOS 26, Command Line Tools only (no Xcode), Swift 6, Swift Testing (no XCTest). Codex CLI 0.169 with skills `impeccable`, `logo-design`, `diagram-design`. **Codex model: `gpt-6.2-sol` at reasoning effort `high`** (user's choice, 2026-11-18; earlier tasks used `gpt-6-astra`). Always pass `-m` and `-c model_reasoning_effort`; the global Codex config is left untouched because other projects share it.

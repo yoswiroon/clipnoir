@@ -510,7 +510,7 @@ The first-run window takes the panel radius (16 pt), its title bar following the
 
 ### List Row
 - **Default:** 32 pt, transparent, 8 pt radius; app icon, optional semibold label (max ~55 % of the row), content, relative time.
-- **Selected:** filled native selection in the system accent, text and icons switch to the selection ink. There is no hover state; selection follows the keyboard.
+- **Selected:** filled native selection in the system accent, text and icons switch to the selection ink. There is no separate hover state. Selection follows the keyboard, and it also follows the pointer when the mouse actually moves: the row under the pointer becomes the selected row. The preview therefore always shows what Return or a click will paste.
 
 ### Frost (signature)
 The frost replaces content for secrets and, in share mode, for every text preview.
