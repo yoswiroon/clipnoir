@@ -4,8 +4,10 @@ public struct PastePlan: Sendable, Equatable {
     public enum Mode: Sendable { case normal, plainText }
     public enum Failure: Error { case missingRepresentation, invalidFiles }
     public let items: [[Representation]]
+    public let isSecret: Bool
 
-    public init(kind: ClipKind, representations: [Representation], mode: Mode) throws {
+    public init(kind: ClipKind, representations: [Representation], mode: Mode, isSecret: Bool = false) throws {
+        self.isSecret = isSecret
         func representation(_ type: String) throws -> Representation {
             guard let rep = representations.first(where: { $0.type == type }) else { throw Failure.missingRepresentation }
             return rep
@@ -24,8 +26,9 @@ public struct PastePlan: Sendable, Equatable {
                 result = urls.map { [Representation(type: "public.file-url", data: Data($0.absoluteString.utf8))] }
             }
         }
-        result[0].removeAll { $0.type == CaptureMarkers.origin }
+        result[0].removeAll { $0.type == CaptureMarkers.origin || CaptureMarkers.concealed.contains($0.type) }
         result[0].append(Representation(type: CaptureMarkers.origin, data: Data()))
+        if isSecret { result[0].append(Representation(type: CaptureMarkers.concealedType, data: Data())) }
         items = result
     }
     public static func fileURLs(_ data: Data) throws -> [URL] {

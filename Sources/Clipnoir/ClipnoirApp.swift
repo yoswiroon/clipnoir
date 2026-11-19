@@ -66,13 +66,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let count = benchmarkCount
         DispatchQueue.main.async { [self] in
             var forceUntrusted = false
+            var revealWithoutAuth = false
             if case .dataDirectory(_, let options) = command {
                 forceUntrusted = options.forceUntrusted
+                revealWithoutAuth = options.revealWithoutAuth
                 if let appearance = options.appearance {
                     NSApp.appearance = NSAppearance(named: appearance == "dark" ? .darkAqua : .aqua)
                 }
             }
-            let prepared = ClipboardPanel(model: historyModel, forceUntrusted: forceUntrusted) { [weak self] in self?.pasteboardWatcher?.checkNow() }
+            let prepared = ClipboardPanel(model: historyModel, forceUntrusted: forceUntrusted, revealWithoutAuth: revealWithoutAuth) {
+                [weak self] in self?.pasteboardWatcher?.checkNow()
+            }
             prepared.prepareOffscreen()
             panel = prepared
             if let count { Task { await benchmark(count: count) } }

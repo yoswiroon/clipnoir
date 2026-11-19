@@ -11,7 +11,10 @@ enum DevCommands {
         case "--seed-synthetic" where args.count == 2: return .seed(URL(fileURLWithPath: args[1], isDirectory: true))
         case "--data-dir" where args.count >= 2:
             if !args[1].isEmpty, !args[1].hasPrefix("--"), let options = PanelDevOptions.parse(Array(args.dropFirst(2))) {
-                return .dataDirectory(URL(fileURLWithPath: args[1], isDirectory: true), options: options)
+                let directory = URL(fileURLWithPath: args[1], isDirectory: true)
+                if !options.revealWithoutAuth || !isRealHistoryDirectory(directory) {
+                    return .dataDirectory(directory, options: options)
+                }
             }
         case "--history-stats" where args.count == 1: return .historyStats
         case "--check-ax" where args.count == 1: return .checkAX
@@ -27,9 +30,16 @@ enum DevCommands {
             if ["none", "readonly"].contains(args[1]) { return .capture(args[1]) }
         default: break
         }
-        let usage = "Usage: Clipnoir [--data-dir <path> [--key-fixture missing|wrong] [--show-panel [--panel-query <text>] [--panel-select <n>] [--appearance light|dark] [--force-untrusted]] | --seed-synthetic <path> | --history-stats | --check-ax | --paste-test | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-panel N]\n"
+        let usage = "Usage: Clipnoir [--data-dir <path> [--key-fixture missing|wrong] [--reveal-without-auth] [--show-panel [--panel-query <text>] [--panel-select <n>] [--appearance light|dark] [--force-untrusted]] | --seed-synthetic <path> | --history-stats | --check-ax | --paste-test | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-panel N]\n"
         FileHandle.standardError.write(Data(usage.utf8))
         exit(2)
+    }
+    private static func isRealHistoryDirectory(_ directory: URL) -> Bool {
+        let real = HistoryStore.defaultDirectory().resolvingSymlinksInPath()
+        let databaseName = "clipnoir.sqlite"
+        return directory.standardizedFileURL.resolvingSymlinksInPath().path == real.path ||
+            directory.appendingPathComponent(databaseName).resolvingSymlinksInPath().path ==
+            real.appendingPathComponent(databaseName).resolvingSymlinksInPath().path
     }
     private static func historyStats() async -> Int32 {
         await Task.detached {

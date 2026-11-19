@@ -79,6 +79,24 @@ enum SyntheticHistory {
             _ = try await store.setLabel(added.entry.id, label: fixture.label)
             if !fixture.pinned { _ = try await store.setPinned(added.entry.id, false) }
         }
+        let secretFixtures: [(length: Int, minutesAgo: Double, app: SourceApp, source: SecretSource, label: String?)] = [
+            (40, 5, SourceApp(bundleID: "com.apple.Terminal", name: "Terminal"), .pattern, "AWS staging"),
+            (16, 31, SourceApp(bundleID: "com.1password.1password", name: "1Password"), .concealed, nil)
+        ]
+        for fixture in secretFixtures {
+            let text = "DEMO-ONLY-" + String(repeating: "0", count: fixture.length - 10)
+            let date = Date().addingTimeInterval(-fixture.minutesAgo * 60)
+            let expiry = date.addingTimeInterval(TimeInterval(SecretSettings.defaultExpirySeconds))
+            let item = NewItem(kind: .text, sourceApp: fixture.app,
+                representations: [.init(type: CapturePolicy.plainType, data: Data(text.utf8))],
+                preview: "", searchText: "", charCount: text.count, createdAt: date,
+                isSecret: true, secretSource: fixture.source, expiresAt: expiry)
+            let added = try await store.add(item, now: date)
+            if let label = fixture.label {
+                _ = try await store.setLabel(added.entry.id, label: label)
+                _ = try await store.setPinned(added.entry.id, false, now: date)
+            }
+        }
         for (n, dimensions) in [(640, 480), (1440, 900)].enumerated() {
             guard let context = CGContext(data: nil, width: dimensions.0, height: dimensions.1, bitsPerComponent: 8,
                 bytesPerRow: dimensions.0 * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw HistoryStoreError.invalidItem }
@@ -90,7 +108,10 @@ enum SyntheticHistory {
             let date = Date().addingTimeInterval(-Double(1200 + n * 600))
             let snapshot = PasteboardSnapshot(changeCount: n, representations: [.init(type: "public.png", data: data as Data)],
                 sourceApp: SourceApp(bundleID: "com.apple.Safari", name: "Safari"), createdAt: date)
-            if case .record(let item) = CapturePolicy.decide(snapshot, state: CaptureState()).decision { _ = try await store.add(item, now: date) }
+            if case .record(let item) = CapturePolicy.decide(snapshot, state: CaptureState()).decision {
+                let added = try await store.add(item, now: date)
+                if n == 1 { _ = try await store.setSecret(added.entry.id, true, now: date) }
+            }
         }
         for (index, paths) in [["/etc/hosts"], ["/etc/hosts", "/etc/shells"]].enumerated() {
             let date = Date().addingTimeInterval(-Double((index + 1) * 3600))

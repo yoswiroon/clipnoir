@@ -8,6 +8,7 @@ struct PanelDevOptions: Equatable, Sendable {
     var selection: Int?
     var appearance: String?
     var forceUntrusted = false
+    var revealWithoutAuth = false
 
     static func parse(_ arguments: [String]) -> Self? {
         var result = Self()
@@ -20,6 +21,7 @@ struct PanelDevOptions: Equatable, Sendable {
             switch flag {
             case "--show-panel": result.show = true
             case "--force-untrusted": result.forceUntrusted = true
+            case "--reveal-without-auth": result.revealWithoutAuth = true
             case "--panel-query", "--panel-select", "--appearance", "--key-fixture":
                 guard index < arguments.count, !arguments[index].hasPrefix("--") else { return nil }
                 let value = arguments[index]; index += 1
@@ -39,7 +41,7 @@ struct PanelDevOptions: Equatable, Sendable {
             }
         }
         // State overrides belong to the explicit one-shot screenshot launch.
-        guard result.show || seen.subtracting(["--key-fixture"]).isEmpty else { return nil }
+        guard result.show || seen.subtracting(["--key-fixture", "--reveal-without-auth"]).isEmpty else { return nil }
         return result
     }
 }

@@ -29,11 +29,13 @@ public struct NewItem: Sendable {
     public var isSecret: Bool
     public var secretSource: SecretSource?
     public var expiresAt: Date?
+    public var fileCount: Int?
     public init(kind: ClipKind, sourceApp: SourceApp = SourceApp(), representations: [Representation],
                 preview: String, searchText: String, charCount: Int, createdAt: Date,
-                isSecret: Bool = false, secretSource: SecretSource? = nil, expiresAt: Date? = nil) {
+                isSecret: Bool = false, secretSource: SecretSource? = nil, expiresAt: Date? = nil, fileCount: Int? = nil) {
         self.kind = kind; self.sourceApp = sourceApp; self.representations = representations
-        self.preview = preview; self.searchText = searchText; self.charCount = charCount
+        self.preview = isSecret ? "" : preview; self.searchText = isSecret ? "" : searchText
+        self.charCount = charCount; self.fileCount = fileCount
         self.createdAt = createdAt; self.isSecret = isSecret; self.secretSource = secretSource; self.expiresAt = expiresAt
     }
 }
@@ -50,6 +52,7 @@ public struct IndexEntry: Sendable, Equatable {
     public var expiresAt: Date?
     public var byteSize: Int
     public var charCount: Int
+    public var fileCount: Int?
     public var label: String?
     public var preview: String
     /// Populated by HistoryStore; entries returned by HistoryIndex carry an empty
@@ -58,11 +61,12 @@ public struct IndexEntry: Sendable, Equatable {
     public init(id: ItemID, kind: ClipKind, createdAt: Date, lastUsedAt: Date,
                 sourceApp: SourceApp = SourceApp(), isPinned: Bool = false, pinOrder: Int? = nil,
                 isSecret: Bool = false, secretSource: SecretSource? = nil, expiresAt: Date? = nil,
-                byteSize: Int, charCount: Int, label: String? = nil, preview: String, searchText: String) {
+                byteSize: Int, charCount: Int, label: String? = nil, preview: String, searchText: String, fileCount: Int? = nil) {
         self.id = id; self.kind = kind; self.createdAt = createdAt; self.lastUsedAt = lastUsedAt
         self.sourceApp = sourceApp; self.isPinned = isPinned; self.pinOrder = pinOrder
         self.isSecret = isSecret; self.secretSource = secretSource; self.expiresAt = expiresAt
         self.byteSize = byteSize; self.charCount = charCount; self.label = label
+        self.fileCount = fileCount
         self.preview = preview; self.searchText = searchText
     }
 }

@@ -60,6 +60,9 @@ private extension ClipKind {
     for query in ["กา", "ก้า", "cafe", "hidden-preview", "hidden-content"] {
         expectSafe(index.results(query: query).history.isEmpty)
     }
+    expectSafe(index.entry(for: secret.id)?.preview.isEmpty == true)
+    expectSafe(index.entry(for: secret.id)?.searchText.isEmpty == true)
+    expectSafe(index.results(filter: .secrets).history.map(\.id) == [secret.id])
     for query in ["server", "VAULT"] {
         expectSafe(index.results(query: query).history.map(\.id) == [secret.id])
     }

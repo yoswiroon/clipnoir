@@ -6,10 +6,18 @@ final class HistoryRow: NSTableCellView {
     let contentLabel = MatchLabel()
     let timeLabel = CenteredLabel(labelWithString: "")
     let appIconView = NSImageView()
+    private let content = NSView()
     private var rowLabel: CenteredLabel?
     private var labelLayoutGuide: NSLayoutGuide?
     private var withoutLabel: NSLayoutConstraint!
     private var afterLabel: NSLayoutConstraint?
+    private var frost: FrostView?
+    private var maskWidth: NSLayoutConstraint?
+    private var revealHairline: RevealHairline?
+    private(set) var representedID: ItemID?
+    private var maskLabel: String?
+    private var selectionInk = false
+    private var editingLabel = false
     var sourceIcon: NSImage? {
         didSet {
             if oldValue !== sourceIcon { appIconView.image = sourceIcon }
@@ -17,11 +25,15 @@ final class HistoryRow: NSTableCellView {
     }
     override init(frame: NSRect) {
         super.init(frame: frame)
-        for view in [appIconView, contentLabel, timeLabel] {
+        for view in [appIconView, content, timeLabel] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
-        withoutLabel = contentLabel.leadingAnchor.constraint(equalTo: appIconView.trailingAnchor, constant: 8)
+        // The cell sizes this slot. Its children share the same clipped content area during the wipe.
+        content.clipsToBounds = true
+        contentLabel.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(contentLabel)
+        withoutLabel = content.leadingAnchor.constraint(equalTo: appIconView.trailingAnchor, constant: 8)
         timeLabel.font = .systemFont(ofSize: 11)
         timeLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
         timeLabel.setContentHuggingPriority(.required, for: .horizontal)
@@ -31,15 +43,90 @@ final class HistoryRow: NSTableCellView {
             appIconView.widthAnchor.constraint(equalToConstant: 16),
             appIconView.heightAnchor.constraint(equalToConstant: 16),
             withoutLabel,
-            contentLabel.trailingAnchor.constraint(equalTo: timeLabel.leadingAnchor, constant: -8),
-            contentLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
-            contentLabel.heightAnchor.constraint(equalToConstant: 28),
+            content.trailingAnchor.constraint(equalTo: timeLabel.leadingAnchor, constant: -8),
+            content.centerYAnchor.constraint(equalTo: centerYAnchor),
+            content.heightAnchor.constraint(equalToConstant: 28),
+            contentLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            contentLabel.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            contentLabel.topAnchor.constraint(equalTo: content.topAnchor),
+            contentLabel.bottomAnchor.constraint(equalTo: content.bottomAnchor),
             timeLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
             timeLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
             timeLabel.heightAnchor.constraint(equalToConstant: 28)
         ])
     }
     required init?(coder: NSCoder) { nil }
+    func showContent(id: ItemID, value: String, query: String, mask: String?) {
+        removeRevealHairline()
+        representedID = id
+        maskLabel = mask
+        contentLabel.monospaced = false
+        if let mask {
+            contentLabel.value = ""
+            contentLabel.query = ""
+            contentLabel.isHidden = true
+            let surface = frost ?? installFrost(mask)
+            surface.reset()
+            surface.update(maskLabel: mask, selected: selectionInk)
+            maskWidth?.constant = surface.minimumInlineWidth
+            maskWidth?.isActive = true
+            surface.isHidden = editingLabel
+        } else {
+            maskWidth?.isActive = false
+            frost?.reset()
+            frost?.isHidden = true
+            contentLabel.isHidden = editingLabel
+            contentLabel.value = value
+            contentLabel.query = query
+        }
+    }
+    private func installFrost(_ mask: String) -> FrostView {
+        let surface = FrostView(style: .inline, maskLabel: mask, selected: selectionInk)
+        surface.frame = NSRect(x: 0, y: 2, width: content.bounds.width, height: 24)
+        surface.autoresizingMask = [.width]
+        content.addSubview(surface, positioned: .above, relativeTo: contentLabel)
+        let minimum = content.widthAnchor.constraint(greaterThanOrEqualToConstant: surface.minimumInlineWidth)
+        minimum.priority = NSLayoutConstraint.Priority(999)
+        maskWidth = minimum
+        frost = surface
+        return surface
+    }
+    func reveal(_ value: String, monospaced: Bool, animated: Bool, deadline: ContinuousClock.Instant) {
+        guard let frost, maskLabel != nil else { return }
+        guard contentLabel.isHidden || contentLabel.value != value else { return }
+        contentLabel.monospaced = monospaced
+        contentLabel.value = value
+        contentLabel.isHidden = false
+        layoutSubtreeIfNeeded()
+        if animated {
+            frost.defrost(revealing: contentLabel)
+        } else {
+            frost.isHidden = true
+        }
+        let hairline = RevealHairline(frame: NSRect(x: 3, y: isFlipped ? bounds.height - 5 : 3,
+                                                   width: max(0, bounds.width - 6), height: 2))
+        hairline.autoresizingMask = [.width, isFlipped ? .minYMargin : .maxYMargin]
+        addSubview(hairline, positioned: .above, relativeTo: nil)
+        hairline.show(until: deadline, color: .alternateSelectedControlTextColor.withAlphaComponent(0.55))
+        revealHairline = hairline
+    }
+    func refrost() {
+        removeRevealHairline()
+        guard maskLabel != nil else { return }
+        contentLabel.value = ""
+        contentLabel.isHidden = true
+        frost?.reset()
+        frost?.isHidden = editingLabel
+    }
+    private func removeRevealHairline() {
+        revealHairline?.removeFromSuperview()
+        revealHairline = nil
+    }
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        refrost()
+        representedID = nil
+    }
     func setLabel(_ label: String?) {
         guard let label else {
             guard let rowLabel else { return }
@@ -67,37 +154,41 @@ final class HistoryRow: NSTableCellView {
         labelLayoutGuide = contentArea
         NSLayoutConstraint.activate([
             contentArea.leadingAnchor.constraint(equalTo: appIconView.trailingAnchor, constant: 8),
-            contentArea.trailingAnchor.constraint(equalTo: contentLabel.trailingAnchor),
-            contentArea.topAnchor.constraint(equalTo: contentLabel.topAnchor),
-            contentArea.bottomAnchor.constraint(equalTo: contentLabel.bottomAnchor),
+            contentArea.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            contentArea.topAnchor.constraint(equalTo: content.topAnchor),
+            contentArea.bottomAnchor.constraint(equalTo: content.bottomAnchor),
             view.leadingAnchor.constraint(equalTo: contentArea.leadingAnchor),
             view.topAnchor.constraint(equalTo: contentArea.topAnchor),
             view.bottomAnchor.constraint(equalTo: contentArea.bottomAnchor),
             view.widthAnchor.constraint(lessThanOrEqualTo: contentArea.widthAnchor, multiplier: 0.55)
         ])
         withoutLabel.isActive = false
-        afterLabel = contentLabel.leadingAnchor.constraint(equalTo: view.trailingAnchor, constant: 8)
+        afterLabel = content.leadingAnchor.constraint(equalTo: view.trailingAnchor, constant: 8)
         afterLabel?.isActive = true
         rowLabel = view
         return view
     }
     func showEditor(_ editor: NSTextField) {
+        editingLabel = true
         rowLabel?.isHidden = true
         contentLabel.isHidden = true
+        frost?.isHidden = true
         editor.translatesAutoresizingMaskIntoConstraints = false
         addSubview(editor)
         NSLayoutConstraint.activate([
             editor.leadingAnchor.constraint(equalTo: appIconView.trailingAnchor, constant: 8),
-            editor.trailingAnchor.constraint(equalTo: contentLabel.trailingAnchor),
-            editor.topAnchor.constraint(equalTo: contentLabel.topAnchor),
-            editor.bottomAnchor.constraint(equalTo: contentLabel.bottomAnchor)
+            editor.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            editor.topAnchor.constraint(equalTo: content.topAnchor),
+            editor.bottomAnchor.constraint(equalTo: content.bottomAnchor)
         ])
         layoutSubtreeIfNeeded()
     }
     func hideEditor(_ editor: NSTextField) {
+        editingLabel = false
         editor.removeFromSuperview()
         rowLabel?.isHidden = false
-        contentLabel.isHidden = false
+        contentLabel.isHidden = maskLabel != nil
+        frost?.isHidden = maskLabel == nil
     }
     override var draggingImageComponents: [NSDraggingImageComponent] {
         // Drag images can leave the protected window. Only show a generic glyph.
@@ -107,6 +198,8 @@ final class HistoryRow: NSTableCellView {
         return [component]
     }
     func applySelection(_ selected: Bool) {
+        selectionInk = selected
+        if let maskLabel { frost?.update(maskLabel: maskLabel, selected: selected) }
         contentLabel.selected = selected
         if let rowLabel {
             let color: NSColor = selected ? .alternateSelectedControlTextColor : .labelColor
@@ -143,6 +236,7 @@ final class MatchLabel: NSView {
         }
     }
     var query = "" { didSet { if query != oldValue { invalidateLineLayout() } } }
+    var monospaced = false { didSet { if monospaced != oldValue { invalidateLineLayout() } } }
     var selected = false {
         didSet {
             guard selected != oldValue else { return }
@@ -164,7 +258,7 @@ final class MatchLabel: NSView {
         needsDisplay = true
     }
     private func makeLineLayout() -> LineLayout {
-        let code = PanelPolicy.isCodeLike(value)
+        let code = monospaced || PanelPolicy.isCodeLike(value)
         let font: NSFont = code ? .monospacedSystemFont(ofSize: 12, weight: .regular) : .systemFont(ofSize: 13)
         let paragraph = NSMutableParagraphStyle()
         // The view provides 28 pt clearance; centre the natural glyph line within it.

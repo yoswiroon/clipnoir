@@ -245,12 +245,13 @@ import Testing
     input.secretSource = .manual
     input.expiresAt = date(100)
     let added = try await store.add(input, now: date(2))
+    expectSafe(added.entry.expiresAt == date(100))
     let label = "private-label-fixture"
     _ = try await store.setLabel(added.entry.id, label: label)
     let before = try await store.loadIndex()
     expectSafe(before.entries.first?.label == label)
     expectSafe(before.entries.first?.secretSource == .manual)
-    expectSafe(before.entries.first?.expiresAt == date(100))
+    expectSafe(before.entries.first?.expiresAt == nil)
     expectSafe(before.entries.first?.sourceApp == input.sourceApp)
     expectSafe(before.entries.first?.pinOrder == 0)
     try await store.close()

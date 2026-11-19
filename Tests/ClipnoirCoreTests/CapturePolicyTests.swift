@@ -8,14 +8,15 @@ import Testing
 private func snapshot(_ text: String? = "fixture", types: [[String]] = []) -> PasteboardSnapshot {
     PasteboardSnapshot(changeCount: 1, representations: text.map { [Representation(type: CapturePolicy.plainType, data: Data($0.utf8))] } ?? [], itemTypes: types)
 }
-private func recorded(_ snapshot: PasteboardSnapshot) throws -> NewItem {
-    guard case .record(let item) = CapturePolicy.decide(snapshot, state: CaptureState()).decision else {
+private func recorded(_ snapshot: PasteboardSnapshot, settings: SecretSettings = SecretSettings()) throws -> NewItem {
+    guard case .record(let item) = CapturePolicy.decide(snapshot, state: CaptureState(), settings: settings).decision else {
         throw HistoryStoreError.invalidItem
     }
     return item
 }
-private func skipped(_ snapshot: PasteboardSnapshot, _ reason: CaptureSkipReason, state: CaptureState = CaptureState()) -> Bool {
-    if case .skip(let actual) = CapturePolicy.decide(snapshot, state: state).decision { return actual == reason }
+private func skipped(_ snapshot: PasteboardSnapshot, _ reason: CaptureSkipReason, state: CaptureState = CaptureState(),
+                     settings: SecretSettings = SecretSettings()) -> Bool {
+    if case .skip(let actual) = CapturePolicy.decide(snapshot, state: state, settings: settings).decision { return actual == reason }
     return false
 }
 
@@ -25,7 +26,7 @@ private func skipped(_ snapshot: PasteboardSnapshot, _ reason: CaptureSkipReason
     expectSafe(Set(transient) == CaptureMarkers.transient)
     expectSafe(Set(concealed) == CaptureMarkers.concealed)
     expectSafe(CaptureMarkers.origin == "io.github.yoswiroon.clipnoir.origin")
-    for (markers, reason) in [(transient, CaptureSkipReason.transient), (concealed, .concealed), ([CaptureMarkers.origin], .ownWrite)] {
+    for (markers, reason) in [(transient, CaptureSkipReason.transient), ([CaptureMarkers.origin], .ownWrite)] {
         for marker in markers {
             expectSafe(skipped(snapshot(types: [[marker]]), reason))
             expectSafe(skipped(snapshot(types: [[CapturePolicy.plainType], [marker]]), reason))
@@ -107,7 +108,7 @@ private func skipped(_ snapshot: PasteboardSnapshot, _ reason: CaptureSkipReason
     expectSafe(skipped(s, .tooLarge))
 }
 
-private func encodedImage(_ type: String) throws -> Data {
+func encodedImage(_ type: String) throws -> Data {
     let pixels = Data(repeating: 127, count: 3 * 2 * 4)
     let provider = CGDataProvider(data: pixels as CFData)!
     let image = CGImage(width: 3, height: 2, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: 12,
@@ -189,4 +190,58 @@ private func encodedImage(_ type: String) throws -> Data {
     var called = false
     _ = CapturePolicy.decide(snapshot(), state: CaptureState()) { called = true; return "unused" }
     expectSafe(!called)
+}
+
+@Test func concealedCaptureAndOptOut() throws {
+    let fake = "TOKEN" + "=" + "DEMO-ONLY-กิ้"
+    let never = SecretSettings(secretExpirySeconds: 0)
+    let optOut = SecretSettings(recordConcealed: false)
+    for marker in CaptureMarkers.concealed {
+        var s = snapshot(fake, types: [[CapturePolicy.plainType], [marker]])
+        s.sourceApp = SourceApp(bundleID: "com.apple.Passwords")
+        s.createdAt = date(12)
+        let item = try recorded(s)
+        expectSafe(item.isSecret && item.secretSource == .concealed)
+        expectSafe(item.preview.isEmpty && item.searchText.isEmpty)
+        expectSafe(item.charCount == fake.count)
+        expectSafe(item.expiresAt == date(86_412))
+        expectSafe(item.representations.first?.data.count == fake.utf8.count)
+        expectSafe(try recorded(s, settings: never).expiresAt == nil)
+        expectSafe(skipped(s, .concealed, settings: optOut))
+
+        s.itemTypes = [[CaptureMarkers.origin, marker]]
+        expectSafe(skipped(s, .ownWrite))
+        expectSafe(skipped(s, .ownWrite, settings: optOut))
+
+        s.itemTypes = []
+        s.representations.append(Representation(type: marker, data: Data()))
+        let offered = try recorded(s)
+        expectSafe(offered.secretSource == .concealed && offered.representations.count == 1)
+    }
+    var s = snapshot(fake)
+    s.sourceApp = SourceApp(bundleID: "com.apple.keychainaccess")
+    expectSafe(try recorded(s).secretSource == .appRule)
+    expectSafe(skipped(s, .concealed, settings: optOut))
+    s.sourceApp = SourceApp()
+    expectSafe(try recorded(s, settings: optOut).secretSource == .pattern)
+}
+
+@Test func explicitSignalsApplyToImagesAndFiles() throws {
+    var s = snapshot(nil, types: [[CaptureMarkers.concealedType]])
+    s.representations = [Representation(type: "public.png", data: try encodedImage("public.png"))]
+    let image = try recorded(s)
+    expectSafe(image.kind == .image && image.secretSource == .concealed && image.preview.isEmpty)
+
+    s.fileURLs = [URL(fileURLWithPath: "/tmp/demo-fixture"), URL(fileURLWithPath: "/tmp/demo-second")]
+    let concealedFiles = try recorded(s)
+    expectSafe(concealedFiles.kind == .file && concealedFiles.secretSource == .concealed && concealedFiles.fileCount == 2)
+
+    s.itemTypes = []
+    s.sourceApp = SourceApp(bundleID: "com.apple.Passwords")
+    let files = try recorded(s)
+    expectSafe(files.kind == .file && files.secretSource == .appRule && files.fileCount == 2)
+    expectSafe(files.preview.isEmpty && files.searchText.isEmpty && files.charCount == 0)
+    expectSafe(skipped(s, .concealed, settings: SecretSettings(recordConcealed: false)))
+    s.fileURLs = []
+    expectSafe(try recorded(s).secretSource == .appRule)
 }

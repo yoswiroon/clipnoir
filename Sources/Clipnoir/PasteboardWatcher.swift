@@ -8,6 +8,7 @@ final class PasteboardWatcher {
     private struct Work: Sendable {
         let snapshot: PasteboardSnapshot
         let state: CaptureState
+        let settings: SecretSettings
         let readMS: Double
     }
     private(set) var state: CaptureState
@@ -31,7 +32,7 @@ final class PasteboardWatcher {
             for await work in stream {
                 if Task.isCancelled { break }
                 let start = CACurrentMediaTime()
-                let result = CapturePolicy.decide(work.snapshot, state: work.state) {
+                let result = CapturePolicy.decide(work.snapshot, state: work.state, settings: work.settings) {
                     // RTF is safe on this worker. Never invoke AppKit's WebKit-backed HTML importer.
                     guard let data = work.snapshot.representations.first(where: { $0.type == "public.rtf" })?.data else { return nil }
                     return (try? NSAttributedString(data: data, options: [.documentType: NSAttributedString.DocumentType.rtf],
@@ -39,19 +40,16 @@ final class PasteboardWatcher {
                 }
                 let decision: String
                 let reason: String
-                var kind = "none"
-                var count = 0
-                var bytes = 0
+                var source = "none"
                 switch result.decision {
                 case .skip(let skipped): decision = "skip"; reason = skipped.rawValue
                 case .record(let item):
-                    decision = "record"; reason = "none"; kind = item.kind.rawValue
-                    count = item.representations.count
-                    bytes = item.representations.reduce(0) { $0 + $1.data.count }
-                    await model.add(item)
+                    decision = "record"; reason = "none"
+                    source = item.secretSource == .appRule ? "appRule" : item.secretSource?.rawValue ?? "none"
+                    await model.add(item, secretExpirySeconds: work.settings.secretExpirySeconds)
                 }
                 let elapsed = (CACurrentMediaTime() - start) * 1_000
-                logger.info("decision=\(decision, privacy: .public) reason=\(reason, privacy: .public) kind=\(kind, privacy: .public) reps=\(count, privacy: .public) bytes=\(bytes, privacy: .public) read_ms=\(work.readMS, privacy: .public) process_ms=\(elapsed, privacy: .public)")
+                logger.info("decision=\(decision, privacy: .public) reason=\(reason, privacy: .public) secret_source=\(source, privacy: .public) read_ms=\(work.readMS, privacy: .public) process_ms=\(elapsed, privacy: .public)")
             }
         }
         let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
@@ -93,6 +91,7 @@ final class PasteboardWatcher {
         // Reserve ignore-next synchronously, before another poll can enqueue a change.
         // Paused changes do not consume it, matching CapturePolicy's rule order.
         if !state.paused && state.ignoreNext { state.ignoreNext = false; onChange?() }
-        continuation.yield(Work(snapshot: snapshot, state: capturedState, readMS: (CACurrentMediaTime() - start) * 1_000))
+        continuation.yield(Work(snapshot: snapshot, state: capturedState, settings: SecretSettings(defaults: defaults),
+                                readMS: (CACurrentMediaTime() - start) * 1_000))
     }
 }

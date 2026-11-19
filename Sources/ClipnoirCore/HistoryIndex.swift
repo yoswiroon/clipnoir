@@ -30,6 +30,7 @@ public struct HistoryIndex: Sendable {
             searchKey = Array(fields.compactMap { $0 }.map(HistoryIndex.fold).joined(separator: "\0").utf8)
             var compactEntry = entry
             compactEntry.searchText = ""
+            if entry.isSecret { compactEntry.preview = "" }
             self.entry = compactEntry
         }
     }
@@ -77,6 +78,9 @@ public struct HistoryIndex: Sendable {
         }
     }
     public func entry(for id: ItemID) -> IndexEntry? { entries[id]?.entry }
+    public var nextSecretExpiry: Date? {
+        entries.values.lazy.map(\.entry).filter { $0.isSecret && !$0.isPinned }.compactMap(\.expiresAt).min()
+    }
     public var hasUnpinnedItems: Bool { !unindexedUnpinnedIDs.isEmpty || entries.values.contains { !$0.entry.isPinned } }
     public func results(query: String = "", filter: TypeFilter = .all) -> SearchResults {
         let needle = Array(Self.fold(query.trimmingCharacters(in: .whitespacesAndNewlines)).utf8)

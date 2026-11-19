@@ -72,3 +72,23 @@ import Testing
         expectSafe(PanelSizeUnit(byteCount: count) == .formattedFileSize)
     }
 }
+
+@Test func secretPastePlansAddConcealmentAlongsideOrigin() throws {
+    let inputs: [(ClipKind, Representation)] = [
+        (.text, Representation(type: CapturePolicy.plainType, data: Data("DEMO-ONLY".utf8))),
+        (.image, Representation(type: "public.png", data: Data([1, 2, 3]))),
+        (.file, Representation(type: CapturePolicy.fileType, data: Data("file:///tmp/demo-a\nfile:///tmp/demo-b".utf8)))
+    ]
+    for (kind, representation) in inputs {
+        for mode in [PastePlan.Mode.normal, .plainText] {
+            let secret = try PastePlan(kind: kind, representations: [representation], mode: mode, isSecret: true)
+            expectSafe(secret.isSecret)
+            expectSafe(secret.items[0].suffix(2).map(\.type) == [CaptureMarkers.origin, CaptureMarkers.concealedType])
+            expectSafe(secret.items.dropFirst().flatMap { $0 }.allSatisfy { !CaptureMarkers.all.contains($0.type) })
+            let ordinary = try PastePlan(kind: kind, representations: [representation], mode: mode)
+            expectSafe(!ordinary.isSecret)
+            expectSafe(ordinary.items[0].last?.type == CaptureMarkers.origin)
+            expectSafe(ordinary.items.flatMap { $0 }.allSatisfy { !CaptureMarkers.concealed.contains($0.type) })
+        }
+    }
+}

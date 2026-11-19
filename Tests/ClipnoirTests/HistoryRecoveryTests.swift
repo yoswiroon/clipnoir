@@ -78,3 +78,65 @@ import ClipnoirCore
     #expect(model.state == .ready)
     #expect(FileManager.default.fileExists(atPath: directory.appendingPathComponent("clipnoir.sqlite").path))
 }
+
+@Test func revealBypassIsAnExplicitDevOption() {
+    #expect(PanelDevOptions.parse([])?.revealWithoutAuth == false)
+    #expect(PanelDevOptions.parse(["--reveal-without-auth"])?.revealWithoutAuth == true)
+    #expect(PanelDevOptions.parse(["--show-panel", "--reveal-without-auth"])?.revealWithoutAuth == true)
+    #expect(PanelDevOptions.parse(["--reveal-without-auth", "--reveal-without-auth"]) == nil)
+}
+
+@Test @MainActor func modelSweepsExpiredSecretsAtLaunchAndWhileRunning() async throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let store = try HistoryStore.open(directory: directory, keys: SyntheticHistory.keys)
+    let now = Date()
+    let first = NewItem(kind: .text, representations: [.init(type: CapturePolicy.plainType, data: Data([65]))],
+        preview: "", searchText: "", charCount: 1, createdAt: now, isSecret: true,
+        secretSource: .manual, expiresAt: now.addingTimeInterval(-1))
+    let expiredID = try await store.add(first, now: now).entry.id
+    try await store.close()
+    let model = HistoryModel()
+    await model.load(directory: directory)
+    #expect(model.state == .ready)
+    #expect(model.index.entry(for: expiredID) == nil)
+    let clock = ContinuousClock()
+    var changes = 0
+    model.onChange = { changes += 1 }
+    var next = first
+    next.representations = [.init(type: CapturePolicy.plainType, data: Data([66]))]
+    next.expiresAt = Date().addingTimeInterval(0.5)
+    await model.add(next)
+    #expect(model.index.results(filter: .secrets).history.count == 1)
+    let deadline = clock.now + .seconds(4)
+    while changes < 2, clock.now < deadline {
+        try await Task.sleep(for: .milliseconds(25))
+    }
+    #expect(changes == 2)
+    #expect(model.index.results(filter: .secrets).history.isEmpty)
+    let readOnly = try HistoryStore.openReadOnly(directory: directory, keys: SyntheticHistory.keys)
+    #expect(try await readOnly.stats().itemCount == 0)
+    try await readOnly.close()
+}
+
+@Test func syntheticSeedIncludesTheThreeMaskedFixtures() async throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    try await SyntheticHistory.seed(directory)
+    let store = try HistoryStore.openReadOnly(directory: directory, keys: SyntheticHistory.keys)
+    let entries = try await store.loadIndex().entries.filter(\.isSecret)
+    let allFieldsEmpty = entries.allSatisfy { $0.preview.isEmpty && $0.searchText.isEmpty }
+    #expect(entries.count == 3)
+    #expect(allFieldsEmpty)
+    let foundTerminal = entries.contains {
+        $0.label == "AWS staging" && $0.sourceApp.bundleID == "com.apple.Terminal" && $0.secretSource == .pattern && $0.charCount == 40
+    }
+    let found1Password = entries.contains {
+        $0.label == nil && $0.sourceApp.bundleID == "com.1password.1password" && $0.secretSource == .concealed && $0.charCount == 16
+    }
+    let foundImage = entries.contains { $0.kind == .image && $0.secretSource == .manual }
+    #expect(foundTerminal)
+    #expect(found1Password)
+    #expect(foundImage)
+    try await store.close()
+}

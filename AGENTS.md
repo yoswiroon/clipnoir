@@ -22,7 +22,7 @@ For any UI work, also follow **`DESIGN.md`** (visual system: tokens, components,
 - System frameworks only (AppKit, SwiftUI, CryptoKit, Security, LocalAuthentication, ServiceManagement, Carbon, libsqlite3). Borrowed snippets (e.g. gitleaks regexes) must be credited in `THIRD_PARTY_NOTICES`.
 - **Never log, print, or persist clipboard content in plain text** — not in logs, diagnostics, test output, or error messages. Use `Logger` and keep content `privacy: .private`; numbers/timings may be `.public`.
 - **No network code** except the opt-in update check (M4+).
-- Images and files are **never** auto-classified as secrets.
+- Images and files are **never** pattern-detected as secrets. They become secrets only by an explicit signal: the source's concealed marker, an always-secret app, or the user's ⌥S (SPEC §6).
 - Panel shortcuts use **physical key codes** (`kVK_*`), so the Thai layout works.
 - Until M3 the open-panel hotkey is **⌥⇧⌘V** (user still runs Maccy on ⇧⌘C).
 - `ClipnoirCore` must not import AppKit/SwiftUI so it stays unit-testable.

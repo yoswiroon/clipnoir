@@ -38,6 +38,8 @@ final class HistoryModel {
     private var busy = false
     private var writing = false
     private var waitingWriters: [CheckedContinuation<Void, Never>] = []
+    private var expiryTask: Task<Void, Never>?
+    private var scheduledSweep: Date?
     var failure: HistoryFailure? {
         if case .failed(let error) = state { return HistoryFailure(error) }
         return nil
@@ -64,10 +66,14 @@ final class HistoryModel {
             }.value
             store = opened
             let loaded = try await opened.loadIndex()
+            let expired = try await opened.deleteExpired(now: Date())
             let prepared = await Task.detached {
-                HistoryIndex(entries: loaded.entries, unindexedUnpinnedIDs: loaded.unindexedUnpinnedIDs)
+                var index = HistoryIndex(entries: loaded.entries, unindexedUnpinnedIDs: loaded.unindexedUnpinnedIDs)
+                index.remove(expired)
+                return index
             }.value
             index = prepared; state = .ready
+            scheduleExpirySweep()
             logger.info("history entries=\(loaded.entries.count, privacy: .public) undecryptable=\(loaded.undecryptableCount, privacy: .public)")
             onChange?()
         } catch { fail(error) }
@@ -90,13 +96,14 @@ final class HistoryModel {
             fail(HistoryStoreError.io(operation: "reset", code: (error as NSError).code))
         }
     }
-    func add(_ item: NewItem) async {
+    func add(_ item: NewItem, secretExpirySeconds: Int = SecretSettings.defaultExpirySeconds) async {
         await beginWrite()
         defer { endWrite() }
         guard state == .ready, let store else { return }
         do {
-            let result = try await store.add(item, now: item.createdAt)
+            let result = try await store.add(item, now: item.createdAt, secretExpirySeconds: secretExpirySeconds)
             index.apply(result)
+            scheduleExpirySweep()
             onChange?()
         } catch {
             let failure = error as? HistoryStoreError ?? .io(operation: "history", code: 0)
@@ -117,11 +124,11 @@ final class HistoryModel {
         state = .ready
         onChange?()
     }
-    func content(of id: ItemID) async throws -> [Representation] {
+    func content(of id: ItemID, allowSecret: Bool = false) async throws -> [Representation] {
         if let content = benchmarkContent[id] { return content }
         guard let store else { throw HistoryStoreError.closed }
         // HistoryStore is an actor, so disk reads/decryption execute on its executor.
-        return try await store.content(of: id)
+        return try await store.content(of: id, allowSecret: allowSecret)
     }
     func markUsed(_ id: ItemID) async {
         let now = Date()
@@ -133,13 +140,28 @@ final class HistoryModel {
         try await edit { store in self.index.update(try await store.setPinned(id, true)) }
     }
     func unpin(_ id: ItemID) async throws {
-        try await edit { store in self.index.update(try await store.setPinned(id, false)) }
+        try await edit { store in
+            self.index.update(try await store.setPinned(id, false, secretExpirySeconds: SecretSettings(defaults: .standard).secretExpirySeconds))
+        }
     }
     func togglePin(_ id: ItemID) async throws {
         try await edit { store in
             guard let entry = self.index.entry(for: id) else { throw HistoryStoreError.itemNotFound }
-            self.index.update(try await store.setPinned(id, !entry.isPinned))
+            self.index.update(try await store.setPinned(id, !entry.isPinned, secretExpirySeconds: SecretSettings(defaults: .standard).secretExpirySeconds))
         }
+    }
+    func setSecret(_ id: ItemID, _ secret: Bool) async throws {
+        try await edit { store in try await self.updateSecret(id, secret, in: store) }
+    }
+    func toggleSecret(_ id: ItemID) async throws {
+        try await edit { store in
+            guard let entry = self.index.entry(for: id) else { throw HistoryStoreError.itemNotFound }
+            try await self.updateSecret(id, !entry.isSecret, in: store)
+        }
+    }
+    private func updateSecret(_ id: ItemID, _ secret: Bool, in store: HistoryStore) async throws {
+        let seconds = SecretSettings(defaults: .standard).secretExpirySeconds
+        index.update(try await store.setSecret(id, secret, secretExpirySeconds: seconds))
     }
     func movePin(_ id: ItemID, to index: Int) async throws {
         try await edit { store in self.index.update(try await store.movePin(id, to: index)) }
@@ -162,11 +184,46 @@ final class HistoryModel {
         do {
             guard state == .ready, let store else { throw HistoryStoreError.closed }
             try await change(store)
+            scheduleExpirySweep()
             onChange?()
         } catch {
             let failure = error as? HistoryStoreError ?? .io(operation: "history", code: 0)
             logger.error("history edit error=\(failure.caseName, privacy: .public)")
             throw failure
+        }
+    }
+    private func scheduleExpirySweep(retryAfterFailure: Bool = false) {
+        guard state == .ready, store != nil else { return }
+        let now = Date()
+        let periodic = now.addingTimeInterval(60)
+        let next = retryAfterFailure ? periodic : min(index.nextSecretExpiry ?? periodic, periodic)
+        if let scheduledSweep, scheduledSweep <= next { return }
+        expiryTask?.cancel()
+        scheduledSweep = next
+        expiryTask = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(max(0, next.timeIntervalSince(now)))) }
+            catch { return }
+            guard let self else { return }
+            await self.sweepExpired()
+        }
+    }
+    private func sweepExpired() async {
+        await beginWrite()
+        defer { endWrite() }
+        guard !Task.isCancelled else { return }
+        scheduledSweep = nil
+        expiryTask = nil
+        guard state == .ready, let store else { return }
+        do {
+            let expired = try await store.deleteExpired(now: Date())
+            if !expired.isEmpty {
+                index.remove(expired)
+                onChange?()
+            }
+            scheduleExpirySweep()
+        } catch {
+            logger.error("expiry error=\((error as? HistoryStoreError)?.caseName ?? "io", privacy: .public)")
+            scheduleExpirySweep(retryAfterFailure: true)
         }
     }
     // Keep store writes and their index updates in the same order across actor hops.
@@ -184,6 +241,9 @@ final class HistoryModel {
     private func fail(_ error: any Error) {
         let failure = error as? HistoryStoreError ?? .io(operation: "history", code: 0)
         state = .failed(failure)
+        expiryTask?.cancel()
+        expiryTask = nil
+        scheduledSweep = nil
         logger.error("history error=\(failure.caseName, privacy: .public)")
         onChange?()
     }
