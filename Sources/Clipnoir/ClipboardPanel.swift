@@ -349,6 +349,11 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         super.resignKey()
         if authContext == nil { orderOut(nil) }
     }
+    func dismissAuthentication() -> Bool {
+        guard authContext != nil else { return false }
+        orderOut(nil)
+        return true
+    }
     override func close() {
         orderOut(nil)
         super.close()
@@ -755,22 +760,57 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         frost.autoresizingMask = [.width, .height]
         return frost
     }
-    private func authenticate(reason: String) async -> Bool {
+    private func authenticate(reason: String, requiresPasteTarget: Bool = false) async -> Bool {
         guard authContext == nil else { return false }
         let context = LAContext()
-        let frontmost = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        let activation = AuthenticationActivation()
+        defer { activation.stop() }
         authContext = context
-        let accepted = (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true
-        guard authContext === context else { return false }
-        authContext = nil
-        context.invalidate()
-        if isVisible, !isKeyWindow {
-            // Give the panel back keyboard focus after the system prompt. Leave a newly activated app alone.
-            let current = NSWorkspace.shared.frontmostApplication?.processIdentifier
-            if current == frontmost || current == ProcessInfo.processInfo.processIdentifier { makeKey() }
-            else { orderOut(nil) }
+        let result: AuthenticationResult
+        do {
+            result = try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) ? .accepted : .failed
+        } catch let error as LAError {
+            switch error.code {
+            case .userCancel, .userFallback, .appCancel, .systemCancel: result = .cancelled
+            default: result = .failed
+            }
+        } catch {
+            result = .failed
         }
-        return accepted && !Task.isCancelled
+        let settledFrom = ContinuousClock.now
+        context.invalidate()
+        await Task { await settleAuthenticationFocus(context, activation: activation, start: settledFrom) }.value
+        let front = activation.front
+        let ownsPrompt = authContext === context
+        let dismissed = !ownsPrompt || !isVisible
+        let panel = PanelAuthenticationFocus.disposition(front: activation.movedAway ? .other : front,
+                                                          closedDuringPrompt: dismissed)
+        let outcome = dismissed || Task.isCancelled ? AuthenticationResult.cancelled : result
+        if ownsPrompt {
+            if panel == .closed, isVisible { orderOut(nil) }
+            else { authContext = nil }
+        }
+        let elapsed = settledFrom.duration(to: .now).components
+        let settleMS = elapsed.seconds * 1_000 + elapsed.attoseconds / 1_000_000_000_000_000
+        logger.info("auth_prompt result=\(outcome.rawValue, privacy: .public) front_after=\(front.rawValue, privacy: .public) panel=\(panel.rawValue, privacy: .public) settle_ms=\(settleMS, privacy: .public)")
+        return outcome == .accepted && panel == .kept && isKeyWindow && (!requiresPasteTarget || front != .system)
+    }
+    private enum AuthenticationResult: String {
+        case accepted, failed, cancelled
+    }
+    private func settleAuthenticationFocus(_ context: LAContext, activation: AuthenticationActivation,
+                                           start: ContinuousClock.Instant) async {
+        var settling = PanelAuthenticationFocus.Settling()
+        let deadline = start + PanelAuthenticationFocus.Settling.limit
+        while authContext === context, isVisible {
+            let front = activation.front
+            guard !activation.movedAway, front != .other else { return }
+            let now = ContinuousClock.now
+            let settled = settling.isSettled(front: front, isKey: isKeyWindow, elapsed: start.duration(to: now))
+            if !isKeyWindow, front != .system || settled { makeKeyAndOrderFront(nil) }
+            if settled { return }
+            try? await ContinuousClock().sleep(until: min(now + .milliseconds(25), deadline))
+        }
     }
     private func activeEntry(_ id: ItemID, secret: Bool) -> IndexEntry? {
         guard isVisible, selectedID == id, let entry = model.index.entry(for: id), entry.isSecret == secret,
@@ -952,7 +992,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
                 refrost()
                 updatePreview()
                 let reason = String(localized: "paste a secret", comment: "Device owner authentication reason for pasting history")
-                guard await authenticate(reason: reason) else { return }
+                guard await authenticate(reason: reason, requiresPasteTarget: !flags.contains(.command)) else { return }
             }
             guard !Task.isCancelled, activeEntry(id, secret: entry.isSecret) != nil else { return }
             do {
@@ -1187,5 +1227,44 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             makeFirstResponder(search)
         }
         super.sendEvent(event)
+    }
+}
+
+@MainActor
+private final class AuthenticationActivation {
+    private let workspace = NSWorkspace.shared
+    private let policy: PanelAuthenticationFocus
+    private var observer: NSObjectProtocol?
+    private(set) var movedAway = false
+
+    init() {
+        policy = PanelAuthenticationFocus(previousApp: workspace.frontmostApplication?.processIdentifier,
+                                          clipnoirApp: ProcessInfo.processInfo.processIdentifier)
+        observer = workspace.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification,
+                                                              object: nil, queue: .main) { [weak self] event in
+            guard let app = event.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                if self.classify(app) == .other { self.movedAway = true }
+            }
+        }
+    }
+
+    var front: PanelAuthenticationFocus.Front { classify(workspace.frontmostApplication) }
+
+    func stop() {
+        if let observer { workspace.notificationCenter.removeObserver(observer) }
+        observer = nil
+    }
+
+    private func classify(_ app: NSRunningApplication?) -> PanelAuthenticationFocus.Front {
+        let identifier = app?.bundleIdentifier?.lowercased()
+        let executable = app?.executableURL
+        let systemAuthExecutable = executable?.path.hasPrefix("/System/Library/") == true
+            && (executable?.lastPathComponent == "coreautha" || executable?.lastPathComponent == "SecurityAgent")
+        let isSystemPrompt = identifier == "com.apple.localauthentication.uiagent" || identifier == "com.apple.securityagent"
+            || systemAuthExecutable
+        return policy.classify(afterApp: app?.processIdentifier, isRegular: app?.activationPolicy == .regular,
+                               isSystemPrompt: isSystemPrompt)
     }
 }

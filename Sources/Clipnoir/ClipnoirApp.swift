@@ -161,6 +161,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             logger.error("Panel prewarming has not completed")
             return nil
         }
+        guard !panel.dismissAuthentication() else { return nil }
         // Observe before presenting: the notification can arrive during present().
         let visibility = WindowOcclusionWait(window: panel, visible: true)
         defer { visibility.stop() }

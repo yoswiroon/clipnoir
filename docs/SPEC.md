@@ -155,6 +155,7 @@ Makefile             # build, app, run, test, install, uninstall, release
 - **Search** matches a secret only by its label or source-app name, never by content.
 - **Reveal:** ⌘Y → Touch ID (falls back to the login password). Re-hidden on selection change, panel close, or after **5 s**.
 - **Paste:** no authentication by default. Option "Require Touch ID to paste secrets" (off by default).
+- **During authentication** (reveal, peek or paste), the panel stays open. The system's Touch ID dialog is not an app switch, and the panel takes the keyboard back once the dialog is gone. Failure or Cancel leaves the item frosted with the panel open. Only switching to another app during the prompt (or Esc, or the hotkey) closes the panel, and then nothing is revealed or pasted.
 - **Clipboard hygiene:**
   - Every time Clipnoir puts a secret on the pasteboard it adds `org.nspasteboard.ConcealedType`.
   - After **auto-paste** of a secret, the previous clipboard is restored after ~**0.5 s**.

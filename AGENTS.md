@@ -35,3 +35,4 @@ For any UI work, also follow **`DESIGN.md`** (visual system: tokens, components,
 - Build with SwiftPM: `swift build`, `swift test`. Inside a sandboxed agent, SwiftPM's own manifest sandbox may fail — use `--disable-sandbox` there.
 - Universal binary: build each arch with `--triple arm64-apple-macosx26.0` / `--triple x86_64-apple-macosx26.0` and combine with `lipo` (multi-`--arch` needs Xcode's build system).
 - `make` targets (once they exist): `build`, `app`, `run`, `test`, `install`, `uninstall`, `release`.
+- Use `make install` for the daily app in `/Applications`. Use `build/` for testing only.

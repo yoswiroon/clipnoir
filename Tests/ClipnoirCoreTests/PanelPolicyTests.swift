@@ -46,6 +46,59 @@ import Testing
         expectSafe(!PanelPolicy.isCodeLike(text))
     }
 }
+
+@Test func authenticationFocusOnlyTreatsADifferentRegularAppAsMovingOn() {
+    let policy = PanelAuthenticationFocus(previousApp: 100, clipnoirApp: 200)
+    let cases: [(pid: Int32?, regular: Bool, systemPrompt: Bool, front: PanelAuthenticationFocus.Front)] = [
+        (100, true, false, .same),
+        (100, false, false, .same),
+        (100, true, true, .system),
+        (200, false, false, .clipnoir),
+        (300, true, false, .other),
+        (300, false, false, .system),
+        (300, true, true, .system),
+        (nil, false, false, .system)
+    ]
+    for fixture in cases {
+        let front = policy.classify(afterApp: fixture.pid, isRegular: fixture.regular, isSystemPrompt: fixture.systemPrompt)
+        #expect(front == fixture.front)
+        #expect(PanelAuthenticationFocus.disposition(front: front, closedDuringPrompt: false) == (front == .other ? .closed : .kept))
+        #expect(PanelAuthenticationFocus.disposition(front: front, closedDuringPrompt: true) == .closed)
+    }
+    let unknown = PanelAuthenticationFocus(previousApp: nil, clipnoirApp: 200)
+    #expect(unknown.classify(afterApp: 300, isRegular: true) == .other)
+}
+
+@Test func authenticationSettlingWaitsAgainWhenThePreviousAppTakesKeyLate() {
+    var settling = PanelAuthenticationFocus.Settling()
+    let samples: [(PanelAuthenticationFocus.Front, Bool, Int, Bool)] = [
+        (.system, false, 0, false),
+        (.same, true, 25, false),
+        (.same, false, 150, false),
+        (.same, true, 175, false),
+        (.same, true, 324, false),
+        (.same, true, 325, true)
+    ]
+    for (front, isKey, milliseconds, expected) in samples {
+        let settled = settling.isSettled(front: front, isKey: isKey, elapsed: .milliseconds(milliseconds))
+        #expect(settled == expected)
+    }
+}
+
+@Test func authenticationSettlingIsBoundedEvenIfThePromptAgentIsStillFrontmost() {
+    var settling = PanelAuthenticationFocus.Settling()
+    expectSafe(!settling.isSettled(front: .system, isKey: false, elapsed: .milliseconds(499)))
+    expectSafe(settling.isSettled(front: .system, isKey: false, elapsed: .milliseconds(500)))
+    expectSafe(settling.isSettled(front: .other, isKey: false, elapsed: .zero))
+}
+
+@Test func authenticationSettlingDoesNotAssumeAnUnchangedFrontmostAppMeansTheSystemPromptIsGone() {
+    var settling = PanelAuthenticationFocus.Settling()
+    expectSafe(!settling.isSettled(front: .same, isKey: true, elapsed: .zero))
+    expectSafe(!settling.isSettled(front: .same, isKey: true, elapsed: .milliseconds(499)))
+    expectSafe(settling.isSettled(front: .same, isKey: true, elapsed: .milliseconds(500)))
+}
+
 @Test func relativeTimeBoundaries() {
     let now = date(1_000_000)
     for (seconds, expected) in [(0.0, RelativeTime.now), (59, .now), (60, .minutes(1)), (3599, .minutes(59)),

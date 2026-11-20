@@ -1,12 +1,14 @@
 BUNDLE_ID ?= io.github.yoswiroon.clipnoir
 SIGN_IDENTITY ?=
 UNIVERSAL ?= 0
+INSTALL_DIR ?= /Applications
+export INSTALL_DIR
 export CLANG_MODULE_CACHE_PATH := $(CURDIR)/.build/clang-module-cache
 export SWIFTPM_MODULECACHE_OVERRIDE := $(CURDIR)/.build/swift-module-cache
 
 SWIFT_FLAGS = --disable-sandbox --cache-path .build/cache --config-path .build/config --security-path .build/security
 
-.PHONY: build test app run bench dev clean cert-status
+.PHONY: build test app install run bench dev clean cert-status
 build:
 	swift build $(SWIFT_FLAGS)
 TEST_FRAMEWORKS := $(shell xcode-select -p)/Library/Developer/Frameworks
@@ -25,6 +27,8 @@ else
 	swift build $(SWIFT_FLAGS) -c release
 	BUNDLE_ID='$(BUNDLE_ID)' SIGN_IDENTITY='$(SIGN_IDENTITY)' scripts/bundle.sh .build/release/Clipnoir
 endif
+install: app
+	scripts/install.sh "$$INSTALL_DIR"
 run: app
 	open build/Clipnoir.app
 dev:
