@@ -1,6 +1,5 @@
 import AppKit
 import ClipnoirCore
-import ServiceManagement
 import OSLog
 
 extension NSColor {
@@ -18,6 +17,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private let alerts: HistoryAlertPresenter
     private let watcher: PasteboardWatcher?
     private let openPanel: () -> Void
+    private let openSettings: () -> Void
     private let shareModeChanged: (Bool) -> Void
     private let showFailure: () -> Void
     private(set) var shareMode: Bool
@@ -26,8 +26,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private var ignore: NSMenuItem!
     private var clear: NSMenuItem!
     private var clearing = false
-    private var grant: NSMenuItem!
-    private var login: NSMenuItem!
     private var failure: NSMenuItem!
     private let normalImage = StatusMenu.glyph(opacity: 1)
     private lazy var pausedImage = StatusMenu.glyph(opacity: 0.4)
@@ -36,7 +34,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     init(model: HistoryModel, alerts: HistoryAlertPresenter, watcher: PasteboardWatcher?,
          shareMode: Bool, statusBar: NSStatusBar? = .system, openPanel: @escaping () -> Void,
-         shareModeChanged: @escaping (Bool) -> Void, showFailure: @escaping () -> Void) {
+         shareModeChanged: @escaping (Bool) -> Void, showFailure: @escaping () -> Void,
+         openSettings: @escaping () -> Void = {}) {
         let item = statusBar?.statusItem(withLength: NSStatusItem.squareLength)
         self.item = item
         button = item?.button ?? NSButton()
@@ -44,19 +43,18 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         self.model = model; self.watcher = watcher; self.openPanel = openPanel; self.showFailure = showFailure
         self.shareMode = shareMode
         self.shareModeChanged = shareModeChanged
+        self.openSettings = openSettings
         super.init()
         menu.delegate = self; menu.autoenablesItems = false
         _ = add(String(localized: "Open Clipnoir", comment: "Open history menu item"), #selector(open))
         share = add(String(localized: "Share Mode", comment: "Toggle share mode menu item"), #selector(toggleShareFromMenu(_:)))
-        GlobalShortcut.shareMode.setKeyEquivalent(on: share)
         share.state = shareMode ? .on : .off
         menu.addItem(.separator())
         pause = add(String(localized: "Pause Capture", comment: "Toggle capture menu item"), #selector(togglePause))
         ignore = add(String(localized: "Ignore Next Copy", comment: "Skip one clipboard change menu item"), #selector(ignoreNext))
         clear = add(String(localized: "Clear History…", comment: "Ask to remove unpinned history menu item"), #selector(clearHistory))
         menu.addItem(.separator())
-        grant = add(String(localized: "Grant Accessibility…", comment: "Temporary permission menu item"), #selector(grantAccessibility))
-        login = add(String(localized: "Open at Login", comment: "Toggle launch at login menu item"), #selector(toggleLogin))
+        _ = add(String(localized: "Settings…", comment: "Open the Settings window"), #selector(settings), key: ",")
         failure = add(String(localized: "History Unavailable…", comment: "Reopen history failure alert"), #selector(showHistoryFailure))
         menu.addItem(.separator())
         _ = add(String(localized: "Quit Clipnoir", comment: "Quit menu item"), #selector(quit), key: "q")
@@ -66,8 +64,13 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         updateIcon()
     }
 
-    func setOpenShortcut(_ shortcut: GlobalShortcut?) {
-        if let shortcut, let open = menu.items.first { shortcut.setKeyEquivalent(on: open) }
+    func setShortcuts(_ shortcuts: [ShortcutAction: ShortcutBinding]) {
+        if let open = menu.items.first {
+            for (action, item) in [(ShortcutAction.openPanel, open), (.shareMode, share!), (.pauseCapture, pause!), (.ignoreNext, ignore!)] {
+                if let binding = shortcuts[action] { binding.setKeyEquivalent(on: item) }
+                else { item.keyEquivalent = ""; item.keyEquivalentModifierMask = [] }
+            }
+        }
     }
 
     private func add(_ title: String, _ action: Selector, key: String = "") -> NSMenuItem {
@@ -83,8 +86,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         pause.isEnabled = model.state == .ready && watcher != nil
         ignore.isEnabled = pause.isEnabled && !paused
         clear.isEnabled = !clearing && model.state == .ready && model.index.hasUnpinnedItems
-        grant.isHidden = PasteEngine.trusted
-        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         failure.isHidden = model.failure == nil
     }
 
@@ -128,12 +129,13 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     func menuDidClose(_ menu: NSMenu) { item?.menu = nil }
 
     @objc private func open() { openPanel() }
+    @objc private func settings() { openSettings() }
     @objc private func toggleShareFromMenu(_ sender: NSMenuItem) { toggleShareMode(source: .menu) }
-    @objc private func togglePause() {
+    @objc func togglePause() {
         guard model.state == .ready, let watcher else { return }
         watcher.setPaused(!watcher.state.paused)
     }
-    @objc private func ignoreNext() {
+    @objc func ignoreNext() {
         guard model.state == .ready, let watcher, !watcher.state.paused else { return }
         watcher.armIgnoreNext()
     }
@@ -149,31 +151,16 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     }
     private func confirmClearHistory() async -> Bool {
         await alerts.show(
-            title: String(localized: "Clear history?", comment: "Clear unpinned history confirmation title"),
-            message: String(localized: "Unpinned items will be removed. Your pinned items will be kept.", comment: "Clear history confirmation explanation"),
+            title: HistoryAlertCopy.clearTitle,
+            message: HistoryAlertCopy.clearMessage,
             actions: [
-                .init(choice: .confirm, title: String(localized: "Clear History", comment: "Confirm clearing unpinned history"), destructive: true),
-                .init(choice: .cancel, title: String(localized: "Cancel", comment: "Cancel clearing history"))
+                .init(choice: .confirm, title: HistoryAlertCopy.clearButton, destructive: true),
+                .init(choice: .cancel, title: HistoryAlertCopy.cancelButton)
             ]
         ) == .confirm
     }
-    @objc private func grantAccessibility() { PasteEngine.prompt() }
     @objc private func showHistoryFailure() { showFailure() }
     @objc private func quit() { NSApp.terminate(nil) }
-    @objc private func toggleLogin() {
-        do {
-            let service = SMAppService.mainApp
-            switch service.status {
-            case .enabled: try service.unregister()
-            case .requiresApproval: SMAppService.openSystemSettingsLoginItems(); return
-            default: try service.register()
-            }
-            if service.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
-        } catch {
-            NSSound.beep()
-            Logger(subsystem: "io.github.yoswiroon.clipnoir", category: "login").error("login error=\((error as NSError).code, privacy: .public)")
-        }
-    }
 
     private static func glyph(opacity: CGFloat, tint: NSColor? = nil) -> NSImage? {
         let data = ["clipnoir-menubar-18", "clipnoir-menubar-18@2x"].compactMap { name -> Data? in

@@ -435,6 +435,8 @@ A cool, nearly colorless neutral ramp with two signal colors that never trade jo
 
 **Settings control terms.** Thai control copy uses these terms: Panel position ตำแหน่งหน้าต่าง (At pointer ที่ตัวชี้ / Center of screen กลางหน้าจอ); an empty shortcut ยังไม่ได้ตั้งค่า (Not set); a recording shortcut กดปุ่มลัดที่ต้องการ… (Type a shortcut…).
 
+**Settings Secrets copy.** Keep copies from password managers / เก็บรายการจากโปรแกรมจัดการรหัสผ่าน. When off: Copies marked by password managers and copies from always-secret apps are not recorded. / รายการที่โปรแกรมจัดการรหัสผ่านทำเครื่องหมายไว้ และรายการจากแอปลับ จะไม่ถูกบันทึก.
+
 ## Layout
 
 A fixed-size floating panel (720 × 460 pt), not a resizable window. Two columns: a 304 pt list column and a flexible preview column, divided by a 1 pt `line` separator.

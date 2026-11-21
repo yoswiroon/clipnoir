@@ -103,13 +103,14 @@ private func expectOrder(_ index: HistoryIndex, pins: [ItemID], history: [ItemID
 @Test func pinByteLimitRejectsPinAndLabelAtomically() async throws {
     let fixture = try StoreFixture()
     defer { fixture.clean() }
-    let store = try fixture.open(limits: StoreLimits(maxTotalBytes: 8))
-    let first = try await store.add(item("1111"), now: date(1)).entry.id
-    let second = try await store.add(item("2222"), now: date(2)).entry.id
-    _ = try await store.setPinned(first, true)
-    _ = try await store.setLabel(second, label: "Previous label")
-    _ = try await store.setPinned(second, false)
-    try await store.setLimits(StoreLimits(maxTotalBytes: 7))
+    let original = try fixture.open(limits: StoreLimits(maxTotalBytes: 8))
+    let first = try await original.add(item("1111"), now: date(1)).entry.id
+    let second = try await original.add(item("2222"), now: date(2)).entry.id
+    _ = try await original.setPinned(first, true)
+    _ = try await original.setLabel(second, label: "Previous label")
+    _ = try await original.setPinned(second, false)
+    try await original.close()
+    let store = try fixture.open(limits: StoreLimits(maxTotalBytes: 7))
     let before = try await store.loadIndex().entries
     await #expect(throws: HistoryStoreError.pinLimit) { _ = try await store.setPinned(second, true) }
     await #expect(throws: HistoryStoreError.pinLimit) { _ = try await store.setLabel(second, label: "Rejected label") }

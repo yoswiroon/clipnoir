@@ -12,7 +12,7 @@ enum DevCommands {
         case "--data-dir" where args.count >= 2:
             if !args[1].isEmpty, !args[1].hasPrefix("--"), let options = PanelDevOptions.parse(Array(args.dropFirst(2))) {
                 let directory = URL(fileURLWithPath: args[1], isDirectory: true)
-                if !options.revealWithoutAuth || !isRealHistoryDirectory(directory) {
+                if !isRealHistoryDirectory(directory) {
                     return .dataDirectory(directory, options: options)
                 }
             }
@@ -30,7 +30,7 @@ enum DevCommands {
             if ["none", "readonly"].contains(args[1]) { return .capture(args[1]) }
         default: break
         }
-        let usage = "Usage: Clipnoir [--data-dir <path> [--key-fixture missing|wrong|unavailable] [--reveal-without-auth] [--show-panel [--share-mode] [--panel-query <text>] [--panel-select <n>] [--appearance light|dark] [--force-untrusted]] | --seed-synthetic <path> | --history-stats | --check-ax | --paste-test | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-panel N]\n"
+        let usage = "Usage: Clipnoir [--data-dir <fixture-path> [--key-fixture missing|wrong|unavailable] [--reveal-without-auth] [(--show-panel [--share-mode] [--panel-query <text>] [--panel-select <n>] | --show-settings [--settings-tab general|privacy|history]) [--appearance light|dark] [--force-untrusted]] | --seed-synthetic <path> | --history-stats | --check-ax | --paste-test | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-panel N]\n"
         FileHandle.standardError.write(Data(usage.utf8))
         exit(2)
     }

@@ -92,6 +92,27 @@ public struct StoreStats: Sendable, Equatable {
     public let totalBytes: Int
 }
 
+public struct SecretDeadline: Sendable {
+    public let id: ItemID
+    public let expiresAt: Date?
+}
+
+public struct HistoryStorageStats: Sendable, Equatable {
+    public let items: Int
+    public let pinned: Int
+    public let secrets: Int
+    public let blobs: Int
+    public let bytes: Int
+
+    public init(items: Int, pinned: Int, secrets: Int, blobs: Int, bytes: Int) {
+        self.items = items
+        self.pinned = pinned
+        self.secrets = secrets
+        self.blobs = blobs
+        self.bytes = bytes
+    }
+}
+
 /// Content-free diagnostics from one SQLite read snapshot.
 public struct HistoryDiagnostics: Sendable {
     public let totals: StoreStats

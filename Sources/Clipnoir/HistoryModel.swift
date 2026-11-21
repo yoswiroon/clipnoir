@@ -30,6 +30,9 @@ final class HistoryModel {
     private(set) var state: State = .loading
     private(set) var index = HistoryIndex()
     private var store: HistoryStore?
+    private let defaults: UserDefaults
+    private var appliedExpirySeconds: Int
+    private(set) var captureGeneration = 0
     private var benchmarkContent: [ItemID: [Representation]] = [:]
     var onChange: (() -> Void)?
     private let logger = Logger(subsystem: "io.github.yoswiroon.clipnoir", category: "capture")
@@ -42,6 +45,19 @@ final class HistoryModel {
     private var expiryTask: Task<Void, Never>?
     private var keyRetryTask: Task<Void, Never>?
     private var scheduledSweep: Date?
+    var dataDirectory: URL? { directory }
+    var historyState: DiagnosticsHistoryState {
+        switch state {
+        case .ready: .ready
+        case .loading: .loading
+        case .failed: .failed
+        }
+    }
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        appliedExpirySeconds = SecretSettings(defaults: defaults).secretExpirySeconds
+    }
     var failure: HistoryFailure? {
         if case .failed(let error) = state { return HistoryFailure(error) }
         return nil
@@ -63,16 +79,19 @@ final class HistoryModel {
         if failure != .keyUnavailable { state = .loading; onChange?() }
         do {
             if let store { try await store.close(); self.store = nil }
+            let limits = StoreLimits(maxUnpinnedItems: SettingsDefaults.maxItems(defaults))
             let opened = try await Task.detached {
-                try HistoryStore.open(directory: directory, keys: keys)
+                try HistoryStore.open(directory: directory, keys: keys, limits: limits)
             }.value
             store = opened
+            let expirySeconds = SecretSettings(defaults: defaults).secretExpirySeconds
+            _ = try await opened.updateSecretExpiry(previousSeconds: appliedExpirySeconds, seconds: expirySeconds)
+            appliedExpirySeconds = expirySeconds
+            _ = try await opened.deleteExpired(now: Date())
+            try await opened.setLimits(limits)
             let loaded = try await opened.loadIndex()
-            let expired = try await opened.deleteExpired(now: Date())
             let prepared = await Task.detached {
-                var index = HistoryIndex(entries: loaded.entries, unindexedUnpinnedIDs: loaded.unindexedUnpinnedIDs)
-                index.remove(expired)
-                return index
+                HistoryIndex(entries: loaded.entries, unindexedUnpinnedIDs: loaded.unindexedUnpinnedIDs)
             }.value
             index = prepared; state = .ready
             keyRetryTask?.cancel()
@@ -106,13 +125,19 @@ final class HistoryModel {
 
     /// The caller must obtain explicit confirmation before invoking this method.
     func resetAndReload() async {
-        guard !busy, failure?.offersReset == true, let directory, let keys else { return }
+        await beginWrite()
+        defer { endWrite() }
+        guard !busy, state == .ready || failure?.offersReset == true, let directory, let keys else { return }
         busy = true
+        captureGeneration &+= 1
+        expiryTask?.cancel()
+        expiryTask = nil
+        scheduledSweep = nil
+        index = HistoryIndex()
         state = .loading; onChange?()
         do {
             if let store { try await store.close(); self.store = nil }
             try await Task.detached { try HistoryStore.reset(directory: directory, keys: keys) }.value
-            index = HistoryIndex()
             busy = false
             await retry()
         } catch {
@@ -121,12 +146,17 @@ final class HistoryModel {
             fail(HistoryStoreError.io(operation: "reset", code: (error as NSError).code))
         }
     }
-    func add(_ item: NewItem, secretExpirySeconds: Int = SecretSettings.defaultExpirySeconds) async {
+    func add(_ item: NewItem, secretExpirySeconds: Int = SecretSettings.defaultExpirySeconds, generation: Int? = nil) async {
         await beginWrite()
         defer { endWrite() }
-        guard state == .ready, let store else { return }
+        guard state == .ready, let store, generation == nil || generation == captureGeneration else { return }
         do {
-            let result = try await store.add(item, now: item.createdAt, secretExpirySeconds: secretExpirySeconds)
+            var item = item
+            let seconds = generation == nil ? secretExpirySeconds : SecretSettings(defaults: defaults).secretExpirySeconds
+            if generation != nil, item.isSecret {
+                item.expiresAt = SecretSettings.expiry(from: item.createdAt, seconds: seconds)
+            }
+            let result = try await store.add(item, now: item.createdAt, secretExpirySeconds: seconds)
             index.apply(result)
             scheduleExpirySweep()
             onChange?()
@@ -166,13 +196,13 @@ final class HistoryModel {
     }
     func unpin(_ id: ItemID) async throws {
         try await edit { store in
-            self.index.update(try await store.setPinned(id, false, secretExpirySeconds: SecretSettings(defaults: .standard).secretExpirySeconds))
+            self.index.update(try await store.setPinned(id, false, secretExpirySeconds: SecretSettings(defaults: self.defaults).secretExpirySeconds))
         }
     }
     func togglePin(_ id: ItemID) async throws {
         try await edit { store in
             guard let entry = self.index.entry(for: id) else { throw HistoryStoreError.itemNotFound }
-            self.index.update(try await store.setPinned(id, !entry.isPinned, secretExpirySeconds: SecretSettings(defaults: .standard).secretExpirySeconds))
+            self.index.update(try await store.setPinned(id, !entry.isPinned, secretExpirySeconds: SecretSettings(defaults: self.defaults).secretExpirySeconds))
         }
     }
     func setSecret(_ id: ItemID, _ secret: Bool) async throws {
@@ -185,7 +215,7 @@ final class HistoryModel {
         }
     }
     private func updateSecret(_ id: ItemID, _ secret: Bool, in store: HistoryStore) async throws {
-        let seconds = SecretSettings(defaults: .standard).secretExpirySeconds
+        let seconds = SecretSettings(defaults: defaults).secretExpirySeconds
         index.update(try await store.setSecret(id, secret, secretExpirySeconds: seconds))
     }
     func movePin(_ id: ItemID, to index: Int) async throws {
@@ -202,6 +232,34 @@ final class HistoryModel {
     }
     func clearUnpinned() async throws {
         try await edit { store in self.index.remove(try await store.clearUnpinned()) }
+    }
+    func setItemLimit(_ count: Int) async throws {
+        try await edit { store in
+            self.index.remove(try await store.setLimits(StoreLimits(maxUnpinnedItems: count)))
+        }
+    }
+    func storageStats() async -> HistoryStorageStats? {
+        guard state == .ready, let store else { return nil }
+        let generation = captureGeneration
+        let stats = try? await store.storageStats()
+        return generation == captureGeneration && state == .ready ? stats : nil
+    }
+    func reconfigureExpiry() async {
+        guard state == .ready else { return }
+        try? await edit { store in
+            let seconds = SecretSettings(defaults: self.defaults).secretExpirySeconds
+            guard self.appliedExpirySeconds != seconds else { return }
+            let deadlines = try await store.updateSecretExpiry(previousSeconds: self.appliedExpirySeconds, seconds: seconds)
+            self.appliedExpirySeconds = seconds
+            for deadline in deadlines {
+                self.index.updateDeadline(deadline)
+            }
+            self.expiryTask?.cancel()
+            self.expiryTask = nil
+            self.scheduledSweep = nil
+            do { self.index.remove(try await store.deleteExpired(now: Date())) }
+            catch { self.scheduleExpirySweep() }
+        }
     }
     private func edit(_ change: (HistoryStore) async throws -> Void) async throws {
         await beginWrite()

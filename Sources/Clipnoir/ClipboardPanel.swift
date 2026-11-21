@@ -25,7 +25,10 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     private let checkNow: () -> Void
     private let forceUntrusted: Bool
     private let revealWithoutAuth: Bool
-    private let openShortcut: GlobalShortcut?
+    private let defaults: UserDefaults
+    private let showClipnoirSettings: () -> Void
+    private var openShortcut: ShortcutBinding?
+    private var shareShortcut: ShortcutBinding?
     private var shareMode: Bool
     private var trusted: Bool { !forceUntrusted && PasteEngine.trusted }
     private let search = NSSearchField()
@@ -39,6 +42,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     private let banner = PanelBaseView()
     private let shareStrip = NSView()
     private let shareSummary = CenteredLabel(labelWithString: "")
+    private let shareTurnOff = CenteredLabel(labelWithString: "")
     private let root = NSView()
     private let columnLine = NSBox()
     private let headerLine = NSBox()
@@ -71,6 +75,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     private var renderedSize = NSSize.zero
     private var opening = false
     private var presentationID = 0
+    private var historyGeneration = 0
     private var segments: NSSegmentedControl!
     private var filter: TypeFilter = .all
     private var rows: [IndexEntry?] = []
@@ -97,10 +102,14 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     override var canBecomeMain: Bool { false }
 
     init(model: HistoryModel, forceUntrusted: Bool = false, revealWithoutAuth: Bool = false,
-         shareMode: Bool = false, openShortcut: GlobalShortcut? = nil, checkNow: @escaping () -> Void) {
+         shareMode: Bool = false, openShortcut: ShortcutBinding? = nil,
+         shareShortcut: ShortcutBinding? = ShortcutAction.shareMode.defaultBinding,
+         defaults: UserDefaults = .standard, showSettings: @escaping () -> Void = {}, checkNow: @escaping () -> Void) {
         self.model = model; self.checkNow = checkNow; self.forceUntrusted = forceUntrusted
         self.revealWithoutAuth = revealWithoutAuth
         self.shareMode = shareMode; self.openShortcut = openShortcut
+        self.shareShortcut = shareShortcut
+        self.defaults = defaults; self.showClipnoirSettings = showSettings
         super.init(contentRect: NSRect(x: 0, y: 0, width: 720, height: 460),
                    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         title = String(localized: "Clipnoir", comment: "Panel window title")
@@ -175,12 +184,11 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         root.addSubview(banner)
         shareStrip.wantsLayer = true
         shareStrip.layer?.backgroundColor = NSColor.shareAmber.cgColor
-        let shortcut = GlobalShortcut.shareMode.display
-        let turnOff = CenteredLabel(labelWithString: String(localized: "\(shortcut) Turn off", comment: "Share mode toggle shortcut on the share strip"))
-        turnOff.alignment = .right
-        turnOff.frame = NSRect(x: 544, y: 0, width: 160, height: 28)
+        updateShareShortcutHint()
+        shareTurnOff.alignment = .right
+        shareTurnOff.frame = NSRect(x: 544, y: 0, width: 160, height: 28)
         shareSummary.frame = NSRect(x: 16, y: 0, width: 512, height: 28)
-        for label in [shareSummary, turnOff] {
+        for label in [shareSummary, shareTurnOff] {
             label.font = .systemFont(ofSize: 12, weight: .semibold)
             label.textColor = NSColor(srgbRed: 16.0 / 255, green: 17.0 / 255, blue: 20.0 / 255, alpha: 1)
             label.lineBreakMode = .byTruncatingTail
@@ -281,6 +289,14 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     func setShareMode(_ enabled: Bool) {
         guard shareMode != enabled else { return }
         shareMode = enabled
+        clearHistoryCaches()
+        layoutPanel(force: true)
+        if labelEdit != nil { endLabelEdit(focusSearch: true) }
+        resultsDirty = true
+        reload(preserve: true)
+    }
+    private func clearHistoryCaches() {
+        cancelPaste()
         cancelPreviewLoad()
         cancelRevealLoad()
         refrost()
@@ -289,10 +305,18 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         cacheOrder.removeAll()
         fileCounts.removeAll()
         fileSizes.removeAll()
-        layoutPanel(force: true)
-        if labelEdit != nil { endLabelEdit(focusSearch: true) }
+    }
+    func setShortcuts(_ shortcuts: [ShortcutAction: ShortcutBinding]) {
+        openShortcut = shortcuts[.openPanel]
+        shareShortcut = shortcuts[.shareMode]
+        updateShareShortcutHint()
         resultsDirty = true
-        reload(preserve: true)
+        if isVisible, labelEdit == nil { reload(preserve: true) }
+    }
+    private func updateShareShortcutHint() {
+        shareTurnOff.stringValue = shareShortcut.map { shortcut in
+            String(localized: "\(shortcut.display) Turn off", comment: "Share mode toggle shortcut on the share strip")
+        } ?? ""
     }
     func prepareOffscreen() { contentView?.layoutSubtreeIfNeeded(); displayIfNeeded() }
     func present() -> Int {
@@ -300,7 +324,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         presentationID &+= 1
         opening = true
         if labelEdit != nil { endLabelEdit(focusSearch: false) }
-        sharingType = (UserDefaults.standard.object(forKey: "hideFromCapture") as? Bool ?? true) ? .none : .readOnly
+        SettingsDefaults.applyCaptureProtection(defaults, to: self)
         if !search.stringValue.isEmpty { search.stringValue = "" }
         if filter != .all { filter = .all; segments.selectedSegment = 0 }
         layoutPanel()
@@ -310,8 +334,10 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         let cursor = NSEvent.mouseLocation
         lastPointerScreenLocation = cursor
         if let visible = (NSScreen.screens.first { $0.frame.contains(cursor) } ?? NSScreen.main)?.visibleFrame {
-            let origin = NSPoint(x: max(visible.minX, min(cursor.x, visible.maxX - 720)),
-                                 y: max(visible.minY, min(cursor.y - 460, visible.maxY - 460)))
+            let origin = SettingsDefaults.position(defaults) == .center
+                ? NSPoint(x: (visible.midX - frame.width / 2).rounded(), y: (visible.midY - frame.height / 2).rounded())
+                : NSPoint(x: max(visible.minX, min(cursor.x, visible.maxX - 720)),
+                          y: max(visible.minY, min(cursor.y - 460, visible.maxY - 460)))
             if frame.origin != origin { setFrameOrigin(origin) }
         }
         let placementEnd = CACurrentMediaTime()
@@ -608,6 +634,14 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     }
     private var selected: IndexEntry? { rows.indices.contains(table.selectedRow) ? rows[table.selectedRow] : nil }
     private func historyChanged() {
+        if historyGeneration != model.captureGeneration {
+            historyGeneration = model.captureGeneration
+            orderOut(nil)
+            clearHistoryCaches()
+            icons.removeAll()
+            search.stringValue = ""
+            lastQuery = nil
+        }
         resultsDirty = true
         func canCache(_ id: ItemID) -> Bool { model.index.entry(for: id)?.isSecret == false }
         cache = cache.filter { canCache($0.key) }
@@ -988,7 +1022,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             defer {
                 if pasteRequest == request { pasteRequest = nil; pasteLoad = nil }
             }
-            if entry.isSecret, SecretSettings(defaults: .standard).requireAuthToPasteSecrets {
+            if entry.isSecret, SecretSettings(defaults: defaults).requireAuthToPasteSecrets {
                 refrost()
                 updatePreview()
                 let reason = String(localized: "paste a secret", comment: "Device owner authentication reason for pasting history")
@@ -1147,6 +1181,11 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     override func sendEvent(_ event: NSEvent) {
         if authContext != nil {
             if event.type == .keyDown, Int(event.keyCode) == kVK_Escape { orderOut(nil) }
+            return
+        }
+        if event.type == .keyDown, event.keyCode == UInt16(kVK_ANSI_Comma),
+           event.modifierFlags.intersection([.command, .shift, .option, .control]) == .command {
+            if !event.isARepeat { orderOut(nil); showClipnoirSettings() }
             return
         }
         if event.type == .mouseMoved { followPointer() }

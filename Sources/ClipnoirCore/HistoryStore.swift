@@ -66,6 +66,10 @@ public actor HistoryStore {
             if try !hasFileCount(db) {
                 try db.execute("ALTER TABLE items ADD COLUMN file_count INTEGER", operation: "schema")
             }
+            let columns = try db.query("PRAGMA table_info(items)", operation: "schema") { SQLiteDatabase.text($0, 1) }
+            if !columns.contains("secret_since") {
+                try db.execute("ALTER TABLE items ADD COLUMN secret_since REAL", operation: "schema")
+            }
             try db.execute("PRAGMA user_version = 1", operation: "schema")
             try db.execute("INSERT OR IGNORE INTO meta(name, value) VALUES ('schema_version', ?)", [.blob(Data("1".utf8))], operation: "schema")
         }
@@ -130,9 +134,19 @@ public actor HistoryStore {
         }
         try accessKey { try keys.deleteKey() }
     }
-    public func setLimits(_ limits: StoreLimits) throws {
+    @discardableResult public func setLimits(_ limits: StoreLimits) throws -> [ItemID] {
         guard limits.maxUnpinnedItems >= 0, limits.maxTotalBytes >= 0 else { throw HistoryStoreError.invalidItem }
+        let previous = self.limits
         self.limits = limits
+        var removed: [URL] = []
+        do {
+            let pruned = try db.transaction { try prune(removed: &removed) }
+            cleanUpCommittedBlobs(removed)
+            return pruned
+        } catch {
+            self.limits = previous
+            throw error
+        }
     }
     private static let columns = "id, kind, created_at, last_used_at, source_bundle_id, source_name, is_pinned, pin_order, is_secret, secret_source, expires_at, byte_size, char_count, label_sealed, preview_sealed, search_text_sealed"
     private func decode(_ row: OpaquePointer) throws -> IndexEntry {
@@ -178,6 +192,26 @@ public actor HistoryStore {
             StoreStats(itemCount: SQLiteDatabase.int($0, 0), pinnedCount: SQLiteDatabase.int($0, 1), totalBytes: SQLiteDatabase.int($0, 2))
         }.first!
     }
+    public func storageStats() throws -> HistoryStorageStats {
+        let counts = try db.query("SELECT count(*), coalesce(sum(is_pinned), 0), coalesce(sum(is_secret), 0) FROM items", operation: "storageStats") {
+            (items: SQLiteDatabase.int($0, 0), pinned: SQLiteDatabase.int($0, 1), secrets: SQLiteDatabase.int($0, 2))
+        }.first!
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]
+        let files = try Self.io("storageStats") {
+            try FileManager.default.contentsOfDirectory(at: directory.appendingPathComponent("blobs", isDirectory: true),
+                                                        includingPropertiesForKeys: Array(keys))
+        }
+        var bytes = 0
+        var blobs = 0
+        let databaseFiles = ["clipnoir.sqlite", "clipnoir.sqlite-wal", "clipnoir.sqlite-shm"].map { directory.appendingPathComponent($0) }
+        for (url, isBlob) in files.map({ ($0, true) }) + databaseFiles.map({ ($0, false) }) {
+            guard let values = try? url.resourceValues(forKeys: keys), values.isRegularFile == true,
+                  values.isSymbolicLink != true else { continue }
+            bytes += values.fileSize ?? 0
+            if isBlob { blobs += 1 }
+        }
+        return HistoryStorageStats(items: counts.items, pinned: counts.pinned, secrets: counts.secrets, blobs: blobs, bytes: bytes)
+    }
     public func diagnostics() throws -> HistoryDiagnostics {
         // A deferred read transaction keeps all counters consistent with concurrent WAL writes.
         try db.execute("BEGIN", operation: "diagnostics")
@@ -210,8 +244,8 @@ public actor HistoryStore {
                 try appendPin(current)
             } else {
                 let expiry = current.isSecret ? SecretSettings.expiry(from: now, seconds: secretExpirySeconds) : nil
-                try db.execute("UPDATE items SET is_pinned = 0, pin_order = NULL, expires_at = ? WHERE id = ?",
-                    [.date(expiry), .text(id.uuidString.lowercased())], operation: "unpin")
+                try db.execute("UPDATE items SET is_pinned = 0, pin_order = NULL, expires_at = ?, secret_since = ? WHERE id = ?",
+                    [.date(expiry), .date(current.isSecret ? now : nil), .text(id.uuidString.lowercased())], operation: "unpin")
                 try closePinGap(after: current.pinOrder)
             }
             return try entry(id)
@@ -223,7 +257,7 @@ public actor HistoryStore {
             FROM items WHERE is_pinned = 1
             """, operation: "pinCapacity") { (SQLiteDatabase.int($0, 0), SQLiteDatabase.int($0, 1)) }.first!
         guard entry.byteSize <= limits.maxTotalBytes - bytes else { throw HistoryStoreError.pinLimit }
-        try db.execute("UPDATE items SET is_pinned = 1, pin_order = ?, expires_at = NULL WHERE id = ?",
+        try db.execute("UPDATE items SET is_pinned = 1, pin_order = ?, expires_at = NULL, secret_since = NULL WHERE id = ?",
             [.integer(nextOrder), .text(entry.id.uuidString.lowercased())], operation: "pin")
     }
     private func closePinGap(after order: Int?) throws {
@@ -285,7 +319,7 @@ public actor HistoryStore {
                 if kind == .file, count == nil {
                     count = try files(in: loadContent(id)).count
                 }
-                try writeSecretFields(id, source: .manual, expiresAt: expiry, fileCount: count)
+                try writeSecretFields(id, source: .manual, expiresAt: expiry, since: pinned ? nil : now, fileCount: count)
             } else if wasSecret {
                 let content = try loadContent(id)
                 let plain = content.first { $0.type == CapturePolicy.plainType }.flatMap { String(data: $0.data, encoding: .utf8) }
@@ -294,7 +328,7 @@ public actor HistoryStore {
                 let fields = CapturePolicy.previewFields(kind: kind, plainText: plain, primary: png, files: urls)
                 let sealed = try sealPreviewFields(fields, id: id)
                 try db.execute("""
-                    UPDATE items SET is_secret = 0, secret_source = NULL, expires_at = NULL,
+                    UPDATE items SET is_secret = 0, secret_source = NULL, expires_at = NULL, secret_since = NULL,
                         preview_sealed = ?, search_text_sealed = ?, file_count = ? WHERE id = ?
                     """, sealed + [.optional(kind == .file ? urls.count : nil), key], operation: "setSecret")
             }
@@ -305,12 +339,12 @@ public actor HistoryStore {
         [.blob(try cipher.seal(Data(String(fields.0.prefix(200)).utf8), itemID: id, field: "preview")),
          .blob(try cipher.seal(Data(String(fields.1.prefix(SecretPatterns.characterLimit)).utf8), itemID: id, field: "searchText"))]
     }
-    private func writeSecretFields(_ id: ItemID, source: SecretSource?, expiresAt: Date?, fileCount: Int?) throws {
+    private func writeSecretFields(_ id: ItemID, source: SecretSource?, expiresAt: Date?, since: Date?, fileCount: Int?) throws {
         let sealed = try sealPreviewFields(("", ""), id: id)
         try db.execute("""
-            UPDATE items SET is_secret = 1, secret_source = ?, expires_at = ?,
+            UPDATE items SET is_secret = 1, secret_source = ?, expires_at = ?, secret_since = ?,
                 preview_sealed = ?, search_text_sealed = ?, file_count = coalesce(?, file_count) WHERE id = ?
-            """, [.optional(source?.rawValue), .date(expiresAt)] + sealed +
+            """, [.optional(source?.rawValue), .date(expiresAt), .date(since)] + sealed +
             [.optional(fileCount), .text(id.uuidString.lowercased())], operation: "setSecret")
     }
     private func files(in content: [Representation]) throws -> [URL] {
@@ -355,6 +389,23 @@ public actor HistoryStore {
         }
         cleanUpCommittedBlobs(urls)
         return ids
+    }
+    public func updateSecretExpiry(previousSeconds: Int, seconds: Int) throws -> [SecretDeadline] {
+        let filter = "is_secret = 1 AND is_pinned = 0"
+        return try db.transaction {
+            try db.execute("""
+                UPDATE items SET secret_since = coalesce(secret_since, expires_at - ?, last_used_at)
+                WHERE \(filter) AND secret_since IS NULL
+                """, [.integer(previousSeconds)], operation: "updateExpiry")
+            try db.execute("""
+                UPDATE items SET expires_at = CASE WHEN ?1 > 0 THEN secret_since + ?1 ELSE NULL END
+                WHERE \(filter) AND expires_at IS NOT CASE WHEN ?1 > 0 THEN secret_since + ?1 ELSE NULL END
+                """, [.integer(seconds)], operation: "updateExpiry")
+            return try db.query("SELECT id, expires_at FROM items WHERE \(filter)", operation: "updateExpiry") { row in
+                guard let raw = SQLiteDatabase.text(row, 0), let id = ItemID(uuidString: raw) else { throw HistoryStoreError.corruptRow }
+                return SecretDeadline(id: id, expiresAt: sqlite3_column_type(row, 1) == SQLITE_NULL ? nil : SQLiteDatabase.date(row, 1))
+            }
+        }
     }
     public func deleteExpired(now: Date) throws -> [ItemID] {
         guard now.timeIntervalSince1970.isFinite else { throw HistoryStoreError.invalidItem }
@@ -433,7 +484,7 @@ public actor HistoryStore {
                         let expiry = pinned ? nil : SecretSettings.expiry(from: now, seconds: secretExpirySeconds)
                         // Keep the original classification if the item was already secret.
                         try writeSecretFields(existing, source: wasSecret ? priorSource : item.secretSource,
-                                              expiresAt: expiry, fileCount: fileCount)
+                                              expiresAt: expiry, since: pinned ? nil : now, fileCount: fileCount)
                     }
                     return AddResult(entry: try entry(existing), prunedIDs: [])
                 }
@@ -444,7 +495,9 @@ public actor HistoryStore {
                     .optional(item.sourceApp.bundleID), .optional(item.sourceApp.name), .integer(0), .null, .integer(item.isSecret ? 1 : 0),
                     .optional(item.isSecret ? item.secretSource?.rawValue : nil), .date(item.isSecret ? item.expiresAt : nil),
                     .integer(byteSize), .integer(item.charCount), .null] + sealed + [.optional(fileCount), .blob(dedupe)]
-                try db.execute("INSERT INTO items (\(indexColumns), dedupe_key) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", values, operation: "insertItem")
+                let since = item.expiresAt.map { $0.addingTimeInterval(-Double(secretExpirySeconds)) } ?? item.createdAt
+                try db.execute("INSERT INTO items (\(indexColumns), dedupe_key, secret_since) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                               values + [.date(item.isSecret ? since : nil)], operation: "insertItem")
                 for (ordinal, rep) in item.representations.enumerated() {
                     let isBlob = item.kind == .image || rep.data.count > 65_536
                     let sealed = try cipher.seal(rep.data, itemID: id, field: "rep:\(ordinal)")
@@ -485,6 +538,7 @@ public actor HistoryStore {
         let stats = try stats()
         var count = stats.itemCount - stats.pinnedCount
         var bytes = stats.totalBytes
+        guard count > limits.maxUnpinnedItems || bytes > limits.maxTotalBytes else { return [] }
         let candidates = try db.query("SELECT id, byte_size FROM items WHERE is_pinned = 0 ORDER BY last_used_at, created_at, id", operation: "pruneCandidates") { row in
             guard let raw = SQLiteDatabase.text(row, 0), let id = UUID(uuidString: raw) else { throw HistoryStoreError.corruptRow }
             return (id, SQLiteDatabase.int(row, 1))

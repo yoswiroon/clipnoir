@@ -1,39 +1,77 @@
 import AppKit
 import Carbon
+import ClipnoirCore
 import QuartzCore
 
-enum GlobalShortcut: UInt32 {
-    case openPanel = 1, fallback, shareMode
-
-    var keyCode: UInt32 { UInt32(self == .fallback ? kVK_ANSI_V : kVK_ANSI_C) }
-    var carbonModifiers: UInt32 {
-        switch self {
-        case .openPanel: UInt32(shiftKey | cmdKey)
-        case .fallback: UInt32(optionKey | shiftKey | cmdKey)
-        case .shareMode: UInt32(controlKey | shiftKey | cmdKey)
-        }
+extension ShortcutModifiers {
+    init(_ flags: NSEvent.ModifierFlags) {
+        self.init()
+        if flags.contains(.command) { insert(.command) }
+        if flags.contains(.shift) { insert(.shift) }
+        if flags.contains(.option) { insert(.option) }
+        if flags.contains(.control) { insert(.control) }
     }
-    var display: String {
-        switch self {
-        case .openPanel: "⇧⌘C"
-        case .fallback: "⌥⇧⌘V"
-        case .shareMode: "⌃⇧⌘C"
+    var eventFlags: NSEvent.ModifierFlags {
+        var flags: NSEvent.ModifierFlags = []
+        if contains(.command) { flags.insert(.command) }
+        if contains(.shift) { flags.insert(.shift) }
+        if contains(.option) { flags.insert(.option) }
+        if contains(.control) { flags.insert(.control) }
+        return flags
+    }
+}
+
+extension ShortcutBinding {
+    @MainActor var keycaps: [String] { modifiers.glyphs + [keyGlyph(layoutGlyph: translatedKey)] }
+    @MainActor var display: String { keycaps.joined() }
+
+    @MainActor private var translatedKey: String? {
+        guard let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
+              let property = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else { return nil }
+        let data = Unmanaged<CFData>.fromOpaque(property).takeUnretainedValue()
+        guard let bytes = CFDataGetBytePtr(data) else { return nil }
+        var deadKeyState: UInt32 = 0
+        var length = 0
+        var characters = [UniChar](repeating: 0, count: 8)
+        let status = bytes.withMemoryRebound(to: UCKeyboardLayout.self, capacity: 1) { layout in
+            UCKeyTranslate(layout, keyCode, UInt16(kUCKeyActionDisplay), 0, UInt32(LMGetKbdType()),
+                           OptionBits(kUCKeyTranslateNoDeadKeysMask), &deadKeyState, characters.count, &length, &characters)
         }
+        guard status == noErr, length > 0 else { return nil }
+        let value = String(decoding: characters.prefix(length), as: UTF16.self)
+        return value.unicodeScalars.allSatisfy { !CharacterSet.controlCharacters.contains($0) } ? value : nil
     }
 
     @MainActor func setKeyEquivalent(on item: NSMenuItem) {
-        item.keyEquivalent = self == .fallback ? "v" : "c"
-        switch self {
-        case .openPanel: item.keyEquivalentModifierMask = [.shift, .command]
-        case .fallback: item.keyEquivalentModifierMask = [.option, .shift, .command]
-        case .shareMode: item.keyEquivalentModifierMask = [.control, .shift, .command]
+        let glyph = keyGlyph(layoutGlyph: translatedKey)
+        item.keyEquivalent = switch keyCode {
+        case UInt16(kVK_Space): " "
+        case UInt16(kVK_Return): "\r"
+        case UInt16(kVK_Tab): "\t"
+        case UInt16(kVK_Escape): "\u{1B}"
+        case UInt16(kVK_Delete): "\u{8}"
+        case UInt16(kVK_ForwardDelete): "\u{F728}"
+        case UInt16(kVK_Home): "\u{F729}"
+        case UInt16(kVK_End): "\u{F72B}"
+        case UInt16(kVK_PageUp): "\u{F72C}"
+        case UInt16(kVK_PageDown): "\u{F72D}"
+        case UInt16(kVK_LeftArrow): "\u{F702}"
+        case UInt16(kVK_RightArrow): "\u{F703}"
+        case UInt16(kVK_DownArrow): "\u{F701}"
+        case UInt16(kVK_UpArrow): "\u{F700}"
+        default:
+            if glyph.hasPrefix("F"), let number = Int(glyph.dropFirst()), let scalar = UnicodeScalar(0xF703 + number) {
+                String(scalar)
+            } else { glyph.count == 1 ? glyph.lowercased() : "" }
         }
+        item.keyEquivalentModifierMask = modifiers.eventFlags
     }
 }
 
 @MainActor
 final class GlobalHotKey {
-    private var registrations: [GlobalShortcut: (ref: EventHotKeyRef, action: (CFTimeInterval) -> Void)] = [:]
+    private var registrations: [ShortcutAction: (id: UInt32, ref: EventHotKeyRef, action: (CFTimeInterval) -> Void)] = [:]
+    private var nextID: UInt32 = 0
     private var handler: EventHandlerRef?
     private static let signature: OSType = 0x434C504E
 
@@ -51,8 +89,9 @@ final class GlobalHotKey {
                                                EventParamType(typeEventHotKeyID), nil,
                                                MemoryLayout<EventHotKeyID>.size, nil, &pressed)
                 guard result == noErr, pressed.signature == GlobalHotKey.signature,
-                      let shortcut = GlobalShortcut(rawValue: pressed.id),
-                      let registration = owner.registrations[shortcut] else { return OSStatus(eventNotHandledErr) }
+                      let registration = owner.registrations.values.first(where: { $0.id == pressed.id }) else {
+                    return OSStatus(eventNotHandledErr)
+                }
                 registration.action(start)
                 return noErr
             }
@@ -60,13 +99,20 @@ final class GlobalHotKey {
         guard installed == noErr else { throw RegistrationError.status(installed) }
     }
 
-    func register(_ shortcut: GlobalShortcut, action: @escaping (CFTimeInterval) -> Void) throws(RegistrationError) {
-        let id = EventHotKeyID(signature: Self.signature, id: shortcut.rawValue)
+    func register(_ binding: ShortcutBinding, for shortcut: ShortcutAction,
+                  action: @escaping (CFTimeInterval) -> Void) throws(RegistrationError) {
+        nextID &+= 1
+        let id = EventHotKeyID(signature: Self.signature, id: nextID)
         var ref: EventHotKeyRef?
-        let status = RegisterEventHotKey(shortcut.keyCode, shortcut.carbonModifiers, id,
+        let status = RegisterEventHotKey(UInt32(binding.keyCode), binding.modifiers.rawValue, id,
                                          GetApplicationEventTarget(), UInt32(kEventHotKeyExclusive), &ref)
         guard status == noErr, let ref else { throw RegistrationError.status(status) }
-        registrations[shortcut] = (ref, action)
+        unregister(shortcut)
+        registrations[shortcut] = (id.id, ref, action)
+    }
+
+    func unregister(_ shortcut: ShortcutAction) {
+        if let registration = registrations.removeValue(forKey: shortcut) { UnregisterEventHotKey(registration.ref) }
     }
 
     func invalidate() {

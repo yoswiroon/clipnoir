@@ -63,6 +63,9 @@ public struct HistoryIndex: Sendable {
     public mutating func update(_ changed: [IndexEntry]) {
         for entry in changed { update(entry) }
     }
+    public mutating func updateDeadline(_ deadline: SecretDeadline) {
+        entries[deadline.id]?.entry.expiresAt = deadline.expiresAt
+    }
     public mutating func remove(_ ids: [ItemID]) {
         unindexedUnpinnedIDs.subtract(ids)
         var removedOrders: [Int] = []

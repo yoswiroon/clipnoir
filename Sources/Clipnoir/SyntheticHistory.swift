@@ -48,11 +48,41 @@ enum SyntheticHistory {
         }
         func deleteKey() throws { state.withLock { $0.key = nil; $0.mayCreate = true } }
     }
+    private final class ResettableFixtureKeys: DataKeyProvider {
+        private let url: URL
+        private let reset = Mutex(false)
+        init(directory: URL) { url = directory.appendingPathComponent(".fixture-key") }
+
+        func existingKey() throws -> SymmetricKey? {
+            try reset.withLock { wasReset in
+                if FileManager.default.fileExists(atPath: url.path) {
+                    let data = try Data(contentsOf: url)
+                    guard data.count == 32 else { throw HistoryStoreError.keyUnusable }
+                    return SymmetricKey(data: data)
+                }
+                return wasReset ? nil : try keys.existingKey()
+            }
+        }
+        func createKey() throws -> SymmetricKey {
+            try reset.withLock { _ in
+                let key = SymmetricKey(size: .bits256)
+                try key.withUnsafeBytes { try Data($0).write(to: url, options: .atomic) }
+                try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+                return key
+            }
+        }
+        func deleteKey() throws {
+            try reset.withLock { wasReset in
+                if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
+                wasReset = true
+            }
+        }
+    }
     static func provider(fixture: KeyFixture?, directory: URL) -> any DataKeyProvider {
         switch fixture {
         case .unavailable: UnavailableKeys(recoveryFlag: directory.appendingPathComponent("key-available"))
         case let .some(fixture): FixtureKeys(fixture)
-        case nil: keys
+        case nil: ResettableFixtureKeys(directory: directory)
         }
     }
     static let keys = Keys()

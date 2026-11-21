@@ -20,7 +20,7 @@ public struct SecretSettings: Sendable {
         self.recordConcealed = recordConcealed
     }
 
-    static func expiry(from date: Date, seconds: Int) -> Date? {
+    public static func expiry(from date: Date, seconds: Int) -> Date? {
         seconds > 0 ? date.addingTimeInterval(TimeInterval(seconds)) : nil
     }
 }

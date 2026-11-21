@@ -169,7 +169,7 @@ Makefile             # build, app, run, test, install, uninstall, release
 ### Layer 1 — invisible to capture
 - Every Clipnoir window uses `NSWindow.sharingType = .none`. **On by default**; Settings toggle to turn it off (e.g. to take screenshots of the app).
 - Evidence: reported 0 pixels captured on macOS 26.6.2 via ScreenCaptureKit, `screencapture` and `CGWindowListCreateImage`; but Apple DTS states no public API guarantees this, and window title/frame are still listed. Therefore:
-  - Window titles are just "Clipnoir" — never content.
+  - Window titles **never contain clipboard content**. The panel and alerts are titled "Clipnoir". The Settings window shows its fixed tab name (General, Privacy, History & Data, §11).
   - `scripts/capture-test.sh` checks captured pixels automatically (M0: pass on macOS 26.6.2, §18); re-run after every macOS update and record the result in release notes.
   - Manual check in Zoom, Google Meet and Microsoft Teams before each release.
 - Does **not** help with mirrored displays / AirPlay mirroring / projectors (the window is drawn on a real display) — that's what layer 2 is for.

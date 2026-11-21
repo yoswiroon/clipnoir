@@ -9,6 +9,7 @@ final class PasteboardWatcher {
         let snapshot: PasteboardSnapshot
         let state: CaptureState
         let settings: SecretSettings
+        let generation: Int
         let readMS: Double
     }
     private(set) var state: CaptureState
@@ -46,7 +47,7 @@ final class PasteboardWatcher {
                 case .record(let item):
                     decision = "record"; reason = "none"
                     source = item.secretSource == .appRule ? "appRule" : item.secretSource?.rawValue ?? "none"
-                    await model.add(item, secretExpirySeconds: work.settings.secretExpirySeconds)
+                    await model.add(item, secretExpirySeconds: work.settings.secretExpirySeconds, generation: work.generation)
                 }
                 let elapsed = (CACurrentMediaTime() - start) * 1_000
                 logger.info("decision=\(decision, privacy: .public) reason=\(reason, privacy: .public) secret_source=\(source, privacy: .public) read_ms=\(work.readMS, privacy: .public) process_ms=\(elapsed, privacy: .public)")
@@ -92,6 +93,7 @@ final class PasteboardWatcher {
         // Paused changes do not consume it, matching CapturePolicy's rule order.
         if !state.paused && state.ignoreNext { state.ignoreNext = false; onChange?() }
         continuation.yield(Work(snapshot: snapshot, state: capturedState, settings: SecretSettings(defaults: defaults),
+                                generation: model.captureGeneration,
                                 readMS: (CACurrentMediaTime() - start) * 1_000))
     }
 }

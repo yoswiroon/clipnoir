@@ -12,22 +12,50 @@ struct HistoryAlertAction {
     var destructive = false
 }
 
+enum HistoryAlertCopy {
+    static var clearTitle: String { String(localized: "Clear history?", comment: "Clear unpinned history confirmation title") }
+    static var clearMessage: String {
+        String(localized: "Unpinned items will be removed. Your pinned items will be kept.", comment: "Clear history confirmation explanation")
+    }
+    static var clearButton: String { String(localized: "Clear History", comment: "Confirm clearing unpinned history") }
+    static var cancelButton: String { String(localized: "Cancel", comment: "Cancel the operation") }
+}
+
 @MainActor
 final class HistoryAlertPresenter {
+    private let defaults: UserDefaults
     private var panel: HistoryAlertPanel?
+    var window: NSWindow? { panel }
     var isPresenting: Bool { panel != nil }
 
+    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+
     func show(title: String, message: String, actions: [HistoryAlertAction],
-              defaultChoice: HistoryAlertChoice = .cancel) async -> HistoryAlertChoice {
+              defaultChoice: HistoryAlertChoice = .cancel, parent: NSWindow? = nil, caution: Bool = false) async -> HistoryAlertChoice {
         guard panel == nil else { return .cancel }
-        let alert = HistoryAlertPanel(title: title, message: message, actions: actions, defaultChoice: defaultChoice)
+        let alert = HistoryAlertPanel(title: title, message: message, actions: actions, defaultChoice: defaultChoice,
+                                      caution: caution, attached: parent != nil)
         panel = alert
+        SettingsDefaults.applyCaptureProtection(defaults, to: alert)
         return await withCheckedContinuation { continuation in
             alert.onChoice = { [weak self] choice in
-                self?.panel = nil
-                continuation.resume(returning: choice)
+                if let parent {
+                    parent.endSheet(alert, returnCode: choice == .cancel ? .cancel : .OK)
+                } else {
+                    self?.panel = nil
+                    continuation.resume(returning: choice)
+                }
             }
-            alert.present()
+            if let parent {
+                parent.beginSheet(alert) { [weak self] response in
+                    alert.onChoice = nil
+                    alert.orderOut(nil)
+                    self?.panel = nil
+                    continuation.resume(returning: response == .OK ? .confirm : .cancel)
+                }
+            } else {
+                alert.present()
+            }
         }
     }
 }
@@ -37,15 +65,18 @@ final class HistoryAlertPanel: NSPanel {
     var onChoice: ((HistoryAlertChoice) -> Void)?
     private let actions: [HistoryAlertAction]
     private let defaultChoice: HistoryAlertChoice
+    private let attached: Bool
     private var buttons: [NSButton] = []
     private let logger = Logger(subsystem: "io.github.yoswiroon.clipnoir", category: "history-alert")
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
-    init(title: String, message: String, actions: [HistoryAlertAction], defaultChoice: HistoryAlertChoice) {
+    init(title: String, message: String, actions: [HistoryAlertAction], defaultChoice: HistoryAlertChoice,
+         caution: Bool = false, attached: Bool = false) {
         self.actions = actions
         self.defaultChoice = defaultChoice
+        self.attached = attached
         let width: CGFloat = 464
         let padding: CGFloat = 24
         let contentWidth = width - 2 * padding
@@ -55,8 +86,9 @@ final class HistoryAlertPanel: NSPanel {
         let iconSize: CGFloat = 48
         let height = 2 * padding + iconSize + 16 + heading.frame.height + 8 + body.frame.height + 24 + buttonHeight
         let rect = NSRect(x: 0, y: 0, width: width, height: height)
-        super.init(contentRect: rect, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        self.title = title
+        super.init(contentRect: rect, styleMask: attached ? .borderless : [.borderless, .nonactivatingPanel],
+                   backing: .buffered, defer: false)
+        self.title = String(localized: "Clipnoir", comment: "Title of history alert windows")
         setAccessibilitySubrole(.dialog)
         level = .modalPanel
         isOpaque = false
@@ -66,16 +98,24 @@ final class HistoryAlertPanel: NSPanel {
         hidesOnDeactivate = false
         becomesKeyOnlyIfNeeded = false
         sharingType = .none
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        if !attached { collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary] }
 
         let surface = HistoryAlertSurface(frame: rect)
-        let icon = NSImageView(image: NSApp.applicationIconImage)
-        icon.imageScaling = .scaleProportionallyUpOrDown
-        icon.frame = NSRect(x: (width - iconSize) / 2, y: height - padding - iconSize, width: iconSize, height: iconSize)
-        icon.setAccessibilityLabel(String(localized: "Clipnoir", comment: "App icon in history alerts"))
-        heading.frame.origin = NSPoint(x: padding, y: icon.frame.minY - 16 - heading.frame.height)
+        let iconRect = NSRect(x: (width - iconSize) / 2, y: height - padding - iconSize, width: iconSize, height: iconSize)
+        let appIcon = NSImageView(image: NSApp.applicationIconImage)
+        appIcon.imageScaling = .scaleProportionallyUpOrDown
+        appIcon.setAccessibilityLabel(String(localized: "Clipnoir", comment: "App icon in history alerts"))
+        if caution {
+            let triangle = NSImageView(image: NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
+                ?? NSImage())
+            triangle.contentTintColor = .labelColor
+            triangle.frame = iconRect
+            surface.addSubview(triangle)
+            appIcon.frame = NSRect(x: iconRect.maxX - 20, y: iconRect.minY - 4, width: 24, height: 24)
+        } else { appIcon.frame = iconRect }
+        heading.frame.origin = NSPoint(x: padding, y: iconRect.minY - 16 - heading.frame.height)
         body.frame.origin = NSPoint(x: padding, y: heading.frame.minY - 8 - body.frame.height)
-        for view in [icon, heading, body] { surface.addSubview(view) }
+        for view in [appIcon, heading, body] { surface.addSubview(view) }
         contentView = surface
 
         let spacing: CGFloat = 8
@@ -87,6 +127,9 @@ final class HistoryAlertPanel: NSPanel {
             button.setAccessibilityLabel(action.title)
             button.bezelStyle = .rounded
             button.hasDestructiveAction = action.destructive
+            if action.destructive {
+                button.attributedTitle = NSAttributedString(string: action.title, attributes: [.foregroundColor: NSColor.systemRed])
+            }
             button.tag = index
             button.target = self
             button.action = #selector(choose(_:))
@@ -121,7 +164,6 @@ final class HistoryAlertPanel: NSPanel {
     }
 
     func present() {
-        sharingType = (UserDefaults.standard.object(forKey: "hideFromCapture") as? Bool ?? true) ? .none : .readOnly
         let pointer = NSEvent.mouseLocation
         if let screen = NSScreen.screens.first(where: { $0.frame.contains(pointer) }) ?? NSScreen.main {
             let area = screen.visibleFrame
@@ -155,7 +197,7 @@ final class HistoryAlertPanel: NSPanel {
 
     override func resignKey() {
         super.resignKey()
-        finish(.cancel)
+        if !attached { finish(.cancel) }
     }
 
     @objc private func choose(_ sender: NSButton) {
@@ -165,7 +207,7 @@ final class HistoryAlertPanel: NSPanel {
     private func finish(_ choice: HistoryAlertChoice) {
         guard let onChoice else { return }
         self.onChoice = nil
-        if isVisible { orderOut(nil) }
+        if !attached, isVisible { orderOut(nil) }
         onChoice(choice)
     }
 }

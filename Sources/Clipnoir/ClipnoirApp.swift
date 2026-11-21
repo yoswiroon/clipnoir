@@ -1,5 +1,6 @@
 import AppKit
 import Carbon
+import ClipnoirCore
 import OSLog
 import QuartzCore
 
@@ -20,13 +21,32 @@ struct ClipnoirApp {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let command: DevCommands.Command
-    init(command: DevCommands.Command) { self.command = command }
-    private let historyModel = HistoryModel()
-    private let historyAlerts = HistoryAlertPresenter()
+    private let defaults: UserDefaults
+    private let fixtureDomain: String?
+    private let historyModel: HistoryModel
+    private let historyAlerts: HistoryAlertPresenter
+    private let shortcuts: ShortcutSettings
+    private lazy var preferences = SettingsPreferences(defaults: defaults)
+    private lazy var updates = UpdateCheck()
+    private var settingsController: SettingsWindowController?
+    init(command: DevCommands.Command) {
+        self.command = command
+        if case .dataDirectory = command {
+            let suite = "io.github.yoswiroon.clipnoir.fixture.\(UUID().uuidString)"
+            guard let isolatedDefaults = UserDefaults(suiteName: suite) else { preconditionFailure("Could not isolate fixture preferences") }
+            defaults = isolatedDefaults
+            fixtureDomain = suite
+        } else {
+            defaults = .standard
+            fixtureDomain = nil
+        }
+        historyModel = HistoryModel(defaults: defaults)
+        historyAlerts = HistoryAlertPresenter(defaults: defaults)
+        shortcuts = ShortcutSettings(defaults: defaults)
+    }
     private var pasteboardWatcher: PasteboardWatcher?
     private var statusMenu: StatusMenu?
     private var failureAlert: HistoryFailureAlert?
-    private var hotKey: GlobalHotKey?
     private var panel: ClipboardPanel?
     private static let shareModeKey = "shareMode"
     private struct PanelSample {
@@ -35,6 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     private var samples: [PanelSample] = []
     private var coldLaunchMS = 0.0
+    private var lastPanelSample: PanelSample?
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Clipnoir", category: "perf")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -45,24 +66,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         switch command {
         case .benchmark: historyModel.installBenchmark()
         case .dataDirectory: break
-        default: pasteboardWatcher = PasteboardWatcher(model: historyModel)
+        default: pasteboardWatcher = PasteboardWatcher(model: historyModel, defaults: defaults)
         }
         let shareMode = switch command {
         case .dataDirectory(_, let options): options.shareMode
         case .benchmark: false
-        default: UserDefaults.standard.bool(forKey: Self.shareModeKey)
+        default: defaults.bool(forKey: Self.shareModeKey)
         }
         failureAlert = HistoryFailureAlert(model: historyModel, alerts: historyAlerts)
         let menu = StatusMenu(model: historyModel, alerts: historyAlerts, watcher: pasteboardWatcher, shareMode: shareMode,
             openPanel: { [weak self] in self?.openPanel() },
             shareModeChanged: { [weak self] enabled in self?.applyShareMode(enabled) },
-            showFailure: { [weak self] in self?.failureAlert?.show() })
+            showFailure: { [weak self] in self?.failureAlert?.show() },
+            openSettings: { [weak self] in self?.openSettings() })
         statusMenu = menu
-        let openShortcut = registerHotKeys(menu: menu)
-        menu.setOpenShortcut(openShortcut)
+        registerShortcuts()
         observeKeyRecovery()
         coldLaunchMS = Self.processAgeMS()
         logger.info("Cold launch ms: \(self.coldLaunchMS, privacy: .public)")
+        if case .normal = command, defaults.bool(forKey: "checkForUpdates") { updates.configure(enabled: true) }
         var benchmarkCount: Int?
         if case .benchmark(let count) = command { benchmarkCount = count }
         // Keep status-item readiness independent of panel construction. This block
@@ -79,7 +101,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
             let prepared = ClipboardPanel(model: historyModel, forceUntrusted: forceUntrusted, revealWithoutAuth: revealWithoutAuth,
-                                          shareMode: menu.shareMode, openShortcut: openShortcut) {
+                                          shareMode: menu.shareMode, openShortcut: shortcuts.active[.openPanel],
+                                          shareShortcut: shortcuts.active[.shareMode], defaults: defaults,
+                                          showSettings: { [weak self] in self?.openSettings() }) {
                 [weak self] in self?.pasteboardWatcher?.checkNow()
             }
             prepared.prepareOffscreen()
@@ -93,6 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                             _ = await showPanel(start: CACurrentMediaTime())
                             prepared.applyDevOptions(query: options.query, selection: options.selection)
                         }
+                        if options.showSettings { openSettings(tab: options.settingsTab ?? .general) }
                     } else { await historyModel.load() }
                     if historyModel.failure != nil { failureAlert?.show() }
                 }
@@ -100,32 +125,57 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func registerHotKeys(menu: StatusMenu) -> GlobalShortcut? {
-        let keys: GlobalHotKey
-        do { keys = try GlobalHotKey() }
-        catch {
-            logger.error("Global hotkey handler failed status=\(error.code, privacy: .public)")
-            return nil
+    private func registerShortcuts() {
+        shortcuts.perform = { [weak self] action, start in
+            guard let self else { return }
+            switch action {
+            case .openPanel: Task { _ = await showPanel(start: start) }
+            case .shareMode: statusMenu?.toggleShareMode(source: .hotkey)
+            case .pauseCapture: statusMenu?.togglePause()
+            case .ignoreNext: statusMenu?.ignoreNext()
+            }
         }
-        hotKey = keys
-        do { try keys.register(.shareMode) { _ in menu.toggleShareMode(source: .hotkey) } }
-        catch { logger.error("Share Mode hotkey registration failed status=\(error.code, privacy: .public)") }
+        shortcuts.changed = { [weak self] in self?.updateShortcutLabels() }
+        shortcuts.install()
+        updateShortcutLabels()
+    }
 
-        let show: (CFTimeInterval) -> Void = { [weak self] start in
-            Task { _ = await self?.showPanel(start: start) }
+    private func updateShortcutLabels() {
+        statusMenu?.setShortcuts(shortcuts.active)
+        panel?.setShortcuts(shortcuts.active)
+    }
+
+    private func openSettings(tab: SettingsTab? = nil) {
+        panel?.orderOut(nil)
+        if settingsController == nil {
+            preferences.captureProtectionChanged = { [weak self] in self?.updateCaptureProtection() }
+            preferences.expiryChanged = { [weak self] _ in Task { await self?.historyModel.reconfigureExpiry() } }
+            preferences.updateCheckChanged = { [weak self] in
+                guard let self else { return }
+                updates.configure(enabled: preferences.checkForUpdates)
+            }
+            let forceUntrusted: Bool
+            if case .dataDirectory(_, let options) = command { forceUntrusted = options.forceUntrusted }
+            else { forceUntrusted = false }
+            let session = SettingsSession(preferences: preferences, shortcuts: shortcuts, updates: updates, model: historyModel,
+                alerts: historyAlerts, fixtureMode: fixtureDomain != nil, forceUntrusted: forceUntrusted,
+                showFailure: { [weak self] in self?.failureAlert?.show() },
+                captureStatus: { [weak self] in
+                    (self?.statusMenu?.shareMode == true, self?.pasteboardWatcher?.state.paused == true)
+                }, timings: { [weak self] in
+                    DiagnosticsTimings(coldLaunchMS: self?.coldLaunchMS, panelShownMS: self?.lastPanelSample?.shownMS,
+                                       panelVisibleMS: self?.lastPanelSample?.visibleMS)
+                })
+            settingsController = SettingsWindowController(session: session)
         }
-        do {
-            try keys.register(.openPanel, action: show)
-            return .openPanel
-        } catch {
-            logger.error("Primary panel hotkey unavailable status=\(error.code, privacy: .public). Trying fallback.")
-        }
-        do {
-            try keys.register(.fallback, action: show)
-            return .fallback
-        } catch {
-            logger.error("Fallback panel hotkey registration failed status=\(error.code, privacy: .public)")
-            return nil
+        settingsController?.present(tab: tab)
+    }
+
+    private func updateCaptureProtection() {
+        let roots: [NSWindow?] = [settingsController?.window, panel, historyAlerts.window]
+        for window in roots.compactMap({ $0 }) {
+            SettingsDefaults.applyCaptureProtection(defaults, to: window)
+            for sheet in window.sheets { SettingsDefaults.applyCaptureProtection(defaults, to: sheet) }
         }
     }
 
@@ -133,7 +183,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel?.setShareMode(enabled)
         switch command {
         case .dataDirectory, .benchmark: break
-        default: UserDefaults.standard.set(enabled, forKey: Self.shareModeKey)
+        default: defaults.set(enabled, forKey: Self.shareModeKey)
         }
     }
 
@@ -183,7 +233,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             logger.info("Panel visibility timeout: \(1, privacy: .public)")
         }
-        return PanelSample(shownMS: shownMS, visibleMS: visibleMS)
+        let sample = PanelSample(shownMS: shownMS, visibleMS: visibleMS)
+        lastPanelSample = sample
+        return sample
     }
 
     private func benchmark(count: Int) async {
@@ -240,6 +292,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         DistributedNotificationCenter.default().removeObserver(self)
         pasteboardWatcher?.stop()
-        hotKey?.invalidate()
+        shortcuts.stop()
+        if let fixtureDomain { defaults.removePersistentDomain(forName: fixtureDomain) }
     }
 }
