@@ -3,14 +3,18 @@ import CryptoKit
 import SQLite3
 
 public actor HistoryStore {
+    private static let databaseName = "clipnoir.sqlite"
     private let db: SQLiteDatabase
     private let directory: URL
     private let cipher: ItemCipher
     private let indexColumns: String
     private var limits: StoreLimits
     public static let maximumItemBytes = 100_000_000
-    private init(db: sending SQLiteDatabase, directory: URL, cipher: ItemCipher, limits: StoreLimits, hasFileCount: Bool = true) {
+    public nonisolated let createdEmptyStore: Bool
+    private init(db: sending SQLiteDatabase, directory: URL, cipher: ItemCipher, limits: StoreLimits,
+                 hasFileCount: Bool = true, createdEmptyStore: Bool = false) {
         self.db = db; self.directory = directory; self.cipher = cipher; self.limits = limits
+        self.createdEmptyStore = createdEmptyStore
         indexColumns = Self.columns + (hasFileCount ? ", file_count" : ", NULL")
     }
     private static func hasFileCount(_ db: SQLiteDatabase) throws -> Bool {
@@ -18,6 +22,9 @@ public actor HistoryStore {
     }
     public static func defaultDirectory() -> URL {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Clipnoir", isDirectory: true)
+    }
+    public static func exists(in directory: URL) -> Bool {
+        FileManager.default.fileExists(atPath: directory.appendingPathComponent(databaseName).path)
     }
     private static func io<T>(_ operation: String, _ body: () throws -> T) throws -> T {
         do { return try body() }
@@ -47,10 +54,16 @@ public actor HistoryStore {
     public static func open(directory: URL, keys: any DataKeyProvider, limits: StoreLimits = StoreLimits()) throws -> HistoryStore {
         guard limits.maxUnpinnedItems >= 0, limits.maxTotalBytes >= 0 else { throw HistoryStoreError.invalidItem }
         try prepareDirectory(directory)
-        let url = directory.appendingPathComponent("clipnoir.sqlite")
+        let url = directory.appendingPathComponent(databaseName)
+        var createdDatabase = false
         if !FileManager.default.fileExists(atPath: url.path) {
-            guard FileManager.default.createFile(atPath: url.path, contents: nil, attributes: [.posixPermissions: 0o600]) else {
-                throw HistoryStoreError.io(operation: "createDatabase", code: 0)
+            do {
+                try Data().write(to: url, options: .withoutOverwriting)
+                createdDatabase = true
+            } catch CocoaError.fileWriteFileExists {
+                // Another launch created the database after our existence check.
+            } catch {
+                throw HistoryStoreError.io(operation: "createDatabase", code: (error as NSError).code)
             }
         }
         try secureFiles(directory)
@@ -73,7 +86,7 @@ public actor HistoryStore {
             try db.execute("PRAGMA user_version = 1", operation: "schema")
             try db.execute("INSERT OR IGNORE INTO meta(name, value) VALUES ('schema_version', ?)", [.blob(Data("1".utf8))], operation: "schema")
         }
-        let cipher: ItemCipher = try db.transaction {
+        let (cipher, initializedEmptyStore) = try db.transaction {
             let stored = try db.query("SELECT value FROM meta WHERE name = 'key_check'", operation: "keyCheck") { SQLiteDatabase.blob($0, 0) }.first
             let count = try db.query("SELECT count(*) FROM items", operation: "count") { SQLiteDatabase.int($0, 0) }.first!
             let existing = try accessKey { try keys.existingKey() }
@@ -91,7 +104,7 @@ public actor HistoryStore {
                 guard count == 0 else { throw HistoryStoreError.keyMismatch }
                 try db.execute("INSERT INTO meta(name, value) VALUES ('key_check', ?)", [.blob(cipher.keyCheck)], operation: "keyCheck")
             }
-            return cipher
+            return (cipher, stored == nil && count == 0)
         }
         try secureFiles(directory)
         let blobs = directory.appendingPathComponent("blobs", isDirectory: true)
@@ -109,11 +122,12 @@ public actor HistoryStore {
                 }
             }
         }
-        return HistoryStore(db: db, directory: directory, cipher: cipher, limits: limits)
+        return HistoryStore(db: db, directory: directory, cipher: cipher, limits: limits,
+                            createdEmptyStore: createdDatabase && initializedEmptyStore)
     }
     /// Opens an existing v1 database without schema, key, permission or blob mutations.
     public static func openReadOnly(directory: URL, keys: any DataKeyProvider) throws -> HistoryStore {
-        let db = try SQLiteDatabase(url: directory.appendingPathComponent("clipnoir.sqlite"), readOnly: true)
+        let db = try SQLiteDatabase(url: directory.appendingPathComponent(databaseName), readOnly: true)
         let version = try db.query("PRAGMA user_version", operation: "version") { SQLiteDatabase.int($0, 0) }.first
         guard version == 1 else { throw HistoryStoreError.unsupportedSchema }
         guard let existing = try accessKey({ try keys.existingKey() }) else { throw HistoryStoreError.keyMissing }

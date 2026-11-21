@@ -29,13 +29,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var preferences = SettingsPreferences(defaults: defaults)
     private lazy var updates = UpdateCheck()
     private var settingsController: SettingsWindowController?
+    private var firstRunController: FirstRunWindowController?
+    private static let firstRunKey = "firstRunCompleted"
     init(command: DevCommands.Command) {
         self.command = command
-        if case .dataDirectory = command {
+        if case .dataDirectory(_, let options) = command {
             let suite = "io.github.yoswiroon.clipnoir.fixture.\(UUID().uuidString)"
             guard let isolatedDefaults = UserDefaults(suiteName: suite) else { preconditionFailure("Could not isolate fixture preferences") }
             defaults = isolatedDefaults
             fixtureDomain = suite
+            if options.showFirstRun { isolatedDefaults.set(false, forKey: "hideFromCapture") }
         } else {
             defaults = .standard
             fixtureDomain = nil
@@ -63,6 +66,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             CaptureFixture.run(mode: mode)
             return
         }
+        // An empty database from a previous launch is still an existing install.
+        let existingStore = if case .normal = command { HistoryStore.exists(in: HistoryStore.defaultDirectory()) } else { false }
         switch command {
         case .benchmark: historyModel.installBenchmark()
         case .dataDirectory: break
@@ -118,7 +123,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                             prepared.applyDevOptions(query: options.query, selection: options.selection)
                         }
                         if options.showSettings { openSettings(tab: options.settingsTab ?? .general) }
-                    } else { await historyModel.load() }
+                        if options.showFirstRun {
+                            openFirstRun(fixture: options.firstRunState, forceUntrusted: options.forceUntrusted)
+                        }
+                    } else {
+                        await historyModel.load()
+                        switch FirstRunDecision.decide(hasCompletionKey: defaults.object(forKey: Self.firstRunKey) != nil,
+                                                       storeExisted: existingStore, createdEmptyStore: historyModel.createdEmptyStore) {
+                        case .show: openFirstRun()
+                        case .markCompleted: defaults.set(true, forKey: Self.firstRunKey)
+                        case .none: break
+                        }
+                    }
                     if historyModel.failure != nil { failureAlert?.show() }
                 }
             }
@@ -129,7 +145,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         shortcuts.perform = { [weak self] action, start in
             guard let self else { return }
             switch action {
-            case .openPanel: Task { _ = await showPanel(start: start) }
+            case .openPanel: Task { _ = await showPanel(start: start, fromHotkey: true) }
             case .shareMode: statusMenu?.toggleShareMode(source: .hotkey)
             case .pauseCapture: statusMenu?.togglePause()
             case .ignoreNext: statusMenu?.ignoreNext()
@@ -143,6 +159,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func updateShortcutLabels() {
         statusMenu?.setShortcuts(shortcuts.active)
         panel?.setShortcuts(shortcuts.active)
+    }
+
+    private func openFirstRun(fixture: FirstRunFixture? = nil, forceUntrusted: Bool = false) {
+        let controller = FirstRunWindowController(defaults: defaults, shortcuts: shortcuts, fixtureMode: fixtureDomain != nil,
+            fixture: fixture, forceUntrusted: forceUntrusted, onClose: { [weak self] in
+                self?.defaults.set(true, forKey: Self.firstRunKey)
+                self?.firstRunController = nil
+            }, showLoginNote: { [weak self] note in
+                guard let self else { return }
+                Task {
+                    _ = await historyAlerts.show(title: String(localized: "Open Clipnoir at login", comment: "First-run login item notice title"),
+                        message: note, actions: [
+                            .init(choice: .confirm, title: String(localized: "OK", comment: "Dismiss the first-run login item notice"))
+                        ], defaultChoice: .confirm)
+                }
+            })
+        firstRunController = controller
+        controller.present()
     }
 
     private func openSettings(tab: SettingsTab? = nil) {
@@ -172,7 +206,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func updateCaptureProtection() {
-        let roots: [NSWindow?] = [settingsController?.window, panel, historyAlerts.window]
+        let roots: [NSWindow?] = [settingsController?.window, firstRunController?.window, panel, historyAlerts.window]
         for window in roots.compactMap({ $0 }) {
             SettingsDefaults.applyCaptureProtection(defaults, to: window)
             for sheet in window.sheets { SettingsDefaults.applyCaptureProtection(defaults, to: sheet) }
@@ -205,7 +239,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task { _ = await showPanel(start: start) }
     }
 
-    private func showPanel(start: CFTimeInterval) async -> PanelSample? {
+    private func showPanel(start: CFTimeInterval, fromHotkey: Bool = false) async -> PanelSample? {
         guard !historyAlerts.isPresenting else { return nil }
         guard let panel else {
             logger.error("Panel prewarming has not completed")
@@ -224,6 +258,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let shownAt = CACurrentMediaTime()
         let shownMS = (shownAt - start) * 1_000
         visibility.check()
+        if fromHotkey { firstRunController?.panelOpenedFromHotkey() }
         let visibleAt = await visibility.wait(deadline: start + 0.5)
         let visibleMS = visibleAt.map { ($0 - start) * 1_000 }
         logger.info("Panel shown_ms: \(shownMS, privacy: .public)")

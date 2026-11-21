@@ -162,7 +162,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func showHistoryFailure() { showFailure() }
     @objc private func quit() { NSApp.terminate(nil) }
 
-    private static func glyph(opacity: CGFloat, tint: NSColor? = nil) -> NSImage? {
+    static func glyph(opacity: CGFloat, tint: NSColor? = nil) -> NSImage? {
         let data = ["clipnoir-menubar-18", "clipnoir-menubar-18@2x"].compactMap { name -> Data? in
             guard let url = Bundle.main.url(forResource: name, withExtension: "png") else { return nil }
             return try? Data(contentsOf: url)

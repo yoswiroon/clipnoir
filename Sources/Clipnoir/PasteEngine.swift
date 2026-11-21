@@ -19,6 +19,11 @@ enum PasteEngine {
     private static var cleanupTask: Task<Void, Never>?
 
     static var trusted: Bool { AXIsProcessTrusted() }
+    static func openAccessibilitySettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+            NSWorkspace.shared.open(url)
+        }
+    }
     static func prompt() {
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
         _ = AXIsProcessTrustedWithOptions(options)

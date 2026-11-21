@@ -28,6 +28,7 @@ extension HistoryStoreError {
 final class HistoryModel {
     enum State: Equatable { case loading, ready, failed(HistoryStoreError) }
     private(set) var state: State = .loading
+    private(set) var createdEmptyStore = false
     private(set) var index = HistoryIndex()
     private var store: HistoryStore?
     private let defaults: UserDefaults
@@ -75,6 +76,7 @@ final class HistoryModel {
     func retry() async {
         guard !busy, state != .ready, let directory, let keys else { return }
         busy = true
+        createdEmptyStore = false
         defer { busy = false }
         if failure != .keyUnavailable { state = .loading; onChange?() }
         do {
@@ -93,6 +95,7 @@ final class HistoryModel {
             let prepared = await Task.detached {
                 HistoryIndex(entries: loaded.entries, unindexedUnpinnedIDs: loaded.unindexedUnpinnedIDs)
             }.value
+            createdEmptyStore = opened.createdEmptyStore
             index = prepared; state = .ready
             keyRetryTask?.cancel()
             keyRetryTask = nil

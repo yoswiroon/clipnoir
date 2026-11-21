@@ -79,25 +79,18 @@ final class SettingsSession {
             return
         }
         do {
-            let service = SMAppService.mainApp
-            if service.status != .requiresApproval {
-                if enabled { try service.register() }
-                else { try service.unregister() }
-            }
-            if service.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+            if try LoginItem.setEnabled(enabled) == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
         } catch {
             if SMAppService.mainApp.status == .requiresApproval {
                 SMAppService.openSystemSettingsLoginItems()
             } else {
-                notice = String(localized: "Couldn’t change launch at login.", comment: "Login item change failed")
+                notice = LoginItem.failureNote
             }
         }
     }
 
     func openAccessibility() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-            NSWorkspace.shared.open(url)
-        }
+        PasteEngine.openAccessibilitySettings()
     }
 
     func selectApp() async -> String? {

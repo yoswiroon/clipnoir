@@ -2,7 +2,7 @@ import AppKit
 import ClipnoirCore
 import SwiftUI
 
-private struct SettingsPalette: DynamicProperty {
+struct SettingsPalette: DynamicProperty {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast
     private func color(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -70,7 +70,7 @@ struct SettingsBody: View {
                 switchRow(String(localized: "Launch at login", comment: "Launch at login toggle"),
                           isOn: Binding(get: { session.loginStatus == .enabled }, set: { session.setLogin($0) }))
                 if session.loginStatus == .requiresApproval {
-                    note(String(localized: "Allow Clipnoir in Login Items to finish enabling launch at login.", comment: "Login item approval instructions"))
+                    note(LoginItem.approvalNote)
                 }
                 if let notice = session.notice { note(notice) }
                 rule
@@ -130,7 +130,7 @@ struct SettingsBody: View {
                     HStack(spacing: 8) {
                         Text(session.shortcuts.saved(.shareMode)?.display ?? Self.notSet)
                             .accessibilityHidden(unavailable != nil)
-                        if let unavailable { warningIcon.accessibilityLabel(unavailable) }
+                        if let unavailable { SettingsWarningIcon().accessibilityLabel(unavailable) }
                     }
                     .frame(minHeight: 24)
                 }
@@ -354,20 +354,13 @@ struct SettingsBody: View {
                                 Text(String(localized: "Type a shortcut…", comment: "Shortcut recording prompt"))
                                     .font(.system(size: 12)).foregroundStyle(palette.muted)
                             } else if let value {
-                                HStack(spacing: 2) {
-                                    ForEach(Array(value.keycaps.enumerated()), id: \.offset) { _, key in
-                                        Text(key).padding(.horizontal, 4).frame(minWidth: 20, minHeight: 24)
-                                            .background(palette.paper, in: RoundedRectangle(cornerRadius: 4))
-                                            .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(palette.border, lineWidth: 1) }
-                                            .shadow(color: .black.opacity(0.12), radius: 1, y: 1)
-                                    }
-                                }
+                                SettingsKeycaps(binding: value).accessibilityHidden(true)
                             } else {
                                 Text(Self.notSet).font(.system(size: 12)).foregroundStyle(palette.muted)
                             }
                         }
                         .frame(maxWidth: .infinity)
-                        if conflict != nil { warningIcon.padding(.trailing, 8).accessibilityHidden(true) }
+                        if conflict != nil { SettingsWarningIcon().padding(.trailing, 8).accessibilityHidden(true) }
                     }
                     .frame(width: 192, height: 32)
                     .background(recording ? palette.paper : palette.base, in: RoundedRectangle(cornerRadius: 6))
@@ -448,18 +441,42 @@ struct SettingsBody: View {
     }
     private func warning(_ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            warningIcon.accessibilityHidden(true)
+            SettingsWarningIcon()
+                .accessibilityHidden(true)
                 .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4 }
             Text(text).font(.system(size: 12)).lineSpacing(8)
                 .fixedSize(horizontal: false, vertical: true).frame(minHeight: 24, alignment: .leading)
         }
         .foregroundStyle(palette.ink)
     }
-    private var warningIcon: some View {
+    private var rule: some View { Rectangle().fill(palette.line).frame(height: 1).accessibilityHidden(true) }
+}
+
+struct SettingsKeycaps: View {
+    let binding: ShortcutBinding
+    private var palette = SettingsPalette()
+
+    init(binding: ShortcutBinding) { self.binding = binding }
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(Array(binding.keycaps.enumerated()), id: \.offset) { _, key in
+                Text(key).padding(.horizontal, 4).frame(minWidth: 20, minHeight: 24)
+                    .background(palette.paper, in: RoundedRectangle(cornerRadius: 4))
+                    .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(palette.border, lineWidth: 1) }
+                    .shadow(color: .black.opacity(0.12), radius: 1, y: 1)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(binding.display)
+    }
+}
+
+struct SettingsWarningIcon: View {
+    var body: some View {
         Image(systemName: "exclamationmark.triangle").font(.system(size: 13))
             .frame(width: 16, height: 24)
     }
-    private var rule: some View { Rectangle().fill(palette.line).frame(height: 1).accessibilityHidden(true) }
 }
 
 private struct SettingsSwitchStyle: ToggleStyle {

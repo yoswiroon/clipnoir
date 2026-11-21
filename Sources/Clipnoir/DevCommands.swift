@@ -30,7 +30,8 @@ enum DevCommands {
             if ["none", "readonly"].contains(args[1]) { return .capture(args[1]) }
         default: break
         }
-        let usage = "Usage: Clipnoir [--data-dir <fixture-path> [--key-fixture missing|wrong|unavailable] [--reveal-without-auth] [(--show-panel [--share-mode] [--panel-query <text>] [--panel-select <n>] | --show-settings [--settings-tab general|privacy|history]) [--appearance light|dark] [--force-untrusted]] | --seed-synthetic <path> | --history-stats | --check-ax | --paste-test | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-panel N]\n"
+        let states = FirstRunFixture.allCases.map(\.rawValue).joined(separator: "|")
+        let usage = "Usage: Clipnoir [--data-dir <fixture-path> [--key-fixture missing|wrong|unavailable] [--reveal-without-auth] [(--show-panel [--share-mode] [--panel-query <text>] [--panel-select <n>] | --show-settings [--settings-tab general|privacy|history] | --show-first-run [--first-run-state \(states)]) [--appearance light|dark] [--force-untrusted]] | --seed-synthetic <path> | --history-stats | --check-ax | --paste-test | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-panel N]\n"
         FileHandle.standardError.write(Data(usage.utf8))
         exit(2)
     }
@@ -44,7 +45,7 @@ enum DevCommands {
     private static func historyStats() async -> Int32 {
         await Task.detached {
             let directory = HistoryStore.defaultDirectory()
-            guard FileManager.default.fileExists(atPath: directory.appendingPathComponent("clipnoir.sqlite").path) else {
+            guard HistoryStore.exists(in: directory) else {
                 print("items=0 pinned=0 bytes=0 text=0 image=0 file=0 undecryptable=0 last_kind=none last_reps=0 last_chars=0")
                 return Int32(0)
             }

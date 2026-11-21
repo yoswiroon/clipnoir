@@ -1,4 +1,35 @@
 import Foundation
+import ClipnoirCore
+
+enum FirstRunFixture: String, CaseIterable, Sendable {
+    case welcome = "step1"
+    case waiting = "step2-waiting"
+    case granted = "step2-granted"
+    case troubleshooting = "step2-trouble"
+    case ready = "step3"
+    case skipped = "step3-skipped"
+    case noticed = "step3-noticed"
+
+    var step: FirstRunFlow.Step {
+        switch self {
+        case .welcome: .welcome
+        case .waiting: .accessibility(.waiting)
+        case .granted: .accessibility(.granted)
+        case .troubleshooting: .accessibility(.troubleshooting)
+        case .ready: .ready(copyOnly: false, noticed: false)
+        case .skipped: .ready(copyOnly: true, noticed: false)
+        case .noticed: .ready(copyOnly: false, noticed: true)
+        }
+    }
+
+    var simulatedTrust: Bool? {
+        switch self {
+        case .welcome: nil
+        case .waiting, .troubleshooting, .skipped: false
+        case .granted, .ready, .noticed: true
+        }
+    }
+}
 
 /// Only accepted with an explicit capture-disabled data directory.
 struct PanelDevOptions: Equatable, Sendable {
@@ -6,6 +37,8 @@ struct PanelDevOptions: Equatable, Sendable {
     var show = false
     var showSettings = false
     var settingsTab: SettingsTab?
+    var showFirstRun = false
+    var firstRunState: FirstRunFixture?
     var query: String?
     var selection: Int?
     var appearance: String?
@@ -24,10 +57,11 @@ struct PanelDevOptions: Equatable, Sendable {
             switch flag {
             case "--show-panel": result.show = true
             case "--show-settings": result.showSettings = true
+            case "--show-first-run": result.showFirstRun = true
             case "--share-mode": result.shareMode = true
             case "--force-untrusted": result.forceUntrusted = true
             case "--reveal-without-auth": result.revealWithoutAuth = true
-            case "--panel-query", "--panel-select", "--appearance", "--key-fixture", "--settings-tab":
+            case "--panel-query", "--panel-select", "--appearance", "--key-fixture", "--settings-tab", "--first-run-state":
                 guard index < arguments.count, !arguments[index].hasPrefix("--") else { return nil }
                 let value = arguments[index]; index += 1
                 switch flag {
@@ -38,6 +72,9 @@ struct PanelDevOptions: Equatable, Sendable {
                 case "--settings-tab":
                     guard let tab = SettingsTab(rawValue: value) else { return nil }
                     result.settingsTab = tab
+                case "--first-run-state":
+                    guard let state = FirstRunFixture(rawValue: value) else { return nil }
+                    result.firstRunState = state
                 case "--panel-select":
                     guard !value.isEmpty, value.utf8.allSatisfy({ (48...57).contains($0) }), let n = Int(value) else { return nil }
                     result.selection = n
@@ -49,10 +86,11 @@ struct PanelDevOptions: Equatable, Sendable {
             }
         }
         // State overrides belong to the explicit one-shot screenshot launch.
-        guard !(result.show && result.showSettings),
+        guard [result.show, result.showSettings, result.showFirstRun].filter({ $0 }).count <= 1,
               result.show || (!result.shareMode && result.query == nil && result.selection == nil),
               result.showSettings || result.settingsTab == nil,
-              result.show || result.showSettings || (result.appearance == nil && !result.forceUntrusted) else { return nil }
+              result.showFirstRun || result.firstRunState == nil,
+              result.show || result.showSettings || result.showFirstRun || (result.appearance == nil && !result.forceUntrusted) else { return nil }
         return result
     }
 }

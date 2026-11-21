@@ -291,6 +291,9 @@ Native toolbar tabs; changes apply immediately (no Save); the window title follo
   1. **Welcome:** what Clipnoir does, where its menu bar icon is, ⇧⌘C.
   2. **Accessibility:** why it is needed and its honest scope (only to press ⌘V; it does not read the screen or keystrokes). "Open System Settings" goes to the right pane, and the status flips to granted by itself (poll `AXIsProcessTrusted`). "Not now" skips to copy-only. If the switch is on but the app is still not trusted, show the fix: remove Clipnoir with − and turn it on again (§18).
   3. **Ready:** "copy anything, then press ⇧⌘C" (the window notices the first panel open), share mode ⌃⇧⌘C, "Open at login" checked by default, and a copy-only note if step 2 was skipped.
+  - **When it shows:** only on a launch that creates a new, empty store. If a store already exists (an update), first run is marked done silently.
+  - **Once:** finishing or closing the window at any step marks it done, so it never comes back. Delete everything doesn't reset it.
+  - **Shortcuts:** it always shows the shortcuts actually registered (for example the ⌥⇧⌘V fallback).
 - **Diagnostics:** "Copy diagnostics" gives versions, settings, counts, timings — **never clipboard content**. Logging uses `Logger` with private interpolation; content is never logged anywhere.
 - **Localization:** English UI + full Thai (`en.lproj`, `th.lproj` via SwiftPM resources).
 - **Accessibility:** full VoiceOver labels, fully keyboard-operable.
