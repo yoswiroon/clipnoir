@@ -26,20 +26,30 @@ extension ShortcutBinding {
         self.init(keyCode: event.keyCode, modifiers: ShortcutModifiers(event.modifierFlags))
     }
 
-    @MainActor var keycaps: [String] { modifiers.glyphs + [keyGlyph(layoutGlyph: translatedKey)] }
+    @MainActor var keycaps: [String] { modifiers.glyphs + [displayKeyGlyph] }
     @MainActor var display: String { keycaps.joined() }
 
-    @MainActor private var translatedKey: String? {
-        guard let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
+    @MainActor private var displayKeyGlyph: String {
+        keyGlyph(in: TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue())
+    }
+
+    @MainActor func keyGlyph(in source: TISInputSource?) -> String {
+        keyGlyph(layoutGlyph: translatedKey(in: source))
+    }
+
+    @MainActor private func translatedKey(in source: TISInputSource?) -> String? {
+        guard let source,
               let property = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else { return nil }
         let data = Unmanaged<CFData>.fromOpaque(property).takeUnretainedValue()
-        guard let bytes = CFDataGetBytePtr(data) else { return nil }
+        guard CFDataGetLength(data) > 0, let bytes = CFDataGetBytePtr(data) else { return nil }
         var deadKeyState: UInt32 = 0
         var length = 0
         var characters = [UniChar](repeating: 0, count: 8)
-        let status = bytes.withMemoryRebound(to: UCKeyboardLayout.self, capacity: 1) { layout in
-            UCKeyTranslate(layout, keyCode, UInt16(kUCKeyActionDisplay), 0, UInt32(LMGetKbdType()),
-                           OptionBits(kUCKeyTranslateNoDeadKeysMask), &deadKeyState, characters.count, &length, &characters)
+        let status = withExtendedLifetime(source) {
+            bytes.withMemoryRebound(to: UCKeyboardLayout.self, capacity: 1) { layout in
+                UCKeyTranslate(layout, keyCode, UInt16(kUCKeyActionDisplay), 0, UInt32(LMGetKbdType()),
+                               OptionBits(kUCKeyTranslateNoDeadKeysMask), &deadKeyState, characters.count, &length, &characters)
+            }
         }
         guard status == noErr, length > 0 else { return nil }
         let value = String(decoding: characters.prefix(length), as: UTF16.self)
@@ -47,7 +57,7 @@ extension ShortcutBinding {
     }
 
     @MainActor func setKeyEquivalent(on item: NSMenuItem) {
-        let glyph = keyGlyph(layoutGlyph: translatedKey)
+        let glyph = displayKeyGlyph
         item.keyEquivalent = switch keyCode {
         case UInt16(kVK_Space): " "
         case UInt16(kVK_Return): "\r"

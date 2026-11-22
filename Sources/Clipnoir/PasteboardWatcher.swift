@@ -69,7 +69,14 @@ final class PasteboardWatcher {
         defaults.set(paused, forKey: "capturePaused")
         onChange?()
     }
-    func armIgnoreNext() { checkNow(); state.ignoreNext = true; onChange?() }
+    func toggleIgnoreNext() {
+        // A pending change belongs to the old state, even if polling consumes the skip.
+        let shouldArm = !state.ignoreNext
+        guard !state.paused || !shouldArm else { return }
+        checkNow()
+        state.ignoreNext = shouldArm
+        onChange?()
+    }
 
     func checkNow() {
         let board = NSPasteboard.general

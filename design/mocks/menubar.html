@@ -36,6 +36,7 @@ html[data-contrast=more] .menu,html[data-contrast=more] button{outline:1px solid
 .menu-scene{height:400px;background:var(--desktop);position:relative}
 .menu{position:absolute;right:24px;top:36px;width:280px;padding:4px;background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:8px;box-shadow:0 8px 24px rgb(0 0 0 / .22)}
 .menu-item{height:28px;padding:0 8px;display:flex;align-items:center;gap:8px;border-radius:4px}
+.menu-item[hidden]{display:none}
 .check{width:12px}
 .equiv{margin-left:auto;color:var(--muted);font-size:12px}
 .menu hr{border:0;border-top:1px solid var(--line);margin:4px 8px}
@@ -50,7 +51,9 @@ html[data-contrast=more] .menu,html[data-contrast=more] button{outline:1px solid
 
 <header class="board-tools"><h1>Clipnoir — <span lang="th">แถบเมนู</span><span lang="en">Menu bar</span></h1>
 <div class="group" aria-label="Appearance"><button data-theme="light" aria-pressed="false">Light</button><button data-theme="dark" aria-pressed="false">Dark</button></div>
-<div class="group" aria-label="Language"><button data-lang="th" aria-pressed="true">TH</button><button data-lang="en" aria-pressed="false">EN</button></div><label><input type="checkbox" id="transparency">Reduce Transparency</label><label><input type="checkbox" id="contrast">Increase Contrast</label><label><input type="checkbox" id="motion">Reduce Motion</label></header>
+<div class="group" aria-label="Language"><button data-lang="th" aria-pressed="true">TH</button><button data-lang="en" aria-pressed="false">EN</button></div><label><input type="checkbox" id="transparency">Reduce Transparency</label><label><input type="checkbox" id="contrast">Increase Contrast</label><label><input type="checkbox" id="motion">Reduce Motion</label>
+<label><input type="checkbox" id="ignore-toggle"><span lang="th">ข้ามการคัดลอกครั้งถัดไป</span><span lang="en">Ignore next copy</span></label>
+<label><input type="checkbox" id="update-toggle"><span lang="th">มีอัปเดต</span><span lang="en">Update available</span></label></header>
 <p class="board-note"><span lang="th">ข้อมูลสมมติ</span><span lang="en">Synthetic data</span> · <span lang="th">แบบจำลอง UI ของ macOS</span><span lang="en">macOS UI mock</span></p>
 <main class="menu-board">
 <figure>
@@ -65,8 +68,9 @@ html[data-contrast=more] .menu,html[data-contrast=more] button{outline:1px solid
 <div class="menu-item highlight"><span class="check"></span><span lang="th">เปิด Clipnoir</span><span lang="en">Open Clipnoir</span><span class="equiv">⇧⌘C</span></div><hr>
 <div class="menu-item "><span class="check">✓</span><span lang="th">โหมดแชร์</span><span lang="en">Share mode</span><span class="equiv">⌃⇧⌘C</span></div>
 <div class="menu-item "><span class="check"></span><span lang="th">พักการบันทึก</span><span lang="en">Pause capture</span><span class="equiv"></span></div>
-<div class="menu-item "><span class="check"></span><span lang="th">ข้ามการคัดลอกครั้งถัดไป</span><span lang="en">Ignore next copy</span><span class="equiv"></span></div><hr>
+<div class="menu-item "><span class="check" id="ignore-check"></span><span lang="th">ข้ามการคัดลอกครั้งถัดไป</span><span lang="en">Ignore next copy</span><span class="equiv"></span></div><hr>
 <div class="menu-item "><span class="check"></span><span lang="th">ล้างประวัติ…</span><span lang="en">Clear history…</span><span class="equiv"></span></div><hr>
+<div class="menu-item" id="update-item" hidden><span class="check"></span><span lang="th">มีอัปเดต: 9.9.9…</span><span lang="en">Update available: 9.9.9…</span><span class="equiv"></span></div>
 <div class="menu-item "><span class="check"></span><span lang="th">การตั้งค่า…</span><span lang="en">Settings…</span><span class="equiv">⌘,</span></div><hr>
 <div class="menu-item "><span class="check"></span><span lang="th">ออก</span><span lang="en">Quit</span><span class="equiv"></span></div></div></div><figcaption><span lang="th">เมื่อเปิดโหมดแชร์และพักการบันทึก ไอคอนใช้สีอำพันของโหมดแชร์</span><span lang="en">Share mode wins over Pause: amber</span></figcaption></figure>
 <p class="board-note"><span lang="th">⌥-คลิก: พักหรือบันทึกต่อ · ⌥⇧-คลิก: ข้ามการคัดลอกครั้งถัดไป</span><span lang="en">⌥-click: pause or resume · ⌥⇧-click: ignore next copy</span></p></main>
@@ -75,5 +79,13 @@ const root=document.documentElement;
 function syncTheme(){const theme=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.querySelectorAll('button[data-theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===theme));}
 document.querySelectorAll('button[data-theme],button[data-lang]').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.theme?'theme':'lang';root.dataset[key]=b.dataset[key];if(key==='lang'){root.lang=b.dataset.lang;document.querySelectorAll('button[data-lang]').forEach(x=>x.setAttribute('aria-pressed',x===b));}syncTheme();}));
 syncTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTheme);
+const ignoreToggle=document.getElementById('ignore-toggle'),updateToggle=document.getElementById('update-toggle');
+function syncMenu(){
+ document.getElementById('ignore-check').textContent=ignoreToggle.checked?'✓':'';
+ document.getElementById('update-item').hidden=!updateToggle.checked;
+}
+ignoreToggle.addEventListener('change',syncMenu);
+updateToggle.addEventListener('change',syncMenu);
+syncMenu();
 for(const [id,query,on,off] of [['transparency','prefers-reduced-transparency: reduce','reduce','normal'],['contrast','prefers-contrast: more','more','normal'],['motion','prefers-reduced-motion: reduce','reduce','normal']]){const field=document.getElementById(id),media=matchMedia('('+query+')');field.checked=media.matches;media.addEventListener('change',()=>{if(!root.dataset[id])field.checked=media.matches});field.addEventListener('change',()=>root.dataset[id]=field.checked?on:off);}
 </script></body></html>

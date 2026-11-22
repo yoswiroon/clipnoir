@@ -9,7 +9,8 @@ final class PanelFrameProbe: NSView {
     private var refreshedAt: CFTimeInterval?
 
     init() {
-        super.init(frame: NSRect(x: 1, y: 1, width: 1, height: 1))
+        // Keep the marker inside the panel's drawable area after corner clipping.
+        super.init(frame: NSRect(x: 16, y: 1, width: 1, height: 1))
         wantsLayer = true
         layerContentsRedrawPolicy = .onSetNeedsDisplay
         setAccessibilityElement(false)

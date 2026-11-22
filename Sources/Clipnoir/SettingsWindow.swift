@@ -31,11 +31,11 @@ final class SettingsSession {
     private(set) var canClear = false
     private(set) var editingHistory = false
     private(set) var notice: String?
-    var layoutRevision = 0
 
     @ObservationIgnored weak var window: NSWindow?
     @ObservationIgnored var onTabChanged: (() -> Void)?
     @ObservationIgnored var onBodyHeight: ((SettingsTab, CGFloat) -> Void)?
+    let captureVisible: Bool
     private let model: HistoryModel
     private let alerts: HistoryAlertPresenter
     private let fixtureMode: Bool
@@ -45,10 +45,11 @@ final class SettingsSession {
     private let timings: () -> DiagnosticsTimings
 
     init(preferences: SettingsPreferences, shortcuts: ShortcutSettings, updates: UpdateCheck, model: HistoryModel,
-         alerts: HistoryAlertPresenter, fixtureMode: Bool, forceUntrusted: Bool,
+         alerts: HistoryAlertPresenter, fixtureMode: Bool, forceUntrusted: Bool, captureVisible: Bool = false,
          showFailure: @escaping () -> Void, captureStatus: @escaping () -> (Bool, Bool), timings: @escaping () -> DiagnosticsTimings) {
         self.preferences = preferences; self.shortcuts = shortcuts; self.updates = updates; self.model = model
         self.alerts = alerts; self.fixtureMode = fixtureMode; self.forceUntrusted = forceUntrusted
+        self.captureVisible = captureVisible
         self.showFailure = showFailure; self.captureStatus = captureStatus; self.timings = timings
     }
 
@@ -101,7 +102,7 @@ final class SettingsSession {
         picker.canChooseDirectories = false
         picker.allowsMultipleSelection = false
         picker.directoryURL = FileManager.default.urls(for: .applicationDirectory, in: .localDomainMask).first
-        SettingsDefaults.applyCaptureProtection(preferences.defaults, to: picker)
+        SettingsDefaults.applyCaptureProtection(preferences.defaults, to: picker, captureVisible: captureVisible)
         let response = await picker.beginSheetModal(for: window)
         guard response == .OK, let url = picker.url, let identifier = Bundle(url: url)?.bundleIdentifier else { return nil }
         preferences.alwaysSecretApps.insert(identifier)
@@ -186,7 +187,6 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
     let window: NSWindow
     private let session: SettingsSession
     private var statusTask: Task<Void, Never>?
-    private var monitors: [NSObjectProtocol] = []
     private let tabItems = SettingsTab.allCases.map { NSToolbarItem.Identifier($0.rawValue) }
     private var bodyHeights: [SettingsTab: CGFloat] = [:]
     private var positioned = false
@@ -213,7 +213,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
         toolbar.autosavesConfiguration = false
         toolbar.allowsDisplayModeCustomization = false
         toolbar.delegate = self
-        toolbar.displayMode = .iconAndLabel
+        toolbar.displayMode = .iconOnly
         toolbar.centeredItemIdentifiers = Set(tabItems)
         window.toolbarStyle = .preference
         window.toolbar = toolbar
@@ -225,7 +225,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
         if let tab { session.tab = tab }
         session.refreshStatus()
         session.refreshBiometry()
-        SettingsDefaults.applyCaptureProtection(session.preferences.defaults, to: window)
+        SettingsDefaults.applyCaptureProtection(session.preferences.defaults, to: window, captureVisible: session.captureVisible)
         updateHeight()
         if !positioned { window.center(); positioned = true }
         activate()
@@ -249,10 +249,6 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
                     catch { return }
                 }
             }
-            let keyboardChanged = Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String)
-            monitors.append(DistributedNotificationCenter.default().addObserver(forName: keyboardChanged, object: nil, queue: .main) {
-                [weak self] _ in MainActor.assumeIsolated { self?.session.layoutRevision &+= 1 }
-            })
         }
         if session.tab == .history { Task { await session.refreshStorage() } }
     }
@@ -261,8 +257,6 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
         session.shortcuts.cancelRecording()
         statusTask?.cancel()
         statusTask = nil
-        monitors.forEach(DistributedNotificationCenter.default().removeObserver)
-        monitors.removeAll()
     }
 
     func windowDidChangeScreen(_ notification: Notification) { updateHeight() }
@@ -322,11 +316,20 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
         let item = NSToolbarItem(itemIdentifier: identifier)
         item.label = tab.title
         item.paletteLabel = tab.title
-        let button = NSButton()
+        let button = SettingsTabButton()
+        button.title = tab.title
+        button.font = .systemFont(ofSize: 12)
         button.identifier = NSUserInterfaceItemIdentifier(identifier.rawValue)
         button.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: nil)
-        button.imagePosition = .imageOnly
+        button.symbolConfiguration = .init(pointSize: 20, weight: .regular)
+        button.imagePosition = .imageAbove
+        button.imageHugsTitle = true
         button.isBordered = false
+        button.clipsToBounds = true
+        let width = max(104, ceil(button.intrinsicContentSize.width) + 16)
+        button.frame = NSRect(x: 0, y: 0, width: width, height: SettingsTabButton.height)
+        button.widthAnchor.constraint(equalToConstant: width).isActive = true
+        button.heightAnchor.constraint(equalToConstant: SettingsTabButton.height).isActive = true
         button.setAccessibilityRole(.radioButton)
         button.setAccessibilityLabel(tab.title)
         item.view = button
@@ -352,6 +355,15 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
 }
 
 @MainActor
+private final class SettingsTabButton: NSButton {
+    static let height: CGFloat = 48
+
+    // Keep the button level with the native glass pill and cover the item's side insets.
+    override var alignmentRectInsets: NSEdgeInsets { NSEdgeInsets(top: 0, left: 2, bottom: 0, right: 2) }
+    override var mouseDownCanMoveWindow: Bool { false }
+}
+
+@MainActor
 private final class SettingsPanel: NSPanel, WindowShortcutHandling {
     private let session: SettingsSession
     init(session: SettingsSession) {
@@ -362,7 +374,7 @@ private final class SettingsPanel: NSPanel, WindowShortcutHandling {
         hidesOnDeactivate = false
         becomesKeyOnlyIfNeeded = false
         isFloatingPanel = false
-        sharingType = .none
+        SettingsDefaults.applyCaptureProtection(session.preferences.defaults, to: self, captureVisible: session.captureVisible)
         collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
     }
     required init?(coder: NSCoder) { nil }
@@ -382,6 +394,7 @@ private final class SettingsPanel: NSPanel, WindowShortcutHandling {
         }
         super.sendEvent(event)
     }
+
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if session.shortcuts.record(event) { return true }
         if event.type == .keyDown, handleWindowShortcut(ShortcutBinding(event), isRepeat: event.isARepeat) { return true }

@@ -9,8 +9,9 @@ import QuartzCore
 struct ClipnoirApp {
     static func main() async {
         let command = DevCommands.parse(Array(CommandLine.arguments.dropFirst()))
-        if case .dataDirectory(_, let options) = command, let language = options.language {
-            L10n.useFixtureLanguage(language)
+        if case .dataDirectory(_, let options) = command {
+            if let language = options.language { L10n.useFixtureLanguage(language) }
+            DisplayAccessibility.shared.simulate(options)
         }
         await DevCommands.runHeadless(command)
         let app = NSApplication.shared
@@ -29,27 +30,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let historyModel: HistoryModel
     private let historyAlerts: HistoryAlertPresenter
     private let shortcuts: ShortcutSettings
+    private let captureVisible: Bool
     private lazy var preferences = SettingsPreferences(defaults: defaults)
-    private lazy var updates = UpdateCheck()
+    private lazy var updates: UpdateCheck = switch command {
+    case .normal: UpdateCheck()
+    case .dataDirectory(_, let options): UpdateCheck(allowsNetwork: false, fakeVersion: options.fakeUpdate)
+    default: UpdateCheck(allowsNetwork: false)
+    }
     private var settingsController: SettingsWindowController?
     private var firstRunController: FirstRunWindowController?
     private static let firstRunKey = "firstRunCompleted"
     init(command: DevCommands.Command) {
         self.command = command
+        let options = if case .dataDirectory(_, let options) = command { options } else { PanelDevOptions() }
+        captureVisible = options.captureVisible
         if command.fixtureDirectory != nil || command.isPerformanceRun {
             let suite = "io.github.yoswiroon.clipnoir.fixture.\(UUID().uuidString)"
             guard let isolatedDefaults = UserDefaults(suiteName: suite) else { preconditionFailure("Could not isolate fixture preferences") }
             defaults = isolatedDefaults
             fixtureDomain = suite
-            if case .dataDirectory(_, let options) = command, options.showFirstRun {
-                isolatedDefaults.set(false, forKey: "hideFromCapture")
-            }
         } else {
             defaults = .standard
             fixtureDomain = nil
         }
         historyModel = HistoryModel(defaults: defaults)
-        historyAlerts = HistoryAlertPresenter(defaults: defaults)
+        historyAlerts = HistoryAlertPresenter(defaults: defaults, captureVisible: captureVisible)
         shortcuts = ShortcutSettings(defaults: defaults)
     }
     private var pasteboardWatcher: PasteboardWatcher?
@@ -93,7 +98,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             openPanel: { [weak self] in self?.openPanel() },
             shareModeChanged: { [weak self] enabled in self?.applyShareMode(enabled) },
             showFailure: { [weak self] in self?.failureAlert?.show() },
-            openSettings: { [weak self] in self?.openSettings() })
+            openSettings: { [weak self] in self?.openSettings() },
+            closePanel: { [weak self] in
+                if let panel = self?.panel, panel.isVisible { panel.orderOut(nil) }
+            }, updates: updates)
         statusMenu = menu
         if !command.isPerformanceRun {
             registerShortcuts()
@@ -101,7 +109,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         coldLaunchMS = Self.processAgeMS()
         logger.info("Cold launch ms: \(self.coldLaunchMS, privacy: .public)")
-        if case .normal = command, defaults.bool(forKey: "checkForUpdates") { updates.configure(enabled: true) }
+        if case .normal = command {
+            preferences.updateCheckChanged = { [weak self] in
+                guard let self else { return }
+                updates.configure(enabled: preferences.checkForUpdates)
+            }
+            updates.configure(enabled: preferences.checkForUpdates)
+        }
+        DisplayAccessibility.shared.onChange = { [weak self] in
+            self?.panel?.updateDisplayAccessibility()
+            self?.historyAlerts.window?.contentView?.needsDisplay = true
+        }
         // Keep status-item readiness independent of panel construction. This block
         // runs on the next main-loop turn, without ever ordering the panel onscreen.
         DispatchQueue.main.async { [self] in
@@ -115,13 +133,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if case .dataDirectory(_, let options) = command {
                 forceUntrusted = options.forceUntrusted
                 revealWithoutAuth = options.revealWithoutAuth
-                if let appearance = options.appearance {
-                    NSApp.appearance = NSAppearance(named: appearance == "dark" ? .darkAqua : .aqua)
+                if options.appearance != nil || options.simulateIncreaseContrast {
+                    let systemIsDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+                    NSApp.appearance = DisplayAccessibility.shared.appearance(
+                        dark: options.appearance.map { $0 == "dark" } ?? systemIsDark)
                 }
             }
             let prepared = ClipboardPanel(model: historyModel, forceUntrusted: forceUntrusted, revealWithoutAuth: revealWithoutAuth,
                                           shareMode: menu.shareMode, openShortcut: shortcuts.active[.openPanel],
-                                          shareShortcut: shortcuts.active[.shareMode], defaults: defaults,
+                                          shareShortcut: shortcuts.active[.shareMode], defaults: defaults, captureVisible: captureVisible,
                                           showSettings: { [weak self] in self?.openSettings() }) {
                 [weak self] in self?.pasteboardWatcher?.checkNow()
             }
@@ -171,6 +191,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         shortcuts.changed = { [weak self] in self?.updateShortcutLabels() }
         shortcuts.install()
         updateShortcutLabels()
+        DistributedNotificationCenter.default().addObserver(self, selector: #selector(inputSourceChanged),
+            name: Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String), object: nil)
+    }
+
+    @objc nonisolated private func inputSourceChanged(_ notification: Notification) {
+        Task { @MainActor [weak self] in self?.shortcuts.inputSourceChanged() }
     }
 
     private func updateShortcutLabels() {
@@ -179,7 +205,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func openFirstRun(fixture: FirstRunFixture? = nil, forceUntrusted: Bool = false) {
-        let controller = FirstRunWindowController(defaults: defaults, shortcuts: shortcuts, fixtureMode: fixtureDomain != nil,
+        let controller = FirstRunWindowController(preferences: preferences, shortcuts: shortcuts, fixtureMode: fixtureDomain != nil,
+            captureVisible: captureVisible,
             fixture: fixture, forceUntrusted: forceUntrusted, onClose: { [weak self] in
                 self?.defaults.set(true, forKey: Self.firstRunKey)
                 self?.firstRunController = nil
@@ -201,15 +228,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if settingsController == nil {
             preferences.captureProtectionChanged = { [weak self] in self?.updateCaptureProtection() }
             preferences.expiryChanged = { [weak self] _ in Task { await self?.historyModel.reconfigureExpiry() } }
-            preferences.updateCheckChanged = { [weak self] in
-                guard let self else { return }
-                updates.configure(enabled: preferences.checkForUpdates)
-            }
             let forceUntrusted: Bool
             if case .dataDirectory(_, let options) = command { forceUntrusted = options.forceUntrusted }
             else { forceUntrusted = false }
             let session = SettingsSession(preferences: preferences, shortcuts: shortcuts, updates: updates, model: historyModel,
-                alerts: historyAlerts, fixtureMode: fixtureDomain != nil, forceUntrusted: forceUntrusted,
+                alerts: historyAlerts, fixtureMode: fixtureDomain != nil, forceUntrusted: forceUntrusted, captureVisible: captureVisible,
                 showFailure: { [weak self] in self?.failureAlert?.show() },
                 captureStatus: { [weak self] in
                     (self?.statusMenu?.shareMode == true, self?.pasteboardWatcher?.state.paused == true)
@@ -225,8 +248,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func updateCaptureProtection() {
         let roots: [NSWindow?] = [settingsController?.window, firstRunController?.window, panel, historyAlerts.window]
         for window in roots.compactMap({ $0 }) {
-            SettingsDefaults.applyCaptureProtection(defaults, to: window)
-            for sheet in window.sheets { SettingsDefaults.applyCaptureProtection(defaults, to: sheet) }
+            SettingsDefaults.applyCaptureProtection(defaults, to: window, captureVisible: captureVisible)
+            for sheet in window.sheets {
+                SettingsDefaults.applyCaptureProtection(defaults, to: sheet, captureVisible: captureVisible)
+            }
         }
     }
 

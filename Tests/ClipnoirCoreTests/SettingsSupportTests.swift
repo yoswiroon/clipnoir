@@ -46,6 +46,20 @@ import Testing
     #expect(enabled[ShortcutBinding(keyCode: 8, modifiers: .supported)] == 76)
 }
 
+@Test func shortcutGlyphUsesTheLayoutForPrintableKeysAndNamesSpecialKeys() {
+    let ansiY = ShortcutBinding(keyCode: 16, modifiers: .command)
+    #expect(ansiY.keyGlyph(layoutGlyph: "Z") == "Z")
+    #expect(ansiY.keyGlyph(layoutGlyph: "z") == "Z")
+    #expect(ansiY.keyGlyph(layoutGlyph: nil) == "Y")
+    #expect(ansiY.keyGlyph(layoutGlyph: "") == "Y")
+
+    let specialKeys: [(UInt16, String)] = [(122, "F1"), (49, "Space"), (123, "←"), (124, "→"), (125, "↓"), (126, "↑")]
+    for (code, name) in specialKeys {
+        let binding = ShortcutBinding(keyCode: code, modifiers: [])
+        #expect(binding.keyGlyph(layoutGlyph: "x") == name)
+    }
+}
+
 @Test func comparesReleaseVersionsNumericallyAndHonorsPrereleases() throws {
     let earlier = try #require(ReleaseVersion("v1.9.9"))
     let later = try #require(ReleaseVersion("1.10.0+build.1"))

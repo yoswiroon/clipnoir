@@ -73,6 +73,36 @@ import Testing
     #expect(appKitAttribute(.value, of: cell) as? String == savedValue)
 }
 
+@Test @MainActor func shortcutDisplayUsesThePhysicalKeyInsteadOfEventText() throws {
+    let expected = try #require(ShortcutAction.openPanel.defaultBinding)
+    let glyph = try #require(expected.keycaps.last)
+    for character in ["c", "แ"] {
+        let event = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [.shift, .command],
+                                                 timestamp: 0, windowNumber: 0, context: nil, characters: character,
+                                                 charactersIgnoringModifiers: character, isARepeat: false, keyCode: UInt16(kVK_ANSI_C)))
+        let binding = ShortcutBinding(event)
+        #expect(binding == expected)
+        #expect(binding.keycaps == ["⇧", "⌘", glyph])
+        #expect(binding.display == "⇧⌘\(glyph)")
+        let item = NSMenuItem()
+        binding.setKeyEquivalent(on: item)
+        #expect(item.keyEquivalent == (glyph.count == 1 ? glyph.lowercased() : ""))
+        #expect(item.keyEquivalentModifierMask == [.shift, .command])
+    }
+    #expect(ShortcutAction.shareMode.defaultBinding?.display == "⌃⇧⌘\(glyph)")
+}
+
+@Test @MainActor func shortcutGlyphsTranslateBundledASCIICapableLayouts() throws {
+    for (layout, code, glyph) in [("German", kVK_ANSI_Y, "Z"), ("French", kVK_ANSI_Q, "A"), ("Dvorak", kVK_ANSI_C, "J")] {
+        let filter = [kTISPropertyInputSourceID as String: "com.apple.keylayout.\(layout)"] as CFDictionary
+        let sources = try #require(TISCreateInputSourceList(filter, true)?.takeRetainedValue())
+        try #require(CFArrayGetCount(sources) == 1)
+        let source = Unmanaged<TISInputSource>.fromOpaque(CFArrayGetValueAtIndex(sources, 0)).takeUnretainedValue()
+        let binding = ShortcutBinding(keyCode: UInt16(code), modifiers: .command)
+        #expect(binding.keyGlyph(in: source) == glyph)
+    }
+}
+
 @Test @MainActor func settingsToolbarPublishesTheCurrentTabAsARadioButtonValue() throws {
     _ = NSApplication.shared
     let suite = "Clipnoir.AccessibilityToolbarTests.\(UUID().uuidString)"
@@ -83,9 +113,12 @@ import Testing
         alerts: HistoryAlertPresenter(defaults: defaults), fixtureMode: true, forceUntrusted: true,
         showFailure: {}, captureStatus: { (false, false) }, timings: { .init() })
     let controller = SettingsWindowController(session: session)
-    let windowChildren = try #require(appKitAttribute(.children, of: controller.window) as? [Any])
-    let toolbar = try #require(windowChildren.first { appKitAttribute(.role, of: $0) as? String == NSAccessibility.Role.toolbar.rawValue })
-    let children = try #require(appKitAttribute(.children, of: toolbar) as? [Any])
+    let window = controller.window
+    window.contentView?.superview?.layoutSubtreeIfNeeded()
+    let windowChildren = try #require(appKitAttribute(.children, of: window) as? [Any])
+    let toolbarView = try #require(windowChildren.compactMap { $0 as? NSView }
+        .first { appKitAttribute(.role, of: $0) as? String == NSAccessibility.Role.toolbar.rawValue })
+    let children = try #require(appKitAttribute(.children, of: toolbarView) as? [Any])
     let entries = children.filter { appKitAttribute(.role, of: $0) as? String == NSAccessibility.Role.radioButton.rawValue }
     #expect(entries.count == SettingsTab.allCases.count)
 
@@ -95,12 +128,113 @@ import Testing
             return appKitAttribute(.description, of: item) as? String
         }
     }
+
+    let items = try #require(window.toolbar?.items)
+    #expect(items.map(\.label) == SettingsTab.allCases.map(\.title))
+    let toolbarFrame = toolbarView.convert(toolbarView.bounds, to: nil)
+    let toolbarParent = try #require(toolbarView.superview)
+    for item in items {
+        let button = try #require(item.view as? NSButton)
+        let container = try #require(button.superview)
+        let buttonFrame = button.convert(button.bounds, to: nil)
+        let itemFrame = container.convert(container.bounds, to: nil)
+        #expect(button.visibleRect == button.bounds)
+        #expect(toolbarFrame.contains(buttonFrame))
+        #expect(itemFrame.contains(buttonFrame))
+        #expect(buttonFrame.minX == itemFrame.minX && buttonFrame.maxX == itemFrame.maxX)
+        #expect(!button.mouseDownCanMoveWindow)
+        let inset = buttonFrame.insetBy(dx: 2, dy: 2)
+        for point in [NSPoint(x: inset.minX, y: inset.minY), NSPoint(x: inset.maxX, y: inset.minY)] {
+            let hit = toolbarView.hitTest(toolbarParent.convert(point, from: nil))
+            #expect(hit === button || hit?.isDescendant(of: button) == true)
+        }
+    }
+
     #expect(selectedTabs() == [SettingsTab.general.title])
-    let privacyItem = try #require(controller.window.toolbar?.items.first { $0.itemIdentifier.rawValue == SettingsTab.privacy.rawValue })
-    let button = try #require(privacyItem.view as? NSButton)
-    button.performClick(nil)
+    let privacyItem = try #require(items.first { $0.itemIdentifier.rawValue == SettingsTab.privacy.rawValue })
+    let privacyButton = try #require(privacyItem.view as? NSButton)
+    privacyButton.performClick(nil)
     #expect(session.tab == .privacy)
     #expect(selectedTabs() == [SettingsTab.privacy.title])
+}
+
+@Test @MainActor func emptyPanelExposesItsShortcutHintAsStaticText() async throws {
+    _ = NSApplication.shared
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let model = HistoryModel()
+    await model.load(directory: directory)
+    let shortcut = try #require(ShortcutAction.openPanel.defaultBinding)
+    let panel = ClipboardPanel(model: model, forceUntrusted: true, openShortcut: shortcut, checkNow: {})
+    let hint = L10n.text("Open Clipnoir with \(shortcut.display)", comment: "Empty history keyboard shortcut hint")
+    func label(in view: NSView) -> NSTextField? {
+        if let field = view as? NSTextField, field.stringValue.contains(hint) { return field }
+        return view.subviews.lazy.compactMap { label(in: $0) }.first
+    }
+    let content = try #require(panel.contentView)
+    let field = try #require(label(in: content))
+    let cell = try #require(field.cell)
+    #expect(appKitAttribute(.role, of: cell) as? String == NSAccessibility.Role.staticText.rawValue)
+    #expect((appKitAttribute(.value, of: cell) as? String)?.contains(hint) == true)
+}
+
+@Test(arguments: SettingsTab.allCases)
+@MainActor func settingsControlsExposeTheirRowNames(tab: SettingsTab) throws {
+    _ = NSApplication.shared
+    let suite = "Clipnoir.AccessibleSettings.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let session = SettingsSession(preferences: SettingsPreferences(defaults: defaults),
+        shortcuts: ShortcutSettings(defaults: defaults), updates: UpdateCheck(), model: HistoryModel(defaults: defaults),
+        alerts: HistoryAlertPresenter(defaults: defaults), fixtureMode: true, forceUntrusted: true,
+        showFailure: {}, captureStatus: { (false, false) }, timings: { .init() })
+    session.tab = tab
+    let controller = SettingsWindowController(session: session)
+    let host = try #require(controller.window.contentView)
+    host.layoutSubtreeIfNeeded()
+    controller.window.displayIfNeeded()
+    let switches: [String]
+    let popup: String
+    switch tab {
+    case .general:
+        switches = [L10n.text("Launch at login", comment: ""),
+                    L10n.text("Check for updates automatically", comment: "")]
+        popup = L10n.text("Panel position", comment: "")
+    case .privacy:
+        switches = [L10n.text("Hide Clipnoir windows from screen capture", comment: ""),
+                    L10n.text("Keep copies from password managers", comment: ""),
+                    L10n.text("Detect secrets automatically", comment: ""),
+                    L10n.text("Require login password to paste secrets", comment: "")]
+        popup = L10n.text("Delete unpinned secrets after", comment: "")
+    case .history:
+        switches = []
+        popup = L10n.text("Keep up to", comment: "")
+    }
+    func controls(in element: Any, roles: Set<String>) -> [NSCell] {
+        let role = appKitAttribute(.role, of: element) as? String ?? ""
+        let children = appKitAttribute(.children, of: element) as? [Any] ?? []
+        let cell = roles.contains(role) ? element as? NSCell : nil
+        return (cell.map { [$0] } ?? []) + children.flatMap { controls(in: $0, roles: roles) }
+    }
+    func name(of cell: NSCell) -> String {
+        appKitAttribute(.description, of: cell) as? String ?? ""
+    }
+    let switchCells = controls(in: host, roles: ["AXCheckBox", "AXSwitch"])
+    #expect(Set(switchCells.map { name(of: $0) }) == Set(switches))
+    let popupCells = controls(in: host, roles: ["AXPopUpButton", "AXMenuButton"])
+    #expect(popupCells.map { name(of: $0) } == [popup])
+
+    if tab == .general {
+        let updateName = L10n.text("Check for updates automatically", comment: "")
+        let cell = try #require(switchCells.first { name(of: $0) == updateName } as? NSButtonCell)
+        #expect(appKitAttribute(.subrole, of: cell) as? String == NSAccessibility.Subrole.switch.rawValue)
+        #expect((appKitAttribute(.value, of: cell) as? NSNumber)?.boolValue == false)
+        let button = try #require(cell.controlView as? NSButton)
+        #expect(button.bounds.width > 400 && button.bounds.height >= 40)
+        #expect(cell.accessibilityPerformPress())
+        #expect(session.preferences.checkForUpdates)
+        #expect((appKitAttribute(.value, of: cell) as? NSNumber)?.boolValue == true)
+    }
 }
 
 // AppKit's generated table and toolbar nodes implement the attribute API without conforming to NSAccessibilityProtocol.

@@ -72,7 +72,7 @@ final class FrostView: NSView {
         content.wantsLayer = true
         guard let frostLayer = layer, let contentLayer = content.layer else { isHidden = true; return }
         unveiled = content
-        if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+        if DisplayAccessibility.shared.reduceMotion {
             let fade = CABasicAnimation(keyPath: "opacity")
             fade.duration = 0.18
             fade.timingFunction = CAMediaTimingFunction(name: .easeOut)
@@ -118,12 +118,11 @@ private struct FrostSurface: View {
     let reveal: (() -> Void)?
 
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     private var inline: Bool { style == .inline }
     private var dark: Bool { colorScheme == .dark }
-    private var highContrast: Bool { contrast == .increased }
+    private var reduceTransparency: Bool { DisplayAccessibility.shared.reduceTransparency }
+    private var highContrast: Bool { DisplayAccessibility.shared.increaseContrast }
     private var solid: Bool { highContrast || reduceTransparency }
     private var paper: NSColor { dark ? Self.color(0x1c1e22) : .white }
     private var normalInk: Color { Color(nsColor: dark ? Self.color(0xf3f5f8) : Self.color(0x1c1e22)) }
@@ -296,7 +295,7 @@ final class RevealHairline: NSView {
         line.frame = bounds
         effectiveAppearance.performAsCurrentDrawingAppearance { line.backgroundColor = color.cgColor }
         layer.addSublayer(line)
-        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
+        guard !DisplayAccessibility.shared.reduceMotion else { return }
 
         let drain = CABasicAnimation(keyPath: "transform.scale.x")
         drain.fromValue = min(1, seconds / Self.duration)

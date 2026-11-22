@@ -435,7 +435,6 @@ A cool, nearly colorless neutral ramp with two signal colors that never trade jo
 
 **Settings control terms.** Thai control copy uses these terms: Panel position ตำแหน่งหน้าต่าง (At pointer ที่ตัวชี้ / Center of screen กลางหน้าจอ); an empty shortcut ยังไม่ได้ตั้งค่า (Not set); a recording shortcut กดปุ่มลัดที่ต้องการ… (Type a shortcut…).
 
-**Settings Secrets copy.** Keep copies from password managers / เก็บรายการจากโปรแกรมจัดการรหัสผ่าน. When off: Copies marked by password managers and copies from always-secret apps are not recorded. / รายการที่โปรแกรมจัดการรหัสผ่านทำเครื่องหมายไว้ และรายการจากแอปลับ จะไม่ถูกบันทึก.
 
 ## Layout
 
@@ -532,7 +531,12 @@ The frost replaces content for secrets and, in share mode, for every text previe
 
 ### Menu Bar Item and Menu
 - **Icon:** monochrome template image with three states: normal; share mode (amber tint, full opacity); paused (40 % opacity). Share mode wins over paused. The glyph is the Clipnoir mark's menu-bar cut (`design/logo/kit/menubar/`, rules in `design/logo/kit/GUIDE.md`); never rotate or animate it as a loop.
-- **Menu:** native `NSMenu`: Open Clipnoir (⇧⌘C), Share mode with a checkmark (⌃⇧⌘C), Pause capture, Ignore next copy, Clear history…, Settings… (⌘,), Quit. Highlight is the system accent.
+- **Menu:** Native `NSMenu` with Open Clipnoir (⇧⌘C), Share mode (⌃⇧⌘C), Pause capture, Ignore next copy, Clear history…, Settings… (⌘,), and Quit. Share mode, Pause capture and Ignore next copy show a checkmark when active. An available release adds a link above Settings…. Highlight is the system accent.
+
+| Element | English | Thai |
+|---|---|---|
+| Ignore toggle | Ignore Next Copy | ข้ามการคัดลอกครั้งถัดไป |
+| Available release | Update available: &lt;version&gt;… | มีอัปเดต: &lt;version&gt;… |
 
 ### App Icons in Rows
 16 pt app icons from the source app (`NSWorkspace` icon for the bundle). The colored rounded squares in the mocks are placeholders, not assets.
@@ -553,6 +557,14 @@ Native toolbar-style tabs. Default: icon and label in muted, no fill. Current: i
 - **Disclosure:** a muted summary line with a drawn 16 pt chevron that rotates 90° when open (150 ms ease-out, none under Reduce Motion); used for "what is detected".
 - **App list (always-secret apps):** a bordered box on `base` (4 pt radius) of 32 pt rows (16 pt app-icon placeholder, 8 pt gaps, hairline separators); the selected app row takes a `line` fill. Below it a 28 pt +/− bar of 32 pt-wide borderless buttons with drawn 16 pt icons. Empty state: one centred line of Callout text in muted.
 - **Status text:** Callout in muted, trailing-aligned (for example the Accessibility state).
+
+#### Settings Copy
+
+| Element | English | Thai |
+|---|---|---|
+| General › Updates toggle | Check for updates automatically | ตรวจหาการอัปเดตอัตโนมัติ |
+| Privacy › Secrets toggle (on by default) | Keep copies from password managers | เก็บรายการจากโปรแกรมจัดการรหัสผ่าน |
+| Privacy › Secrets note (shown when off) | Copies marked by password managers and copies from always-secret apps are not recorded. | รายการที่โปรแกรมจัดการรหัสผ่านทำเครื่องหมายไว้ และรายการจากแอปลับ จะไม่ถูกบันทึก |
 
 ### Shortcut Recorder (signature)
 A 192 × 32 pt field built on the push-button shape (6 pt radius, 1 pt `line`), recessed on `base` at rest; one recorder per shortcut row, the message line under it.
@@ -577,8 +589,9 @@ Three calm steps (Welcome, Accessibility, Ready) in one fixed 504 × 528 pt wind
 - **Footer:** Back is a bordered push button (`paper`, 1 pt `line`, control shadow) leading in its 64 pt column, absent on step 1. The step label "Step N of 3" / "ขั้นที่ N จาก 3" follows it, left-aligned, in Secondary type in muted, never wrapping. The secondary button then the default trail; every footer button is 28 pt and never wraps. "Open System Settings" (and the "Continue" that replaces it once granted) is at least 160 pt wide. Step 1 has Continue only; step 2 has Not now and Open System Settings; step 3 has Start using Clipnoir, which closes the window.
 - **Step 1, menu-bar illustration:** a 40 pt strip in `paper` with a 1 pt `line` border and the 6 pt button radius, inset 24 pt from the body sides: two generic 16 pt status icons in muted, the Clipnoir menu-bar glyph at 24 pt in ink, and a 12 pt tabular clock. Below it, 16 pt down, a muted Callout "Find Clipnoir here" / "เปิด Clipnoir ได้ที่นี่", right-aligned, joined to the glyph by a 1 pt × 16 pt muted leader line. Then the prompt "Or open it with" / "หรือเปิดด้วยปุ่มลัด" and ⇧⌘C as keycaps, 8 pt apart.
 - **Keycaps:** exactly as in the Shortcut Recorder: `paper`, 1 pt `line`, 4 pt radius, control shadow, 24 pt tall and at least 20 pt wide, 2 pt apart, Body type in ink.
-- **Step 3:** "Copy anything, then press" / "คัดลอกสิ่งที่ต้องการ แล้วกด" with ⇧⌘C keycaps; 24 pt below, the share-mode line: the 16 pt menu-bar glyph tinted share-amber (the menu bar icon's share-mode state, under the One Job Rule; not a new mark), Callout text in ink, and ⌃⇧⌘C keycaps, 8 pt apart; 24 pt below, "Open Clipnoir at login" / "เปิด Clipnoir เมื่อเข้าสู่ระบบ" as a native checkbox, checked by default (accent when checked). When step 2 was skipped, a muted Callout note follows 16 pt below: "Copy-only for now. Turn on auto-paste any time in Settings → General." / "ตอนนี้คัดลอกได้เท่านั้น เปิดวางอัตโนมัติได้ทุกเมื่อที่ การตั้งค่า → ทั่วไป".
-- **Noticed (step 3):** when the window notices the first panel open, the ⇧⌘C prompt line is replaced by the ink check and "Clipnoir opened. You’re all set." / "เปิด Clipnoir แล้ว พร้อมใช้งาน" on a single 24 pt line with no hairlines, drawn with the same 180 ms check motion. The share line and the checkbox stay.
+- **Step 3:** "Copy anything, then press" / "คัดลอกสิ่งที่ต้องการ แล้วกด" with ⇧⌘C keycaps; 24 pt below, the share-mode line: the 16 pt menu-bar glyph tinted share-amber (the menu bar icon's share-mode state, under the One Job Rule; not a new mark), Callout text in ink, and ⌃⇧⌘C keycaps, 8 pt apart; 24 pt below, "Open Clipnoir at login" / "เปิด Clipnoir เมื่อเข้าสู่ระบบ" as a native checkbox, checked by default (accent when checked).
+- **Update consent (step 3):** A native checkbox, checked by default, 8 pt below the login option. A single muted Secondary line below it explains what the check sends. When step 2 was skipped, a muted Callout note follows 16 pt below the update note: "Copy-only for now. Turn on auto-paste any time in Settings → General." / "ตอนนี้คัดลอกได้เท่านั้น เปิดวางอัตโนมัติได้ทุกเมื่อที่ การตั้งค่า → ทั่วไป".
+- **Noticed (step 3):** when the window notices the first panel open, the ⇧⌘C prompt line is replaced by the ink check and "Clipnoir opened. You’re all set." / "เปิด Clipnoir แล้ว พร้อมใช้งาน" on a single 24 pt line with no hairlines, drawn with the same 180 ms check motion. The share line and both checkboxes stay.
 
 ### Permission Status (signature)
 The first-run window's signature interaction: a live status row that turns to granted by itself once the user flips the switch in System Settings.
@@ -609,6 +622,8 @@ The first-run window's signature interaction: a live status row that turns to gr
 | Step 3 prompt | Copy anything, then press ⇧⌘C | คัดลอกสิ่งที่ต้องการ แล้วกด ⇧⌘C |
 | Share-mode line | Sharing your screen? Press ⌃⇧⌘C | โหมดแชร์ซ่อนพรีวิวขณะแชร์จอ ⌃⇧⌘C |
 | Login option | Open Clipnoir at login | เปิด Clipnoir เมื่อเข้าสู่ระบบ |
+| Update option | Check for updates automatically | ตรวจหาการอัปเดตอัตโนมัติ |
+| Update privacy note | Only asks GitHub for the latest version. | ถาม GitHub แค่ว่ารุ่นล่าสุดคือรุ่นไหน |
 | Noticed | Clipnoir opened. You’re all set. | เปิด Clipnoir แล้ว พร้อมใช้งาน |
 | Step label | Step N of 3 | ขั้นที่ N จาก 3 |
 | Buttons | Back · Continue · Not now · Open System Settings · Start using Clipnoir | ย้อนกลับ · ดำเนินการต่อ · ไว้ภายหลัง · เปิดการตั้งค่าระบบ · เริ่มใช้ Clipnoir |

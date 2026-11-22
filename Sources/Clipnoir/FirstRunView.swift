@@ -17,7 +17,6 @@ struct FirstRunView: View {
     let icon: NSImage
     let glyph: NSImage?
     let action: (FirstRunWindowController.Action) -> Void
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     private var palette = SettingsPalette()
 
     private var step: FirstRunFlow.Step { session.flow.step }
@@ -35,7 +34,6 @@ struct FirstRunView: View {
     }
 
     var body: some View {
-        let _ = session.layoutRevision
         VStack(spacing: 0) {
             titlebar
             VStack(spacing: 0) {
@@ -65,7 +63,8 @@ struct FirstRunView: View {
     private var titlebar: some View {
         Rectangle().fill(.clear)
             .background {
-                if reduceTransparency { palette.base }
+                if DisplayAccessibility.shared.increaseContrast { palette.paper }
+                else if DisplayAccessibility.shared.reduceTransparency { palette.base }
                 else { Rectangle().fill(.regularMaterial).background(palette.base) }
             }
             .overlay {
@@ -201,6 +200,16 @@ struct FirstRunView: View {
                 .toggleStyle(.checkbox)
                 .frame(minHeight: 24)
                 .padding(.top, 24)
+            Toggle(L10n.text("Check for updates automatically", comment: "Opt in to automatic update checks"),
+                   isOn: $session.flow.checkForUpdates)
+                .toggleStyle(.checkbox)
+                .frame(minHeight: 24)
+                .padding(.top, 8)
+            Text(L10n.text("Only asks GitHub for the latest version.", comment: "First-run update check privacy note"))
+                .font(.system(size: 11))
+                .foregroundStyle(palette.muted)
+                .frame(minHeight: 24)
+                .lineLimit(1)
             if copyOnly {
                 paragraph(L10n.text("Copy-only for now. Turn on auto-paste any time in Settings → General.", comment: "First-run Ready note when Accessibility was skipped or is unavailable"), size: 12)
                     .foregroundStyle(palette.muted)
@@ -291,14 +300,16 @@ struct FirstRunView: View {
     }
 
     private func shortcutPrompt(_ message: String, binding: ShortcutBinding, size: CGFloat = 13) -> some View {
-        ViewThatFits(in: .horizontal) {
+        let _ = session.shortcuts.layoutRevision
+        let keys = binding.keycaps
+        return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
                 paragraph(message, size: size).fixedSize()
-                SettingsKeycaps(binding: binding)
+                SettingsKeycaps(keys: keys)
             }
             VStack(spacing: 8) {
                 paragraph(message, size: size)
-                SettingsKeycaps(binding: binding)
+                SettingsKeycaps(keys: keys)
             }
         }
     }
@@ -325,7 +336,6 @@ struct FirstRunView: View {
 }
 
 private struct FirstRunCheck: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var end: CGFloat = 0
 
     var body: some View {
@@ -334,10 +344,12 @@ private struct FirstRunCheck: View {
             path.addLine(to: CGPoint(x: 6, y: 16))
             path.addLine(to: CGPoint(x: 14, y: 8))
         }
-        .trim(from: 0, to: reduceMotion ? 1 : end)
+        .trim(from: 0, to: DisplayAccessibility.shared.reduceMotion ? 1 : end)
         .stroke(style: StrokeStyle(lineWidth: 1, lineCap: .round, lineJoin: .round))
         .onAppear {
-            withAnimation(.timingCurve(0.16, 1, 0.3, 1, duration: 0.18)) { end = 1 }
+            let animation: Animation? = DisplayAccessibility.shared.reduceMotion
+                ? nil : .timingCurve(0.16, 1, 0.3, 1, duration: 0.18)
+            withAnimation(animation) { end = 1 }
         }
     }
 }

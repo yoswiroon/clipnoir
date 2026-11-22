@@ -352,6 +352,12 @@
 /* Opt in to automatic update checks */
 "Check for updates automatically" = "Check for updates automatically";
 
+/* First-run update check privacy note */
+"Only asks GitHub for the latest version." = "Only asks GitHub for the latest version.";
+
+/* Status menu link to the available release */
+"Update available: %@…" = "Update available: %@…";
+
 /* Update check privacy note */
 "Checking for updates is Clipnoir’s only network use." = "Checking for updates is Clipnoir’s only network use.";
 

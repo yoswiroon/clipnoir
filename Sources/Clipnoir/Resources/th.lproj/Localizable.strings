@@ -366,6 +366,12 @@
 /* Opt in to automatic update checks */
 "Check for updates automatically" = "ตรวจหาการอัปเดตอัตโนมัติ";
 
+/* First-run update check privacy note */
+"Only asks GitHub for the latest version." = "ถาม GitHub แค่ว่ารุ่นล่าสุดคือรุ่นไหน";
+
+/* Status menu link to the available release */
+"Update available: %@…" = "มีอัปเดต: %@…";
+
 /* Update check privacy note */
 "Checking for updates is Clipnoir’s only network use." = "การตรวจหาอัปเดตเป็นการใช้อินเทอร์เน็ตเพียงอย่างเดียวของ Clipnoir";
 

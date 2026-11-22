@@ -15,6 +15,7 @@ import ClipnoirCore
     #expect(settings.detectSecretPatterns)
     #expect(!settings.requireAuthToPasteSecrets)
     #expect(!settings.checkForUpdates)
+    #expect(settings.firstRunUpdateChoice)
     #expect(settings.panelPosition == .pointer)
     #expect(settings.maxUnpinnedItems == 500)
     #expect(settings.secretExpirySeconds == 86_400)
@@ -45,6 +46,19 @@ import ClipnoirCore
     #expect(shortcuts.saved(.openPanel) == nil)
     #expect(shortcuts.saved(.pauseCapture) == binding)
     #expect(shortcuts.saved(.shareMode) == ShortcutAction.shareMode.defaultBinding)
+}
+
+@Test @MainActor func existingUpdateChoicesStayExplicit() throws {
+    let domain = "Clipnoir.UpdateChoiceTests.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: domain))
+    defer { defaults.removePersistentDomain(forName: domain) }
+    let preferences = SettingsPreferences(defaults: defaults)
+    #expect(preferences.firstRunUpdateChoice)
+    #expect(defaults.object(forKey: "checkForUpdates") == nil)
+    preferences.checkForUpdates = false
+    #expect(!SettingsPreferences(defaults: defaults).firstRunUpdateChoice)
+    preferences.checkForUpdates = true
+    #expect(SettingsPreferences(defaults: defaults).checkForUpdates)
 }
 
 @Test func settingsFixtureFlagsAreStrict() {
@@ -153,7 +167,10 @@ private struct ShortcutTestRegistrar: ShortcutRegistrar {
     #expect(controller.window.sharingType == .none)
     let toolbar = try #require(controller.window.toolbar)
     #expect(toolbar.items.map(\.label) == SettingsTab.allCases.map(\.title))
-    #expect(toolbar.items.allSatisfy { $0.image != nil && $0.view == nil })
+    #expect(toolbar.items.allSatisfy {
+        guard let button = $0.view as? NSButton else { return false }
+        return button.image != nil && button.title == $0.label && button.imagePosition == .imageAbove
+    })
     #expect(toolbar.selectedItemIdentifier?.rawValue == SettingsTab.privacy.rawValue)
     let general = try #require(toolbar.items.first)
     #expect(application.sendAction(try #require(general.action), to: general.target, from: general))

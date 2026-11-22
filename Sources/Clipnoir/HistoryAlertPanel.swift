@@ -25,11 +25,15 @@ enum HistoryAlertCopy {
 @MainActor
 final class HistoryAlertPresenter {
     private let defaults: UserDefaults
+    private let captureVisible: Bool
     private var panel: HistoryAlertPanel?
     var window: NSWindow? { panel }
     var isPresenting: Bool { panel != nil }
 
-    init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+    init(defaults: UserDefaults = .standard, captureVisible: Bool = false) {
+        self.defaults = defaults
+        self.captureVisible = captureVisible
+    }
 
     func show(title: String, message: String, actions: [HistoryAlertAction],
               defaultChoice: HistoryAlertChoice = .cancel, parent: NSWindow? = nil, caution: Bool = false) async -> HistoryAlertChoice {
@@ -37,7 +41,7 @@ final class HistoryAlertPresenter {
         let alert = HistoryAlertPanel(title: title, message: message, actions: actions, defaultChoice: defaultChoice,
                                       caution: caution, attached: parent != nil)
         panel = alert
-        SettingsDefaults.applyCaptureProtection(defaults, to: alert)
+        SettingsDefaults.applyCaptureProtection(defaults, to: alert, captureVisible: captureVisible)
         return await withCheckedContinuation { continuation in
             alert.onChoice = { [weak self] choice in
                 if let parent {
@@ -228,7 +232,8 @@ private final class HistoryAlertSurface: NSView {
         let shape = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 16, yRadius: 16)
         NSColor.textBackgroundColor.setFill()
         shape.fill()
-        NSColor.separatorColor.setStroke()
+        let edge = DisplayAccessibility.shared.increaseContrast ? NSColor.labelColor : .separatorColor
+        edge.setStroke()
         shape.stroke()
     }
 

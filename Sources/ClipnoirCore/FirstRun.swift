@@ -9,6 +9,11 @@ public enum FirstRunDecision: Equatable {
 }
 
 public struct FirstRunFlow: Equatable {
+    public struct Choices: Equatable {
+        public let openAtLogin: Bool
+        public let checkForUpdates: Bool
+    }
+
     public enum Permission: Equatable { case waiting, granted, troubleshooting }
     public enum Step: Equatable {
         case welcome
@@ -26,10 +31,14 @@ public struct FirstRunFlow: Equatable {
 
     public private(set) var step: Step
     public var openAtLogin = true
+    public var checkForUpdates: Bool
     private var finished = false
     private enum SettingsVisit: Equatable { case idle, opened, visited, returned(ContinuousClock.Instant) }
     private var settingsVisit = SettingsVisit.idle
-    public init(step: Step = .welcome) { self.step = step }
+    public init(step: Step = .welcome, checkForUpdates: Bool = true) {
+        self.step = step
+        self.checkForUpdates = checkForUpdates
+    }
 
     public mutating func continueForward(trusted: Bool) {
         switch step {
@@ -96,10 +105,10 @@ public struct FirstRunFlow: Equatable {
         step = .ready(copyOnly: copyOnly, noticed: true)
     }
 
-    /// Only the Ready button produces an intent. Closing the window has no login-item effect.
-    public mutating func finish() -> Bool? {
+    /// Only the Ready button saves the choices.
+    public mutating func finish() -> Choices? {
         guard !finished, case .ready = step else { return nil }
         finished = true
-        return openAtLogin
+        return Choices(openAtLogin: openAtLogin, checkForUpdates: checkForUpdates)
     }
 }

@@ -46,13 +46,14 @@ enum SettingsDefaults {
     static func hidesFromCapture(_ defaults: UserDefaults) -> Bool {
         defaults.object(forKey: "hideFromCapture") as? Bool ?? true
     }
-    @MainActor static func applyCaptureProtection(_ defaults: UserDefaults, to window: NSWindow) {
-        window.sharingType = hidesFromCapture(defaults) ? .none : .readOnly
+    @MainActor static func applyCaptureProtection(_ defaults: UserDefaults, to window: NSWindow, captureVisible: Bool = false) {
+        window.sharingType = captureVisible || !hidesFromCapture(defaults) ? .readOnly : .none
     }
 }
 
 @MainActor @Observable
 final class SettingsPreferences {
+    private static let checkForUpdatesKey = "checkForUpdates"
     let defaults: UserDefaults
     var hideFromCapture: Bool {
         didSet {
@@ -74,10 +75,11 @@ final class SettingsPreferences {
     private(set) var maxUnpinnedItems: Int
     var checkForUpdates: Bool {
         didSet {
-            defaults.set(checkForUpdates, forKey: "checkForUpdates")
+            defaults.set(checkForUpdates, forKey: Self.checkForUpdatesKey)
             if oldValue != checkForUpdates { updateCheckChanged?() }
         }
     }
+    var firstRunUpdateChoice: Bool { defaults.object(forKey: Self.checkForUpdatesKey) == nil || checkForUpdates }
     @ObservationIgnored var captureProtectionChanged: (() -> Void)?
     @ObservationIgnored var expiryChanged: ((Int) -> Void)?
     @ObservationIgnored var updateCheckChanged: (() -> Void)?
@@ -93,7 +95,7 @@ final class SettingsPreferences {
         secretExpirySeconds = secrets.secretExpirySeconds
         panelPosition = SettingsDefaults.position(defaults)
         maxUnpinnedItems = SettingsDefaults.maxItems(defaults)
-        checkForUpdates = defaults.bool(forKey: "checkForUpdates")
+        checkForUpdates = defaults.bool(forKey: Self.checkForUpdatesKey)
     }
 
     func saveItemLimit(_ limit: Int) {

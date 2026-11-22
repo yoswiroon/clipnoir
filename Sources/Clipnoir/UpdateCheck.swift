@@ -26,10 +26,16 @@ final class UpdateCheck {
     private(set) var state: State = .idle
     @ObservationIgnored private var task: Task<Void, Never>?
     private let version: AppVersion
+    private let allowsNetwork: Bool
 
-    init(version: AppVersion = AppVersion()) { self.version = version }
+    init(version: AppVersion = AppVersion(), allowsNetwork: Bool = true, fakeVersion: String? = nil) {
+        self.version = version
+        self.allowsNetwork = allowsNetwork
+        if !allowsNetwork, let fakeVersion { state = Self.release(tag: fakeVersion) }
+    }
 
     func configure(enabled: Bool) {
+        guard allowsNetwork else { return }
         task?.cancel()
         task = nil
         state = .idle
@@ -51,8 +57,7 @@ final class UpdateCheck {
             let tag_name: String
         }
         guard let current = ReleaseVersion(currentVersion),
-              let endpoint = URL(string: "https://api.github.com/repos/yoswiroon/clipnoir/releases/latest"),
-              let releases = URL(string: "https://github.com/yoswiroon/clipnoir/releases/tag") else { return .failed }
+              let endpoint = URL(string: "https://api.github.com/repos/yoswiroon/clipnoir/releases/latest") else { return .failed }
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpCookieStorage = nil
         configuration.httpShouldSetCookies = false
@@ -71,12 +76,15 @@ final class UpdateCheck {
             guard (response as? HTTPURLResponse)?.statusCode == 200,
                   let release = try? JSONDecoder().decode(Release.self, from: data),
                   let latest = ReleaseVersion(release.tag_name) else { return .failed }
-            if latest > current {
-                let tag = release.tag_name
-                return .available(tag.hasPrefix("v") ? String(tag.dropFirst()) : tag, releases.appending(component: tag))
-            }
+            if latest > current { return Self.release(tag: release.tag_name) }
             return .idle
         } catch { return .failed }
+    }
+
+    nonisolated private static func release(tag: String) -> State {
+        guard let releases = URL(string: "https://github.com/yoswiroon/clipnoir/releases/tag") else { return .failed }
+        let displayVersion = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
+        return .available(displayVersion, releases.appending(component: tag))
     }
 }
 

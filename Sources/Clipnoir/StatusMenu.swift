@@ -15,8 +15,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     let menu = NSMenu()
     private let model: HistoryModel
     private let alerts: HistoryAlertPresenter
+    private let updates: UpdateCheck
     private let watcher: PasteboardWatcher?
     private let openPanel: () -> Void
+    private let closePanel: () -> Void
     private let openSettings: () -> Void
     private let shareModeChanged: (Bool) -> Void
     private let showFailure: () -> Void
@@ -25,6 +27,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private var pause: NSMenuItem!
     private var ignore: NSMenuItem!
     private var clear: NSMenuItem!
+    private var update: NSMenuItem!
     private var clearing = false
     private var failure: NSMenuItem!
     private let normalImage = StatusMenu.glyph(opacity: 1)
@@ -35,12 +38,14 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     init(model: HistoryModel, alerts: HistoryAlertPresenter, watcher: PasteboardWatcher?,
          shareMode: Bool, statusBar: NSStatusBar? = .system, openPanel: @escaping () -> Void,
          shareModeChanged: @escaping (Bool) -> Void, showFailure: @escaping () -> Void,
-         openSettings: @escaping () -> Void = {}) {
+         openSettings: @escaping () -> Void = {}, closePanel: @escaping () -> Void = {}, updates: UpdateCheck = UpdateCheck()) {
         let item = statusBar?.statusItem(withLength: NSStatusItem.squareLength)
         self.item = item
         button = item?.button ?? NSButton()
         self.alerts = alerts
+        self.updates = updates
         self.model = model; self.watcher = watcher; self.openPanel = openPanel; self.showFailure = showFailure
+        self.closePanel = closePanel
         self.shareMode = shareMode
         self.shareModeChanged = shareModeChanged
         self.openSettings = openSettings
@@ -54,13 +59,18 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         ignore = add(L10n.text("Ignore Next Copy", comment: "Skip one clipboard change menu item"), #selector(ignoreNext))
         clear = add(L10n.text("Clear History…", comment: "Ask to remove unpinned history menu item"), #selector(clearHistory))
         menu.addItem(.separator())
+        update = add("", #selector(openUpdate))
+        update.isHidden = true
         _ = add(L10n.text("Settings…", comment: "Open the Settings window"), #selector(settings), key: ",")
         failure = add(L10n.text("History Unavailable…", comment: "Reopen history failure alert"), #selector(showHistoryFailure))
         menu.addItem(.separator())
         _ = add(L10n.text("menu.quit", comment: "Quit menu item"), #selector(quit), key: "q")
         button.target = self; button.action = #selector(clicked)
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        watcher?.onChange = { [weak self] in self?.updateIcon() }
+        watcher?.onChange = { [weak self] in
+            self?.updateCaptureItems()
+            self?.updateIcon()
+        }
         updateIcon()
     }
 
@@ -80,13 +90,23 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
+        updateCaptureItems()
+        clear.isEnabled = !clearing && model.state == .ready && model.index.hasUnpinnedItems
+        failure.isHidden = model.failure == nil
+        if case .available(let version, _) = updates.state {
+            update.title = L10n.text("Update available: \(version)…", comment: "Status menu link to the available release")
+            update.isHidden = false
+        } else {
+            update.isHidden = true
+        }
+    }
+
+    private func updateCaptureItems() {
         let paused = watcher?.state.paused == true
         pause.state = paused ? .on : .off
         ignore.state = watcher?.state.ignoreNext == true ? .on : .off
         pause.isEnabled = model.state == .ready && watcher != nil
-        ignore.isEnabled = pause.isEnabled && !paused
-        clear.isEnabled = !clearing && model.state == .ready && model.index.hasUnpinnedItems
-        failure.isHidden = model.failure == nil
+        ignore.isEnabled = pause.isEnabled && (!paused || ignore.state == .on)
     }
 
     func toggleShareMode(source: ShareModeSource) {
@@ -119,6 +139,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     @objc private func clicked() {
         guard let item else { return }
+        closePanel()
         let event = NSApp.currentEvent
         let flags = event?.modifierFlags.intersection([.option, .shift, .command, .control]) ?? []
         if event?.type != .rightMouseUp && !flags.contains(.control) {
@@ -133,14 +154,17 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     @objc private func open() { openPanel() }
     @objc private func settings() { openSettings() }
+    @objc private func openUpdate() {
+        if case .available(_, let url) = updates.state { NSWorkspace.shared.open(url) }
+    }
     @objc private func toggleShareFromMenu(_ sender: NSMenuItem) { toggleShareMode(source: .menu) }
     @objc func togglePause() {
         guard model.state == .ready, let watcher else { return }
         watcher.setPaused(!watcher.state.paused)
     }
     @objc func ignoreNext() {
-        guard model.state == .ready, let watcher, !watcher.state.paused else { return }
-        watcher.armIgnoreNext()
+        guard model.state == .ready else { return }
+        watcher?.toggleIgnoreNext()
     }
     @objc private func clearHistory() {
         guard !clearing, model.state == .ready, model.index.hasUnpinnedItems else { return }

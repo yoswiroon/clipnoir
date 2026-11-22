@@ -3,9 +3,10 @@ import Carbon
 import ClipnoirCore
 import SwiftUI
 
+@MainActor
 struct SettingsPalette: DynamicProperty {
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.colorSchemeContrast) private var contrast
+    private var highContrast: Bool { DisplayAccessibility.shared.increaseContrast }
     private func color(_ light: UInt32, _ dark: UInt32) -> Color {
         let hex = scheme == .dark ? dark : light
         return Color(red: Double(hex >> 16) / 255, green: Double((hex >> 8) & 255) / 255, blue: Double(hex & 255) / 255)
@@ -13,15 +14,14 @@ struct SettingsPalette: DynamicProperty {
     var paper: Color { color(0xFFFFFF, 0x1C1E22) }
     var base: Color { color(0xF3F5F8, 0x30363E) }
     var ink: Color { color(0x1C1E22, 0xF3F5F8) }
-    var muted: Color { contrast == .increased ? ink : color(0x454E59, 0xD5DCE5) }
+    var muted: Color { highContrast ? ink : color(0x454E59, 0xD5DCE5) }
     var line: Color { color(0xD5DCE5, 0x5F6B78) }
-    var border: Color { contrast == .increased ? ink : line }
+    var border: Color { highContrast ? ink : line }
     var switchOff: Color { color(0x7C8794, 0x7C8794) }
 }
 
 struct SettingsBody: View {
     @Bindable var session: SettingsSession
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var detectsExpanded = false
     @State private var selectedApp: String?
     private var palette = SettingsPalette()
@@ -57,7 +57,7 @@ struct SettingsBody: View {
     }
 
     private var general: some View {
-        let _ = session.layoutRevision
+        let _ = session.shortcuts.layoutRevision
         @Bindable var preferences = session.preferences
         return Group {
             section(L10n.text("Shortcuts", comment: "General keyboard shortcuts section")) {
@@ -75,12 +75,8 @@ struct SettingsBody: View {
                 }
                 if let notice = session.notice { note(notice) }
                 rule
-                row(L10n.text("Panel position", comment: "Clipboard panel placement setting")) {
-                    Picker(L10n.text("Panel position", comment: "Clipboard panel placement setting"), selection: $preferences.panelPosition) {
-                        ForEach(PanelPosition.allCases, id: \.self) { position in Text(position.title).tag(position) }
-                    }
-                    .settingsPopup()
-                }
+                popupRow(L10n.text("Panel position", comment: "Clipboard panel placement setting"),
+                         selection: $preferences.panelPosition, choices: PanelPosition.allCases, label: \.title)
                 rule
                 row(L10n.text("Auto-paste", comment: "Accessibility status row heading")) {
                     if session.trusted {
@@ -115,7 +111,7 @@ struct SettingsBody: View {
     }
 
     private var privacy: some View {
-        let _ = session.layoutRevision
+        let _ = session.shortcuts.layoutRevision
         @Bindable var preferences = session.preferences
         return Group {
             section(L10n.text("Screen sharing", comment: "Screen sharing privacy section")) {
@@ -154,16 +150,13 @@ struct SettingsBody: View {
                 rule
                 appList
                 rule
-                row(L10n.text("Delete unpinned secrets after", comment: "How long to retain unpinned secrets")) {
-                    Picker(L10n.text("Delete unpinned secrets after", comment: "How long to retain unpinned secrets"),
-                           selection: $preferences.secretExpirySeconds) {
-                        ForEach(SettingsDefaults.expiryChoices, id: \.self) { seconds in Text(Self.expiryTitle(seconds)).tag(seconds) }
-                        if !SettingsDefaults.expiryChoices.contains(preferences.secretExpirySeconds) {
-                            Text(Self.expiryTitle(preferences.secretExpirySeconds)).tag(preferences.secretExpirySeconds)
-                        }
-                    }
-                    .settingsPopup()
+                let expiry = preferences.secretExpirySeconds
+                var expiryChoices: [Int] {
+                    let choices = SettingsDefaults.expiryChoices
+                    return choices.contains(expiry) ? choices : choices + [expiry]
                 }
+                popupRow(L10n.text("Delete unpinned secrets after", comment: "How long to retain unpinned secrets"),
+                         selection: $preferences.secretExpirySeconds, choices: expiryChoices, label: Self.expiryTitle)
                 if preferences.secretExpirySeconds == 0 {
                     note(L10n.text("Secrets stay until you delete them.", comment: "Never expire secrets setting"))
                 }
@@ -181,17 +174,12 @@ struct SettingsBody: View {
         Group {
             section(L10n.text("History", comment: "History retention section")) {
                 let title = L10n.text("Keep up to", comment: "Unpinned item count limit")
-                row(title) {
-                    Picker(title, selection: Binding(get: { session.preferences.maxUnpinnedItems }, set: { count in
-                        Task { await session.changeLimit(count) }
-                    })) {
-                        ForEach(SettingsDefaults.itemLimits, id: \.self) { count in
-                            Text(L10n.text("\(count) items", comment: "History item limit choice")).tag(count)
-                        }
-                    }
-                    .settingsPopup()
-                    .disabled(!session.historyReady || session.editingHistory)
+                popupRow(title, selection: Binding(get: { session.preferences.maxUnpinnedItems }, set: { count in
+                    Task { await session.changeLimit(count) }
+                }), choices: SettingsDefaults.itemLimits) { count in
+                    L10n.text("\(count) items", comment: "History item limit choice")
                 }
+                .disabled(!session.historyReady || session.editingHistory)
                 note(L10n.text("Pins do not count toward the item limit. Total storage is limited to 1 GB.", comment: "History count and byte limits"))
             }
             section(L10n.text("Storage", comment: "History disk usage section")) {
@@ -245,7 +233,7 @@ struct SettingsBody: View {
     private var detectionDisclosure: some View {
         VStack(alignment: .leading, spacing: 8) {
             Button {
-                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { detectsExpanded.toggle() }
+                withAnimation(DisplayAccessibility.shared.reduceMotion ? nil : .easeOut(duration: 0.15)) { detectsExpanded.toggle() }
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
@@ -355,7 +343,7 @@ struct SettingsBody: View {
                                 Text(L10n.text("Type a shortcut…", comment: "Shortcut recording prompt"))
                                     .font(.system(size: 12)).foregroundStyle(palette.muted)
                             } else if let value {
-                                SettingsKeycaps(binding: value).accessibilityHidden(true)
+                                SettingsKeycaps(keys: value.keycaps).accessibilityHidden(true)
                             } else {
                                 Text(Self.notSet).font(.system(size: 12)).foregroundStyle(palette.muted)
                             }
@@ -410,9 +398,10 @@ struct SettingsBody: View {
         }
     }
 
-    private func row(_ title: String, @ViewBuilder control: () -> some View) -> some View {
+    private func row(_ title: String, hideAccessibilityTitle: Bool = false, @ViewBuilder control: () -> some View) -> some View {
         HStack(spacing: 16) {
             Text(title).frame(maxWidth: .infinity, minHeight: 24, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                .accessibilityHidden(hideAccessibilityTitle)
             control()
         }
         .padding(.horizontal, 16)
@@ -421,11 +410,16 @@ struct SettingsBody: View {
     }
 
     private func switchRow(_ title: String, isOn: Binding<Bool>) -> some View {
-        Toggle(title, isOn: isOn)
-            .toggleStyle(SettingsSwitchStyle())
-            .padding(.horizontal, 16)
-            .padding(.vertical, 4)
-            .frame(minHeight: 40)
+        SettingsSwitchRow(title: title, isOn: isOn)
+    }
+
+    private func popupRow<Value: Equatable>(_ title: String, selection: Binding<Value>, choices: [Value],
+                                           label: @escaping (Value) -> String) -> some View {
+        row(title, hideAccessibilityTitle: true) {
+            SettingsPopup(title: title, selection: selection, choices: choices, label: label)
+                .fixedSize(horizontal: true, vertical: false)
+                .frame(maxWidth: 192, minHeight: 28, alignment: .trailing)
+        }
     }
 
     private func note(_ text: String, size: CGFloat = 12) -> some View {
@@ -461,6 +455,69 @@ private struct SettingsShortcutRecorder: NSViewRepresentable {
     func updateNSView(_ button: ShortcutRecorderButton, context: Context) {
         button.isEnabled = enabled
         button.focusRingType = recording ? .none : .exterior
+    }
+}
+
+private struct SettingsPopup<Value: Equatable>: NSViewRepresentable {
+    let title: String
+    @Binding var selection: Value
+    let choices: [Value]
+    let label: (Value) -> String
+    @Environment(\.isEnabled) private var enabled
+
+    func makeCoordinator() -> SettingsPopupAction { SettingsPopupAction() }
+
+    func makeNSView(context: Context) -> NSPopUpButton {
+        let button = SettingsPopupButton(frame: .zero, pullsDown: false)
+        button.autoenablesItems = false
+        button.target = context.coordinator
+        button.action = #selector(SettingsPopupAction.select(_:))
+        return button
+    }
+
+    func updateNSView(_ button: NSPopUpButton, context: Context) {
+        let titles = choices.map(label)
+        if button.itemTitles != titles {
+            button.removeAllItems()
+            button.addItems(withTitles: titles)
+        }
+        button.selectItem(at: choices.firstIndex(of: selection) ?? -1)
+        button.isEnabled = enabled
+        button.setAccessibilityLabel(title)
+        // AppKit exposes the pop-up's cell as the accessible control.
+        button.cell?.setAccessibilityLabel(title)
+        context.coordinator.onSelect = { index in
+            if choices.indices.contains(index) { selection = choices[index] }
+        }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSPopUpButton, context: Context) -> CGSize? {
+        let size = nsView.intrinsicContentSize
+        return CGSize(width: min(192, size.width), height: size.height)
+    }
+}
+
+@MainActor
+private final class SettingsPopupAction: NSObject {
+    var onSelect: ((Int) -> Void)?
+
+    @objc func select(_ sender: NSPopUpButton) { onSelect?(sender.indexOfSelectedItem) }
+}
+
+@MainActor
+private final class SettingsPopupButton: NSPopUpButton {
+    override class var cellClass: AnyClass? {
+        get { SettingsPopupCell.self }
+        set {}
+    }
+}
+
+@MainActor
+private final class SettingsPopupCell: NSPopUpButtonCell {
+    @available(macOS, deprecated: 10.10)
+    override func accessibilityAttributeValue(_ attribute: NSAccessibility.Attribute) -> Any? {
+        if attribute == .description { return MainActor.assumeIsolated { accessibilityLabel() } }
+        return super.accessibilityAttributeValue(attribute)
     }
 }
 
@@ -545,14 +602,14 @@ private final class ShortcutRecorderCell: NSButtonCell {
 }
 
 struct SettingsKeycaps: View {
-    let binding: ShortcutBinding
+    let keys: [String]
     private var palette = SettingsPalette()
 
-    init(binding: ShortcutBinding) { self.binding = binding }
+    init(keys: [String]) { self.keys = keys }
 
     var body: some View {
         HStack(spacing: 2) {
-            ForEach(Array(binding.keycaps.enumerated()), id: \.offset) { _, key in
+            ForEach(Array(keys.enumerated()), id: \.offset) { _, key in
                 Text(key).padding(.horizontal, 4).frame(minWidth: 20, minHeight: 24)
                     .background(palette.paper, in: RoundedRectangle(cornerRadius: 4))
                     .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(palette.border, lineWidth: 1) }
@@ -560,7 +617,8 @@ struct SettingsKeycaps: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(binding.display)
+        .accessibilityLabel(keys.joined())
+        .accessibilityAddTraits(.isStaticText)
     }
 }
 
@@ -571,34 +629,115 @@ struct SettingsWarningIcon: View {
     }
 }
 
-private struct SettingsSwitchStyle: ToggleStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+private struct SettingsSwitchRow: View {
+    let title: String
+    @Binding var isOn: Bool
     private var palette = SettingsPalette()
 
-    func makeBody(configuration: Configuration) -> some View {
-        Button {
-            configuration.isOn.toggle()
-        } label: {
-            HStack(spacing: 16) {
-                configuration.label.frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Capsule()
-                    .fill(configuration.isOn ? Color.accentColor : palette.switchOff)
-                    .overlay { Capsule().strokeBorder(configuration.isOn ? Color.accentColor : palette.border, lineWidth: 1) }
-                    .overlay(alignment: configuration.isOn ? .trailing : .leading) {
-                        Circle().fill(.white).frame(width: 16, height: 16).shadow(color: .black.opacity(0.18), radius: 1, y: 1)
-                            .padding(.horizontal, 2)
-                    }
-                    .frame(width: 32, height: 20)
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: configuration.isOn)
-                    .accessibilityHidden(true)
-            }
-            .contentShape(Rectangle())
+    init(title: String, isOn: Binding<Bool>) {
+        self.title = title
+        _isOn = isOn
+    }
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Text(title).frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Capsule()
+                .fill(isOn ? Color.accentColor : palette.switchOff)
+                .overlay { Capsule().strokeBorder(isOn ? Color.accentColor : palette.border, lineWidth: 1) }
+                .overlay(alignment: isOn ? .trailing : .leading) {
+                    Circle().fill(.white).frame(width: 16, height: 16).shadow(color: .black.opacity(0.18), radius: 1, y: 1)
+                        .padding(.horizontal, 2)
+                }
+                .frame(width: 32, height: 20)
+                .animation(DisplayAccessibility.shared.reduceMotion ? nil : .easeOut(duration: 0.15), value: isOn)
         }
-        .buttonStyle(.plain)
-        .accessibilityRepresentation {
-            Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 4)
+        .frame(minHeight: 40)
+        .accessibilityHidden(true)
+        .overlay { SettingsSwitchInput(title: title, isOn: $isOn) }
+    }
+}
+
+private struct SettingsSwitchInput: NSViewRepresentable {
+    let title: String
+    @Binding var isOn: Bool
+    @Environment(\.isEnabled) private var enabled
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> SettingsSwitchButton {
+        let button = SettingsSwitchButton(frame: .zero)
+        button.setButtonType(.switch)
+        button.title = ""
+        button.focusRingType = .exterior
+        button.target = context.coordinator
+        button.action = #selector(Coordinator.change(_:))
+        return button
+    }
+
+    func updateNSView(_ button: SettingsSwitchButton, context: Context) {
+        button.state = isOn ? .on : .off
+        button.isEnabled = enabled
+        button.setAccessibilityLabel(title)
+        button.cell?.setAccessibilityLabel(title)
+        context.coordinator.onChange = { isOn = $0 }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: SettingsSwitchButton, context: Context) -> CGSize? {
+        guard let width = proposal.width, let height = proposal.height else { return nil }
+        return CGSize(width: width, height: height)
+    }
+
+    @MainActor final class Coordinator: NSObject {
+        var onChange: ((Bool) -> Void)?
+        @objc func change(_ sender: NSButton) { onChange?(sender.state == .on) }
+    }
+}
+
+@MainActor
+private final class SettingsSwitchButton: NSButton {
+    override class var cellClass: AnyClass? {
+        get { SettingsSwitchCell.self }
+        set {}
+    }
+
+    // SwiftUI draws the row and pill underneath this native input control.
+    override var isOpaque: Bool { false }
+    override func draw(_ dirtyRect: NSRect) {}
+    override var acceptsFirstResponder: Bool { isEnabled }
+    override var focusRingMaskBounds: NSRect { bounds }
+    override func drawFocusRingMask() { NSBezierPath(roundedRect: bounds, xRadius: 8, yRadius: 8).fill() }
+
+    override func accessibilityPerformPress() -> Bool {
+        guard isEnabled else { return false }
+        performClick(nil)
+        return true
+    }
+}
+
+@MainActor
+private final class SettingsSwitchCell: NSButtonCell {
+    override func accessibilitySubrole() -> NSAccessibility.Subrole? { .switch }
+
+    override func accessibilityPerformPress() -> Bool {
+        (controlView as? SettingsSwitchButton)?.accessibilityPerformPress() ?? false
+    }
+
+    @available(macOS, deprecated: 10.10)
+    override func accessibilityAttributeValue(_ attribute: NSAccessibility.Attribute) -> Any? {
+        if attribute == .description { return MainActor.assumeIsolated { accessibilityLabel() } }
+        if attribute == .subrole { return NSAccessibility.Subrole.switch.rawValue }
+        return super.accessibilityAttributeValue(attribute)
+    }
+
+    override func hitTest(for event: NSEvent, in cellFrame: NSRect, of controlView: NSView) -> NSCell.HitResult {
+        if cellFrame.contains(controlView.convert(event.locationInWindow, from: nil)) {
+            return [.contentArea, .trackableArea]
         }
+        return super.hitTest(for: event, in: cellFrame, of: controlView)
     }
 }
 
@@ -627,7 +766,6 @@ private struct SettingsDestructiveButton: NSViewRepresentable {
         @objc func click() { action() }
     }
 }
-
 @MainActor
 private struct SecretAppRow: Identifiable {
     let id: String
@@ -647,11 +785,5 @@ private struct SecretAppRow: Identifiable {
             ?? url?.deletingPathExtension().lastPathComponent
             ?? fallback
         icon = url.map { NSWorkspace.shared.icon(forFile: $0.path) }
-    }
-}
-
-private extension View {
-    func settingsPopup() -> some View {
-        pickerStyle(.menu).labelsHidden().fixedSize(horizontal: true, vertical: false).frame(maxWidth: 192, minHeight: 28, alignment: .trailing)
     }
 }

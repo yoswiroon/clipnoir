@@ -46,6 +46,11 @@ struct PanelDevOptions: Equatable, Sendable {
     var forceUntrusted = false
     var revealWithoutAuth = false
     var shareMode = false
+    var captureVisible = false
+    var simulateReduceTransparency = false
+    var simulateIncreaseContrast = false
+    var simulateReduceMotion = false
+    var fakeUpdate: String?
 
     static func parse(_ arguments: [String]) -> Self? {
         var result = Self()
@@ -62,10 +67,17 @@ struct PanelDevOptions: Equatable, Sendable {
             case "--share-mode": result.shareMode = true
             case "--force-untrusted": result.forceUntrusted = true
             case "--reveal-without-auth": result.revealWithoutAuth = true
-            case "--panel-query", "--panel-select", "--appearance", "--language", "--key-fixture", "--settings-tab", "--first-run-state":
+            case "--capture-visible": result.captureVisible = true
+            case "--simulate-reduce-transparency": result.simulateReduceTransparency = true
+            case "--simulate-increase-contrast": result.simulateIncreaseContrast = true
+            case "--simulate-reduce-motion": result.simulateReduceMotion = true
+            case "--fake-update", "--panel-query", "--panel-select", "--appearance", "--language", "--key-fixture", "--settings-tab", "--first-run-state":
                 guard index < arguments.count, !arguments[index].hasPrefix("--") else { return nil }
                 let value = arguments[index]; index += 1
                 switch flag {
+                case "--fake-update":
+                    guard ReleaseVersion(value) != nil else { return nil }
+                    result.fakeUpdate = value
                 case "--key-fixture":
                     guard let fixture = SyntheticHistory.KeyFixture(rawValue: value) else { return nil }
                     result.keyFixture = fixture

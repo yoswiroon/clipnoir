@@ -89,10 +89,28 @@ import Testing
     optedOut.openAtLogin = false
     optedOut.back(trusted: false)
     optedOut.skipPermission()
-    #expect(optedOut.finish() == false)
+    #expect(optedOut.finish()?.openAtLogin == false)
     #expect(optedOut.finish() == nil)
-    #expect(flow.finish() == true)
+    #expect(flow.finish()?.openAtLogin == true)
     #expect(flow.finish() == nil)
+}
+
+@Test func firstRunUpdateChoiceDefaultsOnAndSurvivesGoingBack() {
+    var flow = FirstRunFlow()
+    #expect(flow.checkForUpdates)
+    #expect(flow.finish() == nil)
+    flow.continueForward(trusted: false)
+    #expect(flow.finish() == nil)
+    flow.skipPermission()
+    var optedOut = flow
+    optedOut.checkForUpdates = false
+    optedOut.back(trusted: false)
+    optedOut.skipPermission()
+    let choices = optedOut.finish()
+    #expect(choices?.checkForUpdates == false)
+    #expect(choices?.openAtLogin == true)
+    #expect(optedOut.finish() == nil)
+    #expect(flow.finish()?.checkForUpdates == true)
 }
 
 @Test func storeReportsCreationOnlyWhenThisOpenInitializesTheEmptyDatabase() async throws {

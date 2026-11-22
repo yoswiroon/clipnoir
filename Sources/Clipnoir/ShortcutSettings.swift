@@ -53,6 +53,7 @@ final class ShortcutSettings {
     private var launchWarnings: [ShortcutAction: Warning] = [:]
     private var recorderWarnings: [ShortcutAction: Warning] = [:]
     private(set) var recording: ShortcutAction?
+    private(set) var layoutRevision = 0
     @ObservationIgnored var changed: (() -> Void)?
     @ObservationIgnored var perform: ((ShortcutAction, CFTimeInterval) -> Void)?
     @ObservationIgnored var announceRecording: (() -> Void)?
@@ -107,6 +108,11 @@ final class ShortcutSettings {
     }
 
     func stop() { hotKeys?.invalidate(); hotKeys = nil }
+
+    func inputSourceChanged() {
+        layoutRevision &+= 1
+        changed?()
+    }
 
     static var recordingPrompt: String {
         L10n.text("Recording. Type a shortcut", comment: "VoiceOver recorder value and announcement when recording starts")

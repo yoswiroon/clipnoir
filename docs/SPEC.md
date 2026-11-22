@@ -76,7 +76,7 @@ Makefile             # build, app, run, test, install, uninstall, release
   - **Files:** file URL/path only; Finder's icon representation is dropped.
 - **Duplicates:** if the new item equals an existing one (keyed hash of its primary representation), the existing item moves to the top instead of creating a new one. Using an item from history also moves it to the top.
 - **Pause** (menu, ⌥-click icon, optional hotkey): stops recording until resumed; **persists across relaunch** so the app never silently resumes. Icon is dimmed.
-- **Ignore next copy** (menu, ⌥⇧-click icon, optional hotkey): skips exactly one change.
+- **Ignore next copy** (menu, ⌥⇧-click icon, optional hotkey): skips exactly one change. It is a toggle (decided 2026-11-22): while armed, the menu item shows ✓, and choosing it again (or ⌥⇧-click, or the hotkey) disarms it without skipping anything.
 
 ---
 
@@ -257,7 +257,8 @@ Implemented with Carbon `RegisterEventHotKey` and a home-made recorder control.
 - Monochrome template icon with 3 states: **normal**, **share mode** (amber #F2A23A, full opacity), **paused** (template at 40 % opacity). Share mode wins over paused.
 - Glyph: the Clipnoir mark (a C whose stroke turns into dots). Assets in `design/logo/kit/menubar/`: vector PDF plus 18 px @1x (2-dot cut) and @2x (3-dot cut) PNGs. Never rotate or animate the glyph as a loop, because it would read as a loading spinner.
 - App icon: `design/logo/kit/appicon/Clipnoir.icns` (noir-amber), built with `iconutil` to the standard macOS grid so macOS 26 does not box it. Usage rules: `design/logo/kit/GUIDE.md`.
-- Click → menu: Open Clipnoir · Share mode ✓ · Pause capture ✓ · Ignore next copy · Clear history… · Settings… · Quit.
+- Click → menu: Open Clipnoir · Share mode ✓ · Pause capture ✓ · Ignore next copy ✓ · Clear history… · Settings… · Quit. When an update check has found a newer release, an "Update available: <version>…" item sits above Settings… and opens the release page.
+- Clicking the icon while the panel is open closes the panel (decided 2026-11-22), the same as clicking anywhere else outside it.
 - **⌥-click** → pause/resume. **⌥⇧-click** → ignore next copy.
 
 ---
@@ -271,7 +272,7 @@ Native toolbar tabs, also switched with ⌘1 / ⌘2 / ⌘3 (§12 Accessibility);
   - launch at login (`SMAppService`);
   - panel position (pointer / center);
   - auto-paste status (Accessibility granted or not, with "Open System Settings");
-  - check for updates automatically (off; the only network use, §12) with the version.
+  - check for updates automatically (the only network use, §12; set in first run, checked there by default) with the version.
 - **Privacy:**
   - *Screen sharing:* hide windows from screen capture (on; inline warning when off), share mode explained with its shortcut, and the plain limit that capture hiding does not cover mirrored displays, AirPlay or projectors.
   - *Secrets:* keep copies from password managers (on; off = items with the concealed marker or from always-secret apps are not recorded, §6), pattern detection (on, with the list of what is detected), always-secret apps, unpinned-secret expiry **1 h · 8 h · 24 h (default) · 7 days · Never**, require Touch ID to paste secrets (off; "login password" on Macs without Touch ID).
@@ -286,11 +287,14 @@ Native toolbar tabs, also switched with ⌘1 / ⌘2 / ⌘3 (§12 Accessibility);
 
 ## 12. Other behavior
 
-- **No network** by default. "Check for updates" (GitHub Releases API, off by default) is the only network code.
+- **No network without consent** (decided 2026-11-22). "Check for updates" is the only network code.
+  - It is offered in first run (step 3, checked by default) and can be turned off in Settings › General. Existing installs that never saw that step keep it off until the user turns it on.
+  - When on, it calls the GitHub Releases API (`/repos/yoswiroon/clipnoir/releases/latest`) at launch and every 24 h. The request is anonymous: an ephemeral session, no cookies, no redirects, and a User-Agent of `Clipnoir` with no version or ID.
+  - It never downloads or installs anything. A newer release shows in Settings › General and as a menu item (§10) linking to the release page.
 - **First run:** a small window in three steps (mock: `design/mocks/first-run.html`):
   1. **Welcome:** what Clipnoir does, where its menu bar icon is, ⇧⌘C.
   2. **Accessibility:** why it is needed and its honest scope (only to press ⌘V; it does not read the screen or keystrokes). "Open System Settings" goes to the right pane, and the status flips to granted by itself (poll `AXIsProcessTrusted`). "Not now" skips to copy-only. If the switch is on but the app is still not trusted, show the fix: remove Clipnoir with − and turn it on again (§18).
-  3. **Ready:** "copy anything, then press ⇧⌘C" (the window notices the first panel open), share mode ⌃⇧⌘C, "Open at login" checked by default, and a copy-only note if step 2 was skipped.
+  3. **Ready:** "copy anything, then press ⇧⌘C" (the window notices the first panel open), share mode ⌃⇧⌘C, "Open at login" checked by default, "Check for updates automatically" checked by default (with a one-line note that it only asks GitHub for the latest version), and a copy-only note if step 2 was skipped.
   - **When it shows:** only on a launch that creates a new, empty store. If a store already exists (an update), first run is marked done silently.
   - **Once:** finishing or closing the window at any step marks it done, so it never comes back. Delete everything doesn't reset it.
   - **Shortcuts:** it always shows the shortcuts actually registered (for example the ⌥⇧⌘V fallback).
@@ -381,6 +385,8 @@ SemVer. `0.x` during development, `1.0.0` at public launch.
 - **Unit tests (Swift Testing)** in `ClipnoirCoreTests`: classifier rules (positive + negative fixtures), crypto round-trip and tamper detection, store CRUD, pruning/caps, dedupe, pin ordering, expiry, search (including Thai).
 - **Scripts:** `perf.sh` (footprint + timings), `capture-test.sh` (pixel check of screen capture).
 - **Manual release checklist:** Zoom/Meet/Teams capture, paste into password fields, Thai layout shortcuts, VoiceOver pass, fresh install + update path (permissions persist).
+
+For screenshots with `--data-dir <fixture-path>`, pass `--capture-visible` to make every fixture window capturable, including sheets. Use `--simulate-reduce-transparency`, `--simulate-increase-contrast` and `--simulate-reduce-motion` individually or together to turn on Clipnoir’s accessibility treatments. Simulated Reduce Transparency uses solid surfaces for the panel and first-run title bar. The native Settings toolbar and system menus still use macOS’s own material settings. Use `--fake-update 9.9.9` to show a release in the menu and Settings without a network request.
 
 ---
 

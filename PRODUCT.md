@@ -16,7 +16,7 @@ Clipnoir keeps a fast, local, encrypted history of what you copy (text, images, 
 
 ## Positioning
 
-Usable during a screen share. You see your own history; the people watching don't. The panel is excluded from screen capture, and share mode masks content inside the app for the cases capture exclusion can't cover (mirrored displays, AirPlay, projectors). Maccy, SafetyClip and ClipVault don't offer this. Free and open source (MIT), no network, no account.
+Usable during a screen share. You see your own history; the people watching don't. The panel is excluded from screen capture, and share mode masks content inside the app for the cases capture exclusion can't cover (mirrored displays, AirPlay, projectors). Maccy, SafetyClip and ClipVault don't offer this. Free and open source (MIT), no account, and no network use except an optional, anonymous update check that you agree to at first run.
 
 ## Operating Context
 
@@ -51,7 +51,7 @@ Usable during a screen share. You see your own history; the people watching don'
 2. Instant or invisible: opening, searching and pasting must feel immediate.
 3. Behave like part of macOS: system controls, shortcuts and accessibility settings.
 4. Be honest about limits. Say plainly what isn't protected and never overclaim.
-5. Local and quiet: no network, no account, nothing logged.
+5. Local and quiet: no account, nothing logged, and no network without consent (the only network use is the optional update check).
 
 ## Accessibility & Inclusion
 

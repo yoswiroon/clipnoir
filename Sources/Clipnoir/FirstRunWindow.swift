@@ -8,10 +8,9 @@ import SwiftUI
 final class FirstRunSession {
     var flow: FirstRunFlow
     let shortcuts: ShortcutSettings
-    var layoutRevision = 0
 
-    init(step: FirstRunFlow.Step, shortcuts: ShortcutSettings) {
-        flow = FirstRunFlow(step: step)
+    init(step: FirstRunFlow.Step, shortcuts: ShortcutSettings, checkForUpdates: Bool) {
+        flow = FirstRunFlow(step: step, checkForUpdates: checkForUpdates)
         self.shortcuts = shortcuts
     }
 }
@@ -22,24 +21,26 @@ final class FirstRunWindowController: NSObject, NSWindowDelegate {
 
     let window: NSWindow
     private let session: FirstRunSession
+    private let preferences: SettingsPreferences
     private let fixtureMode: Bool
     private let simulatedTrust: Bool?
     private let onClose: () -> Void
     private let showLoginNote: (String) -> Void
     private var permissionTask: Task<Void, Never>?
     private var activationObserver: NSObjectProtocol?
-    private var keyboardObserver: NSObjectProtocol?
     private static let settingsBundleID = "com.apple.systempreferences"
     private static let size = NSSize(width: 504, height: 528)
 
-    init(defaults: UserDefaults, shortcuts: ShortcutSettings, fixtureMode: Bool,
+    init(preferences: SettingsPreferences, shortcuts: ShortcutSettings, fixtureMode: Bool, captureVisible: Bool,
          fixture: FirstRunFixture?, forceUntrusted: Bool,
          onClose: @escaping () -> Void, showLoginNote: @escaping (String) -> Void) {
+        self.preferences = preferences
         self.fixtureMode = fixtureMode
         simulatedTrust = fixture?.simulatedTrust ?? (forceUntrusted ? false : nil)
         self.onClose = onClose
         self.showLoginNote = showLoginNote
-        session = FirstRunSession(step: fixture?.step ?? .welcome, shortcuts: shortcuts)
+        session = FirstRunSession(step: fixture?.step ?? .welcome, shortcuts: shortcuts,
+                                  checkForUpdates: preferences.firstRunUpdateChoice)
         let panel = FirstRunPanel(contentRect: NSRect(origin: .zero, size: Self.size),
                                   styleMask: [.titled, .closable, .miniaturizable, .nonactivatingPanel, .fullSizeContentView],
                                   backing: .buffered, defer: false)
@@ -64,7 +65,7 @@ final class FirstRunWindowController: NSObject, NSWindowDelegate {
         // Place the title bar in AppKit's chrome area alongside the native window buttons.
         host.safeAreaRegions = []
         window.contentView = host
-        SettingsDefaults.applyCaptureProtection(defaults, to: window)
+        SettingsDefaults.applyCaptureProtection(preferences.defaults, to: window, captureVisible: captureVisible)
     }
 
     func present() {
@@ -82,10 +83,6 @@ final class FirstRunWindowController: NSObject, NSWindowDelegate {
             window.level = .floating
             window.orderFrontRegardless()
             window.makeKeyAndOrderFront(nil)
-        }
-        let keyboardChanged = Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String)
-        keyboardObserver = DistributedNotificationCenter.default().addObserver(forName: keyboardChanged, object: nil, queue: .main) {
-            [weak self] _ in MainActor.assumeIsolated { self?.session.layoutRevision &+= 1 }
         }
         updatePolling()
     }
@@ -125,11 +122,12 @@ final class FirstRunWindowController: NSObject, NSWindowDelegate {
     }
 
     private func finish() {
-        guard let intent = session.flow.finish() else { return }
+        guard let choices = session.flow.finish() else { return }
+        preferences.checkForUpdates = choices.checkForUpdates
         var note: String?
         if !fixtureMode {
             do {
-                if try LoginItem.setEnabled(intent) == .requiresApproval { note = LoginItem.approvalNote }
+                if try LoginItem.setEnabled(choices.openAtLogin) == .requiresApproval { note = LoginItem.approvalNote }
             } catch {
                 note = LoginItem.failureNote
             }
@@ -207,8 +205,6 @@ final class FirstRunWindowController: NSObject, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         stopPolling()
-        if let keyboardObserver { DistributedNotificationCenter.default().removeObserver(keyboardObserver) }
-        keyboardObserver = nil
         onClose()
     }
 }

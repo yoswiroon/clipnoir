@@ -45,11 +45,13 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         }
     }
     private static let pinDragType = NSPasteboard.PasteboardType("io.github.yoswiroon.clipnoir.pin-reorder")
+    private static let cornerRadius: CGFloat = 16
     private let model: HistoryModel
     private let checkNow: () -> Void
     private let forceUntrusted: Bool
     private let revealWithoutAuth: Bool
     private let defaults: UserDefaults
+    private let captureVisible: Bool
     private let showClipnoirSettings: () -> Void
     private var openShortcut: ShortcutBinding?
     private var shareShortcut: ShortcutBinding?
@@ -68,6 +70,9 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     private let shareSummary = CenteredLabel(labelWithString: "")
     private let shareTurnOff = CenteredLabel(labelWithString: "")
     private let root = NSView()
+    private let glass = NSGlassEffectView()
+    private let solidSurface = PanelBaseView()
+    private var shouldRefreshShadow = true
     private let columnLine = NSBox()
     private let headerLine = NSBox()
     private let footer = NSView(frame: NSRect(x: 16, y: 0, width: 688, height: 32))
@@ -132,25 +137,37 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     init(model: HistoryModel, forceUntrusted: Bool = false, revealWithoutAuth: Bool = false,
          shareMode: Bool = false, openShortcut: ShortcutBinding? = nil,
          shareShortcut: ShortcutBinding? = ShortcutAction.shareMode.defaultBinding,
-         defaults: UserDefaults = .standard, showSettings: @escaping () -> Void = {}, checkNow: @escaping () -> Void) {
+         defaults: UserDefaults = .standard, captureVisible: Bool = false,
+         showSettings: @escaping () -> Void = {}, checkNow: @escaping () -> Void) {
         self.model = model; self.checkNow = checkNow; self.forceUntrusted = forceUntrusted
         self.revealWithoutAuth = revealWithoutAuth
         self.shareMode = shareMode; self.openShortcut = openShortcut
         self.shareShortcut = shareShortcut
         self.defaults = defaults; self.showClipnoirSettings = showSettings
+        self.captureVisible = captureVisible
         super.init(contentRect: NSRect(x: 0, y: 0, width: 720, height: 460),
                    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         title = L10n.text("Clipnoir", comment: "Panel window title")
         level = .floating; hidesOnDeactivate = false; isReleasedWhenClosed = false
         acceptsMouseMovedEvents = true
-        isOpaque = false; backgroundColor = .clear; hasShadow = true; sharingType = .none
+        isOpaque = false; backgroundColor = .clear; hasShadow = true
+        SettingsDefaults.applyCaptureProtection(defaults, to: self, captureVisible: captureVisible)
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        let glass = NSGlassEffectView()
-        glass.cornerRadius = 16
-        glass.contentView = root
-        contentView = glass
-        root.frame = NSRect(x: 0, y: 0, width: 720, height: 460)
+        let surface = NSView(frame: NSRect(x: 0, y: 0, width: 720, height: 460))
+        // Glass rounds its material. Clip its content as well, including the full-width
+        // permission banner and share strip, so the window shadow sees rounded alpha.
+        surface.wantsLayer = true
+        surface.clipsToBounds = true
+        surface.layer?.cornerRadius = Self.cornerRadius
+        glass.cornerRadius = Self.cornerRadius
+        for backdrop in [glass as NSView, solidSurface] {
+            backdrop.frame = surface.bounds
+            backdrop.autoresizingMask = [.width, .height]
+            surface.addSubview(backdrop)
+        }
+        contentView = surface
         root.autoresizingMask = [.width, .height]
+        updateDisplayAccessibility()
         search.placeholderString = L10n.text("Search", comment: "History search placeholder")
         search.setAccessibilityLabel(L10n.text("Search history", comment: "Search accessibility label"))
         search.delegate = self; search.sendsSearchStringImmediately = true
@@ -360,6 +377,31 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         } ?? ""
         shareTurnOff.isHidden = shareTurnOff.stringValue.isEmpty
     }
+    func updateDisplayAccessibility() {
+        let accessibility = DisplayAccessibility.shared
+        let usesSolidSurface = accessibility.reduceTransparency || accessibility.increaseContrast
+        guard root.superview == nil || glass.isHidden != usesSolidSurface else { return }
+        glass.isHidden = usesSolidSurface
+        solidSurface.isHidden = !usesSolidSurface
+        if usesSolidSurface {
+            glass.contentView = nil
+            solidSurface.addSubview(root)
+            root.frame = solidSurface.bounds
+        } else {
+            glass.contentView = root
+            root.frame = glass.bounds
+        }
+        shouldRefreshShadow = true
+        if isVisible { refreshShadowAfterDrawing() }
+    }
+
+    private func refreshShadowAfterDrawing() {
+        guard shouldRefreshShadow else { return }
+        shouldRefreshShadow = false
+        displayIfNeeded()
+        invalidateShadow()
+    }
+
     func prepareOffscreen() { contentView?.layoutSubtreeIfNeeded(); displayIfNeeded() }
     func installFrameProbe() -> PanelFrameProbe {
         let probe = PanelFrameProbe()
@@ -374,7 +416,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         heightQueries = 0
         rowViews = 0
         if labelEdit != nil { endLabelEdit(focusSearch: false) }
-        SettingsDefaults.applyCaptureProtection(defaults, to: self)
+        SettingsDefaults.applyCaptureProtection(defaults, to: self, captureVisible: captureVisible)
         if !search.stringValue.isEmpty { search.stringValue = "" }
         if filter != .all { filter = .all; segments.selectedSegment = 0 }
         layoutPanel()
@@ -399,6 +441,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
                                   placementMS: (placementEnd - resultsEnd) * 1_000, orderedAt: ordered,
                                   shownAt: CACurrentMediaTime(), orderMS: (ordered - placementEnd) * 1_000,
                                   fullReloads: fullReloads, heightQueries: heightQueries, rowViews: rowViews)
+        refreshShadowAfterDrawing()
         logger.info("panel_layout_ms=\(sample.layoutMS, privacy: .public) panel_results_ms=\(sample.resultsMS, privacy: .public) panel_placement_ms=\(sample.placementMS, privacy: .public) panel_order_ms=\(sample.orderMS, privacy: .public) panel_focus_ms=\(sample.focusMS, privacy: .public) panel_full_reloads=\(sample.fullReloads, privacy: .public) panel_height_queries=\(sample.heightQueries, privacy: .public) panel_row_views=\(sample.rowViews, privacy: .public)")
         return sample
     }

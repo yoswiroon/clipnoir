@@ -81,6 +81,16 @@ func localizationFormatsKeepTheirArgumentTypes(language: L10n.Language) throws {
     #expect(PanelDevOptions.parse(["--show-panel"])?.language == nil)
 }
 
+@Test func updateConsentAndMenuCopyAreLocalized() throws {
+    let english = try Catalog(.english)
+    let thai = try Catalog(.thai)
+    let version = "9.9.9"
+    #expect(english.strings["Only asks GitHub for the latest version."] == "Only asks GitHub for the latest version.")
+    #expect(thai.strings["Only asks GitHub for the latest version."] == "ถาม GitHub แค่ว่ารุ่นล่าสุดคือรุ่นไหน")
+    #expect(L10n(.english).resolve("Update available: \(version)…", comment: "") == "Update available: 9.9.9…")
+    #expect(L10n(.thai).resolve("Update available: \(version)…", comment: "") == "มีอัปเดต: 9.9.9…")
+}
+
 @Test func accessibilityCountsUseBothLocalizations() {
     let english = L10n(.english), thai = L10n(.thai)
     #expect(english.accessibilitySecret(.text(characters: 1)) == "Secret, 1 character")
