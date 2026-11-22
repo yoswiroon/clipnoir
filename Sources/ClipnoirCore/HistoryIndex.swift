@@ -83,6 +83,7 @@ public struct HistoryIndex: Sendable {
         }
     }
     public func entry(for id: ItemID) -> IndexEntry? { entries[id]?.entry }
+    public var count: Int { entries.count }
     public var nextSecretExpiry: Date? {
         entries.values.lazy.map(\.entry).filter { $0.isSecret && !$0.isPinned }.compactMap(\.expiresAt).min()
     }

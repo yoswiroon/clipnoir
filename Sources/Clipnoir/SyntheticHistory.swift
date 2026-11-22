@@ -94,12 +94,26 @@ enum SyntheticHistory {
                 byteSize: 32, charCount: 32, preview: "Synthetic history item \(n)", searchText: "Synthetic history item \(n)")
         }
     }
-    static func seed(_ directory: URL) async throws {
+    static func seed(_ directory: URL, count: Int? = nil) async throws {
         // Refuse existing stores so this dev command cannot overwrite history.
         guard !FileManager.default.fileExists(atPath: directory.appendingPathComponent("clipnoir.sqlite").path) else {
             throw HistoryStoreError.invalidItem
         }
-        let store = try HistoryStore.open(directory: directory, keys: keys)
+        let store = try HistoryStore.open(directory: directory, keys: keys,
+                                          limits: StoreLimits(maxUnpinnedItems: count ?? 500))
+        if let count {
+            let now = Date()
+            for n in 0..<count {
+                let text = "Synthetic history item \(n)"
+                let date = now.addingTimeInterval(-Double(n * 60))
+                let item = NewItem(kind: .text, sourceApp: SourceApp(bundleID: "com.apple.Notes", name: "Notes"),
+                    representations: [.init(type: CapturePolicy.plainType, data: Data(text.utf8))],
+                    preview: text, searchText: text, charCount: text.count, createdAt: date)
+                _ = try await store.add(item, now: now)
+            }
+            try await store.close()
+            return
+        }
         let apps = [("com.apple.Notes", "Notes"), ("com.apple.Safari", "Safari"), ("com.apple.Terminal", "Terminal"), ("com.apple.finder", "Finder"), ("com.apple.mail", "Mail")]
         let texts = ["Planning the next meeting", "สรุปประชุมวันจันทร์: ย้ายเดดไลน์ไป 28 พ.ย.",
                      "Monday notes\nReview the plan and deadlines.\nPrepare the meeting agenda.",

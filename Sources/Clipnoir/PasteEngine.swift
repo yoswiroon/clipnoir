@@ -7,6 +7,14 @@ import QuartzCore
 
 @MainActor
 enum PasteEngine {
+    struct BenchmarkTiming {
+        let acceptedAt: CFTimeInterval
+        let writeStartedAt: CFTimeInterval
+        let writeEndedAt: CFTimeInterval
+        let postStartedAt: CFTimeInterval
+        let eventsStartedAt: CFTimeInterval
+        let postedAt: CFTimeInterval
+    }
     private struct Snapshot {
         let items: [[Representation]]
         let clearAt: ContinuousClock.Instant?
@@ -37,7 +45,9 @@ enum PasteEngine {
         item.setData(Data(), forType: .init(CaptureMarkers.origin))
         return board.writeObjects([item])
     }
-    static func use(_ plan: PastePlan, autoPaste: Bool, start: CFTimeInterval, closePanel: () -> Void) -> Bool {
+    static func use(_ plan: PastePlan, autoPaste: Bool, start: CFTimeInterval,
+                    benchmark: (target: pid_t, finished: (BenchmarkTiming) -> Void)? = nil, closePanel: () -> Void) -> Bool {
+        let writeStartedAt = benchmark.map { _ in CACurrentMediaTime() }
         let board = NSPasteboard.general
         let replacing = board.changeCount
         let previous: Snapshot?
@@ -53,9 +63,18 @@ enum PasteEngine {
             if let pending, pending.changeCount != board.changeCount { cancelCleanup() }
             return false
         }
+        let writeEndedAt = benchmark.map { _ in CACurrentMediaTime() }
         cancelCleanup()
         closePanel()
-        let posted = autoPaste && post(start: start).posted
+        let postStartedAt = benchmark.map { _ in CACurrentMediaTime() }
+        let result = autoPaste ? post(start: start, target: benchmark?.target) : nil
+        let posted = result?.posted == true
+        if let benchmark, let writeStartedAt, let writeEndedAt, let postStartedAt,
+           let result, posted, let eventsStartedAt = result.eventsStartedAt {
+            benchmark.finished(BenchmarkTiming(acceptedAt: start, writeStartedAt: writeStartedAt,
+                                               writeEndedAt: writeEndedAt, postStartedAt: postStartedAt,
+                                               eventsStartedAt: eventsStartedAt, postedAt: result.endedAt))
+        }
         if plan.isSecret {
             if posted, let previous {
                 schedule(.restore(previous), changeCount: changeCount, at: .now + .milliseconds(500))
@@ -139,21 +158,25 @@ enum PasteEngine {
             }
         }
     }
-    static func post(start: CFTimeInterval) -> (secure: Bool, posted: Bool) {
+    static func post(start: CFTimeInterval, target: pid_t? = nil)
+        -> (secure: Bool, posted: Bool, endedAt: CFTimeInterval, eventsStartedAt: CFTimeInterval?) {
         // M0 verified immediate posting after orderOut, including Secure Event Input.
         let secure = IsSecureEventInputEnabled()
         var posted = false
-        if trusted,
+        var eventsStartedAt: CFTimeInterval?
+        if trusted, target == nil || NSWorkspace.shared.frontmostApplication?.processIdentifier == target,
            let down = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: true),
            let up = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: false) {
             down.flags = .maskCommand
             up.flags = .maskCommand
+            if target != nil { eventsStartedAt = CACurrentMediaTime() }
             down.post(tap: .cghidEventTap)
             up.post(tap: .cghidEventTap)
             posted = true
         }
-        let latency = (CACurrentMediaTime() - start) * 1000
+        let endedAt = CACurrentMediaTime()
+        let latency = (endedAt - start) * 1000
         Logger(subsystem: "io.github.yoswiroon.clipnoir", category: "paste").info("secure_input=\(secure, privacy: .public) enter_to_post_ms=\(latency, privacy: .public)")
-        return (secure, posted)
+        return (secure, posted, endedAt, eventsStartedAt)
     }
 }

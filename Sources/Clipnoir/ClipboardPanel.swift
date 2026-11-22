@@ -5,6 +5,21 @@ import LocalAuthentication
 import OSLog
 import QuartzCore
 
+struct PanelPresentation {
+    let id: Int
+    let startedAt: CFTimeInterval
+    let layoutMS: Double
+    let resultsMS: Double
+    let placementMS: Double
+    let orderedAt: CFTimeInterval
+    let shownAt: CFTimeInterval
+    let orderMS: Double
+    let fullReloads: Int
+    let heightQueries: Int
+    let rowViews: Int
+    var focusMS: Double { (shownAt - orderedAt) * 1_000 }
+}
+
 @MainActor
 final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, NSSearchFieldDelegate {
     private enum Notice {
@@ -68,13 +83,16 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     private var reloadingRows = false
     private var lastQuery: String?
     private var lastFilter: TypeFilter?
-    private var allIDs = Set<ItemID>()
+    private var historyHeadingRow: Int?
     private var fileCounts: [ItemID: Int] = [:]
     private var fileSizes: [ItemID: Int64] = [:]
     private var renderedID: ItemID?
     private var renderedSize = NSSize.zero
     private var opening = false
     private var presentationID = 0
+    private var fullReloads = 0
+    private var heightQueries = 0
+    private var rowViews = 0
     private var historyGeneration = 0
     private var segments: NSSegmentedControl!
     private var filter: TypeFilter = .all
@@ -98,6 +116,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     private var visibilityHairline: RevealHairline?
     private var icons: [String: NSImage] = [:]
     private let logger = Logger(subsystem: "io.github.yoswiroon.clipnoir", category: "panel")
+    var pasteBenchmark: (target: pid_t, finished: (PasteEngine.BenchmarkTiming) -> Void)?
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
@@ -293,7 +312,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         layoutPanel(force: true)
         if labelEdit != nil { endLabelEdit(focusSearch: true) }
         resultsDirty = true
-        reload(preserve: true)
+        reload(preserve: true, forceFullReload: true)
     }
     private func clearHistoryCaches() {
         cancelPaste()
@@ -319,10 +338,18 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         } ?? ""
     }
     func prepareOffscreen() { contentView?.layoutSubtreeIfNeeded(); displayIfNeeded() }
-    func present() -> Int {
+    func installFrameProbe() -> PanelFrameProbe {
+        let probe = PanelFrameProbe()
+        root.addSubview(probe)
+        return probe
+    }
+    func present() -> PanelPresentation {
         let start = CACurrentMediaTime()
         presentationID &+= 1
         opening = true
+        fullReloads = 0
+        heightQueries = 0
+        rowViews = 0
         if labelEdit != nil { endLabelEdit(focusSearch: false) }
         SettingsDefaults.applyCaptureProtection(defaults, to: self)
         if !search.stringValue.isEmpty { search.stringValue = "" }
@@ -342,10 +369,15 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         }
         let placementEnd = CACurrentMediaTime()
         makeKeyAndOrderFront(nil)
-        if firstResponder !== search.currentEditor() { makeFirstResponder(search) }
         let ordered = CACurrentMediaTime()
-        logger.info("panel_layout_ms=\((layoutEnd - start) * 1000, privacy: .public) panel_results_ms=\((resultsEnd - layoutEnd) * 1000, privacy: .public) panel_placement_ms=\((placementEnd - resultsEnd) * 1000, privacy: .public) panel_order_ms=\((ordered - placementEnd) * 1000, privacy: .public)")
-        return presentationID
+        if firstResponder !== search.currentEditor() { makeFirstResponder(search) }
+        let sample = PanelPresentation(id: presentationID, startedAt: start, layoutMS: (layoutEnd - start) * 1_000,
+                                  resultsMS: (resultsEnd - layoutEnd) * 1_000,
+                                  placementMS: (placementEnd - resultsEnd) * 1_000, orderedAt: ordered,
+                                  shownAt: CACurrentMediaTime(), orderMS: (ordered - placementEnd) * 1_000,
+                                  fullReloads: fullReloads, heightQueries: heightQueries, rowViews: rowViews)
+        logger.info("panel_layout_ms=\(sample.layoutMS, privacy: .public) panel_results_ms=\(sample.resultsMS, privacy: .public) panel_placement_ms=\(sample.placementMS, privacy: .public) panel_order_ms=\(sample.orderMS, privacy: .public) panel_focus_ms=\(sample.focusMS, privacy: .public) panel_full_reloads=\(sample.fullReloads, privacy: .public) panel_height_queries=\(sample.heightQueries, privacy: .public) panel_row_views=\(sample.rowViews, privacy: .public)")
+        return sample
     }
     func finishPresenting(_ id: Int) {
         guard opening, presentationID == id else { return }
@@ -407,11 +439,10 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     func controlTextDidChange(_ notification: Notification) {
         if notification.object as? NSSearchField === search { reload(preserve: false) }
     }
-    private func reload(preserve: Bool) {
+    private func reload(preserve: Bool, forceFullReload: Bool = false) {
         if !preserve { cancelPaste() }
         let old = preserve ? selectedID : nil
-        let position = scroll.contentView.bounds.origin
-        let changed = resultsDirty || lastQuery != search.stringValue || lastFilter != filter
+        let changed = forceFullReload || resultsDirty || lastQuery != search.stringValue || lastFilter != filter
         if !changed {
             if !preserve, let first = initialRow {
                 if table.selectedRow != first { table.selectRowIndexes(IndexSet(integer: first), byExtendingSelection: false) }
@@ -420,12 +451,10 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             if !opening || shareMode { updatePreview() }
             return
         }
-        if resultsDirty {
-            allIDs = Set(model.index.results().orderedItems.map(\.id))
-            if shareMode {
-                shareSummary.stringValue = L10n.current.shareSummary(secretCount: model.index.secretCount)
-            }
+        if resultsDirty, shareMode {
+            shareSummary.stringValue = L10n.current.shareSummary(secretCount: model.index.secretCount)
         }
+        let position = preserve ? scroll.contentView.bounds.origin : .zero
         let oldPosition = old.flatMap { id in items.firstIndex { $0.id == id } }
         var results = model.state == .ready ? model.index.results(query: search.stringValue, filter: filter, metadataOnly: shareMode) : HistoryIndex().results()
         if let id = togglingSecretID ?? savingLabelID, id == old, let current = model.index.entry(for: id),
@@ -443,11 +472,14 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         }
         resultsDirty = false; lastQuery = search.stringValue; lastFilter = filter
         items = results.orderedItems
+        let heading = results.pinned.isEmpty ? nil : results.pinned.count + 1
+        let geometryChanged = rows.count != items.count + (heading == nil ? 0 : 2) || historyHeadingRow != heading
+        historyHeadingRow = heading
         rows = results.pinned.isEmpty ? items.map(Optional.some) : [nil] + results.pinned.map(Optional.some) + [nil] + results.history.map(Optional.some)
-        if filter == .all, search.stringValue.isEmpty, let historyRow = rows.firstIndex(where: { $0?.isPinned == false }) {
-            initialRow = historyRow
+        if filter == .all, search.stringValue.isEmpty, !results.history.isEmpty {
+            initialRow = heading.map { $0 + 1 } ?? 0
         } else {
-            initialRow = rows.firstIndex { $0 != nil }
+            initialRow = items.isEmpty ? nil : (heading == nil ? 0 : 1)
         }
         let fallback = oldPosition.flatMap { position in
             items.isEmpty ? nil : items[min(position, items.count - 1)].id
@@ -456,18 +488,24 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             ?? fallback.flatMap { id in rows.firstIndex { $0?.id == id } }
             ?? initialRow
         reloadingRows = true
-        table.reloadData()
+        if geometryChanged || forceFullReload {
+            if opening { fullReloads += 1 }
+            table.reloadData()
+        } else if !rows.isEmpty {
+            // Refresh realized cells without invalidating the table's row-height cache.
+            table.reloadData(forRowIndexes: IndexSet(integersIn: rows.indices), columnIndexes: IndexSet(integer: 0))
+        }
         if let row { table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false) }
         else { table.deselectAll(nil) }
         reloadingRows = false
-        scrollList(to: preserve ? position : .zero)
+        scrollList(to: position)
         empty.isHidden = !items.isEmpty
         scroll.isHidden = items.isEmpty
         switch model.state {
         case .loading: empty.stringValue = ""
         case .failed: empty.stringValue = L10n.text("History can’t be opened.", comment: "History loading failure")
         case .ready:
-            if allIDs.isEmpty {
+            if model.index.count == 0 {
                 var value = L10n.text("Start by copying something\nCopied text, images and files will appear here.", comment: "Empty history")
                 if let openShortcut {
                     value += "\n" + L10n.text("Open Clipnoir with \(openShortcut.display)", comment: "Empty history keyboard shortcut hint")
@@ -500,10 +538,14 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         }
     }
     func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
-    func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat { rows[row] == nil ? 24 : 32 }
+    func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
+        if opening { heightQueries += 1 }
+        return rows[row] == nil ? 24 : 32
+    }
     func tableView(_ tableView: NSTableView, shouldSelectRow row: Int) -> Bool { rows[row] != nil }
     func tableView(_ tableView: NSTableView, isGroupRow row: Int) -> Bool { rows[row] == nil }
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+        if opening { rowViews += 1 }
         guard let entry = rows[row] else {
             let label = CenteredLabel(labelWithString: row == 0 ? L10n.text("Pinned", comment: "Pinned section") : L10n.text("History", comment: "History section"))
             label.font = .systemFont(ofSize: 11, weight: .semibold); label.textColor = .secondaryLabelColor
@@ -622,7 +664,8 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     }
     private var selected: IndexEntry? { rows.indices.contains(table.selectedRow) ? rows[table.selectedRow] : nil }
     private func historyChanged() {
-        if historyGeneration != model.captureGeneration {
+        let generationChanged = historyGeneration != model.captureGeneration
+        if generationChanged {
             historyGeneration = model.captureGeneration
             orderOut(nil)
             clearHistoryCaches()
@@ -660,7 +703,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             }
             return
         }
-        reload(preserve: true)
+        reload(preserve: true, forceFullReload: generationChanged)
         if !isVisible { prepareOffscreen() }
     }
     private func cancelPreviewLoad() {
@@ -1035,7 +1078,8 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             let plan = try PastePlan(kind: entry.kind, representations: content,
                                      mode: flags.contains(.shift) ? .plainText : .normal, isSecret: entry.isSecret)
             let autoPaste = !flags.contains(.command) && trusted
-            guard PasteEngine.use(plan, autoPaste: autoPaste, start: start, closePanel: { orderOut(nil) }) else {
+            guard PasteEngine.use(plan, autoPaste: autoPaste, start: start, benchmark: pasteBenchmark,
+                                  closePanel: { orderOut(nil) }) else {
                 NSSound.beep(); logger.error("paste error=writeFailed"); return
             }
             Task { await model.markUsed(entry.id) }

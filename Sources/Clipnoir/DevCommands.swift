@@ -4,23 +4,80 @@ import ClipnoirCore
 
 @MainActor
 enum DevCommands {
-    enum Command { case dataDirectory(URL, options: PanelDevOptions), seed(URL), normal, historyStats, benchmark(Int), checkAX, pasteTest, login(String), keystore(String), capture(String) }
+    struct PanelBenchmark {
+        let count: Int
+        var directory: URL?
+        var idleSeconds = 0
+        var referenceBare = false
+
+        @MainActor init?(_ args: ArraySlice<String>) {
+            guard let first = args.first, let count = Int(first), (1...1_000).contains(count) else { return nil }
+            self.count = count
+            var options = args.dropFirst()
+            while let option = options.popFirst() {
+                switch option {
+                case "--data-dir" where directory == nil:
+                    guard let path = options.popFirst(), let fixture = DevCommands.fixtureDirectory(path) else { return nil }
+                    directory = fixture
+                case "--idle-seconds" where idleSeconds == 0:
+                    guard let value = options.popFirst(), let seconds = Int(value), (1...600).contains(seconds) else { return nil }
+                    idleSeconds = seconds
+                case "--reference-bare" where !referenceBare:
+                    referenceBare = true
+                default: return nil
+                }
+            }
+            if referenceBare, directory != nil { return nil }
+        }
+    }
+
+    enum Command {
+        case dataDirectory(URL, options: PanelDevOptions), seed(URL, count: Int?), normal, historyStats
+        case benchmark(PanelBenchmark), benchmarkLaunch(URL, sampleFootprint: Bool), benchmarkPaste(URL)
+        case checkAX, pasteTest, login(String), keystore(String), capture(String)
+
+        var fixtureDirectory: URL? {
+            switch self {
+            case .dataDirectory(let directory, _), .benchmarkLaunch(let directory, _), .benchmarkPaste(let directory): directory
+            case .benchmark(let options): options.directory
+            default: nil
+            }
+        }
+
+        var isPerformanceRun: Bool {
+            switch self {
+            case .benchmark, .benchmarkLaunch, .benchmarkPaste: true
+            default: false
+            }
+        }
+
+    }
     static func parse(_ args: [String]) -> Command {
         if args.isEmpty { return .normal }
         switch args.first {
-        case "--seed-synthetic" where args.count == 2: return .seed(URL(fileURLWithPath: args[1], isDirectory: true))
-        case "--data-dir" where args.count >= 2:
-            if !args[1].isEmpty, !args[1].hasPrefix("--"), let options = PanelDevOptions.parse(Array(args.dropFirst(2))) {
-                let directory = URL(fileURLWithPath: args[1], isDirectory: true)
-                if !isRealHistoryDirectory(directory) {
-                    return .dataDirectory(directory, options: options)
+        case "--seed-synthetic" where args.count == 2 || args.count == 4:
+            if let directory = fixtureDirectory(args[1]) {
+                if args.count == 2 { return .seed(directory, count: nil) }
+                if args[2] == "--count", let count = Int(args[3]), (1...2_000).contains(count) {
+                    return .seed(directory, count: count)
                 }
+            }
+        case "--data-dir" where args.count >= 2:
+            if let directory = fixtureDirectory(args[1]), let options = PanelDevOptions.parse(Array(args.dropFirst(2))) {
+                return .dataDirectory(directory, options: options)
             }
         case "--history-stats" where args.count == 1: return .historyStats
         case "--check-ax" where args.count == 1: return .checkAX
         case "--paste-test" where args.count == 1: return .pasteTest
-        case "--bench-panel" where args.count == 2:
-            if let n = Int(args[1]), n > 0 { return .benchmark(n) }
+        case "--bench-panel":
+            if let options = PanelBenchmark(args.dropFirst()) { return .benchmark(options) }
+        case "--bench-launch", "--paste-test":
+            if args.count >= 3, args[1] == "--data-dir", let directory = fixtureDirectory(args[2]) {
+                if args[0] == "--paste-test", args.count == 3 { return .benchmarkPaste(directory) }
+                if args[0] == "--bench-launch", args.count == 3 || (args.count == 4 && args[3] == "--sample-footprint") {
+                    return .benchmarkLaunch(directory, sampleFootprint: args.count == 4)
+                }
+            }
         case "--login-item" where args.count == 2:
             if ["status", "register", "unregister"].contains(args[1]) { return .login(args[1]) }
         case "--keystore" where args.count == 2:
@@ -31,14 +88,20 @@ enum DevCommands {
         default: break
         }
         let states = FirstRunFixture.allCases.map(\.rawValue).joined(separator: "|")
-        let usage = "Usage: Clipnoir [--data-dir <fixture-path> [--key-fixture missing|wrong|unavailable] [--reveal-without-auth] [(--show-panel [--share-mode] [--panel-query <text>] [--panel-select <n>] | --show-settings [--settings-tab general|privacy|history] | --show-first-run [--first-run-state \(states)]) [--appearance light|dark] [--language en|th] [--force-untrusted]] | --seed-synthetic <path> | --history-stats | --check-ax | --paste-test | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-panel N]\n"
+        let usage = "Usage: Clipnoir [--data-dir <fixture-path> [--key-fixture missing|wrong|unavailable] [--reveal-without-auth] [(--show-panel [--share-mode] [--panel-query <text>] [--panel-select <n>] | --show-settings [--settings-tab general|privacy|history] | --show-first-run [--first-run-state \(states)]) [--appearance light|dark] [--language en|th] [--force-untrusted]] | --seed-synthetic <path> [--count N] | --history-stats | --check-ax | --paste-test [--data-dir <fixture-path>] | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-launch --data-dir <fixture-path> [--sample-footprint] | --bench-panel N [--data-dir <fixture-path> | --reference-bare] [--idle-seconds S]]\n"
         FileHandle.standardError.write(Data(usage.utf8))
         exit(2)
     }
+    private static func fixtureDirectory(_ path: String) -> URL? {
+        guard !path.isEmpty, !path.hasPrefix("--") else { return nil }
+        let directory = URL(fileURLWithPath: path, isDirectory: true)
+        return isRealHistoryDirectory(directory) ? nil : directory
+    }
     private static func isRealHistoryDirectory(_ directory: URL) -> Bool {
         let real = HistoryStore.defaultDirectory().resolvingSymlinksInPath()
+        let fixture = directory.standardizedFileURL.resolvingSymlinksInPath()
         let databaseName = "clipnoir.sqlite"
-        return directory.standardizedFileURL.resolvingSymlinksInPath().path == real.path ||
+        return fixture.path == real.path || fixture.path.hasPrefix(real.path + "/") ||
             directory.appendingPathComponent(databaseName).resolvingSymlinksInPath().path ==
             real.appendingPathComponent(databaseName).resolvingSymlinksInPath().path
     }
@@ -64,8 +127,8 @@ enum DevCommands {
     }
     static func runHeadless(_ command: Command) async {
         switch command {
-        case .seed(let directory):
-            do { try await Task.detached { try await SyntheticHistory.seed(directory) }.value; exit(0) }
+        case .seed(let directory, let count):
+            do { try await Task.detached { try await SyntheticHistory.seed(directory, count: count) }.value; exit(0) }
             catch { print("error=\((error as? HistoryStoreError)?.caseName ?? "io")"); exit(1) }
         case .historyStats: exit(await historyStats())
         case .checkAX:

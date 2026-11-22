@@ -5,6 +5,7 @@ import QuartzCore
 
 @MainActor
 final class PasteboardWatcher {
+    static let pollInterval: TimeInterval = 0.5
     private struct Work: Sendable {
         let snapshot: PasteboardSnapshot
         let state: CaptureState
@@ -53,7 +54,7 @@ final class PasteboardWatcher {
                 logger.info("decision=\(decision, privacy: .public) reason=\(reason, privacy: .public) secret_source=\(source, privacy: .public) read_ms=\(work.readMS, privacy: .public) process_ms=\(elapsed, privacy: .public)")
             }
         }
-        let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
+        let timer = Timer(timeInterval: Self.pollInterval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.checkNow() }
         }
         timer.tolerance = 0.1

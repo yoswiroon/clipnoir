@@ -59,6 +59,13 @@ import ClipnoirCore
     }
 }
 
+@Test @MainActor func panelBenchmarkReferenceIsOptInAndHistoryFree() {
+    #expect(DevCommands.PanelBenchmark(["2"][...])?.referenceBare == false)
+    #expect(DevCommands.PanelBenchmark(["2", "--reference-bare", "--idle-seconds", "90"][...])?.referenceBare == true)
+    #expect(DevCommands.PanelBenchmark(["2", "--reference-bare", "--data-dir", "build/fixture"][...]) == nil)
+    #expect(DevCommands.PanelBenchmark(["2", "--reference-bare", "--reference-bare"][...]) == nil)
+}
+
 @Test @MainActor func recorderNoticesResetWithoutHidingUnavailableSavedBindings() throws {
     let domain = "Clipnoir.ShortcutTests.\(UUID().uuidString)"
     let defaults = try #require(UserDefaults(suiteName: domain))
