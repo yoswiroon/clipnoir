@@ -612,3 +612,28 @@
 
 /* Version and build from the app bundle */
 "%@ (%@)" = "%@ (%@)";
+
+/* VoiceOver labels, values, and announcements */
+"Preview" = "Preview";
+"Hidden" = "Hidden";
+"Revealed" = "Revealed";
+"Hidden again" = "Hidden again";
+"Share mode on" = "Share mode on";
+"Share mode off" = "Share mode off";
+"Pinned, ⌘%lld" = "Pinned, ⌘%lld";
+"Image, %@" = "Image, %@";
+"Clipnoir, share mode on, capture paused" = "Clipnoir, share mode on, capture paused";
+"%@ shortcut" = "%@ shortcut";
+"None" = "None";
+"Recording. Type a shortcut" = "Recording. Type a shortcut";
+"Expanded" = "Expanded";
+"Collapsed" = "Collapsed";
+"Secret, image" = "Secret, image";
+"Secret, files" = "Secret, files";
+"just now" = "just now";
+
+/* Panel error notices */
+"Couldn’t load the preview." = "Couldn’t load the preview.";
+"Couldn’t reveal this item." = "Couldn’t reveal this item.";
+"Couldn’t use this item." = "Couldn’t use this item.";
+"Couldn’t change this item." = "Couldn’t change this item.";

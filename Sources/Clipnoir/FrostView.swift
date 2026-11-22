@@ -61,12 +61,14 @@ final class FrostView: NSView {
         layer?.mask = nil
         layer?.removeAnimation(forKey: "defrost")
         layer?.opacity = 1
+        setAccessibilityHidden(false)
         isHidden = false
     }
 
     /// Clip the two surfaces independently so the veil still covers only synthetic glyphs.
     func defrost(revealing content: NSView) {
         reset()
+        setAccessibilityHidden(true)
         content.wantsLayer = true
         guard let frostLayer = layer, let contentLayer = content.layer else { isHidden = true; return }
         unveiled = content
@@ -91,6 +93,7 @@ final class FrostView: NSView {
             guard !Task.isCancelled, let self else { return }
             reset()
             isHidden = true
+            setAccessibilityHidden(true)
         }
     }
 
@@ -163,6 +166,7 @@ private struct FrostSurface: View {
                         .fixedSize(horizontal: true, vertical: false)
                         .padding(.horizontal, FrostView.maskInset)
                         .foregroundStyle(ink)
+                        .accessibilityHidden(true)
                 } else {
                     paneCopy
                 }
@@ -176,6 +180,7 @@ private struct FrostSurface: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(ink)
                 .frame(minHeight: thaiLineHeight)
+                .accessibilityHidden(true)
             if let reveal {
                 Text(requiresAuthentication
                     ? L10n.text("⌘Y to reveal (Touch ID)", comment: "Keyboard and authentication hint for a masked secret")
@@ -191,7 +196,7 @@ private struct FrostSurface: View {
                                 RoundedRectangle(cornerRadius: 6).strokeBorder(ink, lineWidth: 1).allowsHitTesting(false)
                             }
                         }
-                    Text(verbatim: "⌘Y").font(.system(size: 11))
+                    Text(verbatim: "⌘Y").font(.system(size: 11)).accessibilityHidden(true)
                 }
             }
         }
@@ -277,6 +282,7 @@ private struct RevealPushButton: NSViewRepresentable {
 final class RevealHairline: NSView {
     static let duration: TimeInterval = 5
 
+    override func isAccessibilityElement() -> Bool { false }
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
     func show(until deadline: ContinuousClock.Instant, color: NSColor) {

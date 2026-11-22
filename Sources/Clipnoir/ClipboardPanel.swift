@@ -25,6 +25,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     private enum Notice {
         case pinLimit
         case confirmDelete(ItemID, deadline: CFTimeInterval)
+        case previewFailed, revealFailed, pasteFailed, changeFailed
 
         var message: String {
             switch self {
@@ -32,6 +33,14 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
                 L10n.text("Can’t pin: pinned items would exceed 1 GB.", comment: "Footer notice for the pinned history size limit")
             case .confirmDelete:
                 L10n.text("Press ⌥⌫ again to delete this pinned item.", comment: "Footer notice before deleting a pinned history item")
+            case .previewFailed:
+                L10n.text("Couldn’t load the preview.", comment: "History preview failure notice")
+            case .revealFailed:
+                L10n.text("Couldn’t reveal this item.", comment: "History reveal failure notice")
+            case .pasteFailed:
+                L10n.text("Couldn’t use this item.", comment: "History copy or paste failure notice")
+            case .changeFailed:
+                L10n.text("Couldn’t change this item.", comment: "History change failure notice")
             }
         }
     }
@@ -52,7 +61,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     private let header = CenteredLabel(labelWithString: "")
     private let visibilityLabel = CenteredLabel(labelWithString: "")
     private let previewRegion = NSView()
-    private let preview = NSView()
+    private let preview = HistoryPreviewContent()
     private let empty = NSTextField(wrappingLabelWithString: "")
     private let banner = PanelBaseView()
     private let shareStrip = NSView()
@@ -181,10 +190,18 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         root.addSubview(scroll)
         header.font = .systemFont(ofSize: 11); header.textColor = .secondaryLabelColor
         header.lineBreakMode = .byTruncatingTail
+        (header.cell as? CenteredLabelCell)?.spokenValue = { [weak self] in
+            guard let self, isVisible, let id = selected?.id, let entry = model.index.entry(for: id) else { return nil }
+            let time = L10n.current.accessibilityRelative(RelativeTime(entry.lastUsedAt))
+            return headerParts(entry, time: time).joined(separator: ", ")
+        }
         visibilityLabel.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
         visibilityLabel.alignment = .right; visibilityLabel.isHidden = true
         previewRegion.wantsLayer = true
         previewRegion.clipsToBounds = true
+        preview.setAccessibilityRole(.staticText)
+        preview.setAccessibilityLabel(L10n.text("Preview", comment: "History preview accessibility label"))
+        preview.spokenValue = { [weak self] in self?.previewAccessibilityValue() }
         previewRegion.addSubview(preview)
         root.addSubview(header); root.addSubview(visibilityLabel); root.addSubview(previewRegion)
         empty.alignment = .center; empty.textColor = .secondaryLabelColor
@@ -214,6 +231,8 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             shareStrip.addSubview(label)
         }
         root.addSubview(shareStrip)
+        let keycaps = FooterKeycapsView(frame: footer.bounds)
+        footer.addSubview(keycaps)
         for (key, actionLabel) in [
             ("↩", primaryHint),
             ("⌘↩", CenteredLabel(labelWithString: L10n.text("Copy", comment: "Copy key hint"))),
@@ -224,7 +243,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             let keyLabel = CenteredLabel(labelWithString: key)
             keyLabel.font = .systemFont(ofSize: 11, weight: .semibold); keyLabel.textColor = .labelColor
             actionLabel.font = .systemFont(ofSize: 11); actionLabel.textColor = .secondaryLabelColor
-            footer.addSubview(keyLabel)
+            keycaps.addSubview(keyLabel)
             footer.addSubview(actionLabel)
             footerHints.append((key: keyLabel, action: actionLabel))
         }
@@ -313,6 +332,9 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         if labelEdit != nil { endLabelEdit(focusSearch: true) }
         resultsDirty = true
         reload(preserve: true, forceFullReload: true)
+        AccessibilityAnnouncement.post(enabled
+            ? L10n.text("Share mode on", comment: "VoiceOver announcement when share mode is enabled")
+            : L10n.text("Share mode off", comment: "VoiceOver announcement when share mode is disabled"), in: self)
     }
     private func clearHistoryCaches() {
         cancelPaste()
@@ -336,6 +358,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         shareTurnOff.stringValue = shareShortcut.map { shortcut in
             L10n.text("\(shortcut.display) Turn off", comment: "Share mode toggle shortcut on the share strip")
         } ?? ""
+        shareTurnOff.isHidden = shareTurnOff.stringValue.isEmpty
     }
     func prepareOffscreen() { contentView?.layoutSubtreeIfNeeded(); displayIfNeeded() }
     func installFrameProbe() -> PanelFrameProbe {
@@ -393,6 +416,10 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         refreshVisibleTimes()
         let finished = CACurrentMediaTime()
         logger.info("panel_deferred_ms=\((finished - start) * 1000, privacy: .public) panel_clipboard_ms=\((checked - start) * 1000, privacy: .public) panel_preview_update_ms=\((updated - checked) * 1000, privacy: .public) panel_visible_times_ms=\((finished - updated) * 1000, privacy: .public)")
+        if NSWorkspace.shared.isVoiceOverEnabled, firstResponder === search.currentEditor() {
+            NSAccessibility.post(element: search, notification: .focusedUIElementChanged)
+        }
+        announceSelection()
     }
     private func refreshVisibleTimes() {
         let visible = table.rows(in: table.visibleRect)
@@ -426,6 +453,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         clearNotice()
         if labelEdit != nil { endLabelEdit(focusSearch: false) }
         cancelPreviewLoad()
+        makeFirstResponder(nil)
         super.orderOut(sender)
     }
     @objc private func openSettings() {
@@ -433,8 +461,12 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     }
     @objc private func filterChanged() {
         if labelEdit != nil { endLabelEdit(focusSearch: false) }
+        let previous = filter
         filter = TypeFilter(rawValue: segments.selectedSegment) ?? .all
         reload(preserve: false); makeFirstResponder(search)
+        if previous != filter, let name = segments.label(forSegment: filter.rawValue) {
+            AccessibilityAnnouncement.post(L10n.current.accessibilityFilter(name, results: items.count), in: self)
+        }
     }
     func controlTextDidChange(_ notification: Notification) {
         if notification.object as? NSSearchField === search { reload(preserve: false) }
@@ -547,7 +579,8 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         if opening { rowViews += 1 }
         guard let entry = rows[row] else {
-            let label = CenteredLabel(labelWithString: row == 0 ? L10n.text("Pinned", comment: "Pinned section") : L10n.text("History", comment: "History section"))
+            let label = CenteredLabel(labelWithString: sectionTitle(row))
+            (label.cell as? CenteredLabelCell)?.isAccessibilityHeading = true
             label.font = .systemFont(ofSize: 11, weight: .semibold); label.textColor = .secondaryLabelColor
             let view = NSView(frame: NSRect(x: 0, y: 0, width: tableView.bounds.width, height: 24))
             label.frame = view.bounds.insetBy(dx: 8, dy: 0)
@@ -558,8 +591,9 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         let identifier = NSUserInterfaceItemIdentifier("history-item")
         let cell = (tableView.makeView(withIdentifier: identifier, owner: self) as? HistoryRow) ?? HistoryRow()
         cell.identifier = identifier
+        let id = entry.id
+        cell.spokenLabel = { [weak self] in self?.rowAccessibilityLabel(at: row, expectedID: id) }
         cell.sourceIcon = appIcon(entry.sourceApp.bundleID)
-        cell.appIconView.setAccessibilityLabel(entry.sourceApp.name)
         cell.setLabel(entry.label)
         cell.timeLabel.stringValue = relative(entry.lastUsedAt)
         let mask = maskLabel(for: entry)
@@ -573,6 +607,35 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     }
     func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
         rows[row] == nil ? HistorySectionRow() : HistorySelectionRow()
+    }
+    private func sectionTitle(_ row: Int) -> String {
+        row == 0 ? L10n.text("Pinned", comment: "Pinned section") : L10n.text("History", comment: "History section")
+    }
+    private func rowAccessibilityLabel(at row: Int, expectedID: ItemID? = nil) -> String? {
+        guard isVisible, rows.indices.contains(row), let id = rows[row]?.id,
+              expectedID == nil || expectedID == id,
+              let entry = model.index.entry(for: id) else { return nil }
+        let l10n = L10n.current
+        let isRevealed = revealIsActive(for: id)
+        return RowAccessibilityText.label(for: entry, pinIndex: entry.isPinned ? row : nil, isRevealed: isRevealed,
+            shareMode: shareMode, relativeTime: l10n.accessibilityRelative(RelativeTime(entry.lastUsedAt)),
+            appName: entry.sourceApp.name ?? L10n.text("Unknown app", comment: "Missing source app name"),
+            content: rowAccessibilityContent(for: entry, revealed: isRevealed), kindName: l10n.accessibilityKind,
+            secretText: l10n.accessibilitySecret, pinText: l10n.accessibilityPin)
+    }
+    private func rowAccessibilityContent(for entry: IndexEntry, revealed: Bool) -> String {
+        switch entry.kind {
+        case .text:
+            if revealed { return preview.textView?.string ?? "" }
+            return model.index.accessibilityFirstLine(for: entry.id) ?? entry.preview
+        case .image:
+            return revealed ? preview.summary ?? "" : L10n.current.accessibilityImage(dimensions: entry.preview)
+        case .file:
+            return revealed ? preview.summary ?? "" : entry.preview
+        }
+    }
+    private func announceSelection() {
+        AccessibilityAnnouncement.post(rowAccessibilityLabel(at: table.selectedRow), in: self)
     }
     func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> (any NSPasteboardWriting)? {
         guard labelEdit == nil, !changingHistory, let entry = rows[row], entry.isPinned else { return nil }
@@ -722,6 +785,8 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         revealLoad = nil
     }
     private func clearRenderedPreview() {
+        preview.textView = nil
+        preview.summary = nil
         frostedPreview?.reset()
         frostedPreview?.removeFromSuperview()
         frostedPreview = nil
@@ -737,6 +802,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     }
     private func updatePreview() {
         let entry = selected
+        preview.setAccessibilityElement(entry != nil)
         if selectedID != entry?.id {
             cancelPaste()
             cancelPreviewLoad()
@@ -796,27 +862,43 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
                 while self.cacheOrder.count > 3 { self.cache.removeValue(forKey: self.cacheOrder.removeFirst()) }
                 self.updatePreview()
             } catch {
-                guard !Task.isCancelled else { return }
-                self?.previewLoad = nil
-                self?.logger.error("content error=\((error as? HistoryStoreError)?.caseName ?? "io", privacy: .public)")
+                guard !Task.isCancelled, let self else { return }
+                previewLoad = nil
+                logger.error("content error=\((error as? HistoryStoreError)?.caseName ?? "io", privacy: .public)")
+                if isVisible, selectedID == id { showNotice(.previewFailed) }
             }
         }
     }
     private func updateHeader(_ entry: IndexEntry) {
-        var parts = [entry.sourceApp.name ?? L10n.text("Unknown app", comment: "Missing source app name"), relative(entry.lastUsedAt)]
+        header.stringValue = headerParts(entry, time: relative(entry.lastUsedAt)).joined(separator: " · ")
+        let visible = revealed?.id == entry.id
+        visibilityLabel.isHidden = !visible
+        header.frame.size.width = visible ? 288 : 384
+    }
+    private func headerParts(_ entry: IndexEntry, time: String) -> [String] {
+        var parts = [entry.sourceApp.name ?? L10n.text("Unknown app", comment: "Missing source app name"), time]
         if entry.kind == .file, !entry.isSecret, !shareMode {
             if let count = fileCounts[entry.id], count > 1 {
                 parts.append(L10n.text("\(count) files", comment: "File count in preview header"))
             } else if let size = fileSizes[entry.id] { parts.append(formattedSize(size)) }
         } else { parts.append(formattedSize(Int64(entry.byteSize))) }
-        header.stringValue = parts.joined(separator: " · ")
-        let visible = revealed?.id == entry.id
-        visibilityLabel.isHidden = !visible
-        header.frame.size.width = visible ? 288 : 384
+        return parts
     }
     private func maskLabel(for entry: IndexEntry) -> String? {
         if entry.isSecret { return entry.secretMaskLabel }
         return shareMode ? "••••" : nil
+    }
+    private func revealIsActive(for id: ItemID) -> Bool {
+        guard selected?.id == id, let revealed, revealed.id == id else { return false }
+        return ContinuousClock.now < revealed.deadline
+    }
+    private func previewAccessibilityValue() -> String? {
+        guard isVisible, let id = selected?.id, let entry = model.index.entry(for: id) else { return nil }
+        if shareMode || (entry.isSecret && !revealIsActive(for: id)) {
+            return L10n.text("Hidden", comment: "VoiceOver value for a masked preview")
+        }
+        guard renderedID == id else { return nil }
+        return preview.textView?.string ?? preview.summary
     }
     private func makeFrost(mask: String, requiresAuthentication: Bool) -> FrostView {
         let frost = FrostView(style: .pane, maskLabel: mask, requiresAuthentication: requiresAuthentication,
@@ -904,6 +986,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             } catch {
                 guard !Task.isCancelled else { return }
                 logger.error("reveal error=\((error as? HistoryStoreError)?.caseName ?? "io", privacy: .public)")
+                if isVisible, selectedID == id { showNotice(.revealFailed) }
             }
         }
     }
@@ -934,6 +1017,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         updateHeader(entry)
         updateVisibilityCountdown()
         showVisibilityHairline(until: deadline)
+        AccessibilityAnnouncement.post(L10n.text("Revealed", comment: "VoiceOver announcement when a reveal or peek begins"), in: self)
         revealTimer = Task { [weak self] in
             for seconds in stride(from: 4, through: 0, by: -1) {
                 do { try await ContinuousClock().sleep(until: deadline - .seconds(seconds)) }
@@ -984,6 +1068,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         visibilityLabel.isHidden = true
         visibilityLabel.stringValue = ""
         clearRenderedPreview()
+        AccessibilityAnnouncement.post(L10n.text("Hidden again", comment: "VoiceOver announcement when a reveal or peek ends"), in: self)
     }
     private func render(_ entry: IndexEntry, _ content: [Representation]) {
         renderedID = entry.id; renderedSize = preview.bounds.size
@@ -1000,6 +1085,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
                 body.size.height -= 36
             }
             let view = NSTextView(frame: body)
+            view.setAccessibilityElement(false)
             view.isEditable = false; view.isSelectable = !entry.isSecret && !shareMode; view.drawsBackground = false; view.textContainerInset = .zero
             view.textContainer?.lineFragmentPadding = 0
             view.font = entry.isSecret ? .monospacedSystemFont(ofSize: 12, weight: .regular) : .systemFont(ofSize: 13)
@@ -1010,17 +1096,20 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             scroller.documentView = view; view.isVerticallyResizable = true
             view.textContainer?.widthTracksTextView = true
             preview.addSubview(scroller)
+            preview.textView = view
         case .image:
             let view = NSImageView(frame: preview.bounds.insetBy(dx: 0, dy: 28))
             view.imageScaling = .scaleProportionallyUpOrDown
             view.image = content.first { $0.type == "public.png" }.flatMap { NSImage(data: $0.data) }
             preview.addSubview(view)
             let dimensions = entry.isSecret ? content.first { $0.type == "public.png" }.map { CapturePolicy.pixelSize($0.data) } ?? "" : entry.preview
+            if !shareMode { preview.summary = L10n.current.accessibilityImage(dimensions: dimensions) }
             let caption = NSTextField(labelWithString: dimensions); caption.textColor = .secondaryLabelColor
             caption.alignment = .center; caption.frame = NSRect(x: 0, y: 0, width: preview.bounds.width, height: 24)
             preview.addSubview(caption)
         case .file:
             guard let rep = content.first(where: { $0.type == CapturePolicy.fileType }), let urls = try? PastePlan.fileURLs(rep.data) else { return }
+            if !shareMode { preview.summary = urls.map(\.lastPathComponent).joined(separator: ", ") }
             let size = urls.count == 1 ? urls.first.flatMap { FilePreview.fileSize($0) } : nil
             if !entry.isSecret, !shareMode {
                 fileCounts[entry.id] = urls.count
@@ -1070,6 +1159,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
                 guard !Task.isCancelled, isVisible, pasteRequest == request else { return }
                 NSSound.beep()
                 logger.error("paste error=\((error as? HistoryStoreError)?.caseName ?? "io", privacy: .public)")
+                showNotice(.pasteFailed)
             }
         }
     }
@@ -1080,10 +1170,15 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             let autoPaste = !flags.contains(.command) && trusted
             guard PasteEngine.use(plan, autoPaste: autoPaste, start: start, benchmark: pasteBenchmark,
                                   closePanel: { orderOut(nil) }) else {
-                NSSound.beep(); logger.error("paste error=writeFailed"); return
+                NSSound.beep(); logger.error("paste error=writeFailed")
+                showNotice(.pasteFailed)
+                return
             }
             Task { await model.markUsed(entry.id) }
-        } catch { NSSound.beep(); logger.error("paste error=invalidPlan") }
+        } catch {
+            NSSound.beep(); logger.error("paste error=invalidPlan")
+            showNotice(.pasteFailed)
+        }
     }
     private func showNotice(_ notice: Notice) {
         noticeTimer?.cancel()
@@ -1092,9 +1187,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         footerNotice.stringValue = message
         footer.isHidden = true
         footerNotice.isHidden = false
-        NSAccessibility.post(element: self, notification: .announcementRequested, userInfo: [
-            .announcement: message, .priority: NSAccessibilityPriorityLevel.medium.rawValue
-        ])
+        AccessibilityAnnouncement.post(message, in: self)
         noticeTimer = Task { [weak self] in
             try? await Task.sleep(for: .seconds(2))
             if !Task.isCancelled { self?.clearNotice() }
@@ -1129,6 +1222,8 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
                 NSSound.beep()
                 if error as? HistoryStoreError == .pinLimit, self.selectedID == id {
                     self.showNotice(.pinLimit)
+                } else {
+                    self.showNotice(.changeFailed)
                 }
             }
         }
@@ -1261,7 +1356,9 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             }
             if flags == .command, let n = [kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4, kVK_ANSI_5, kVK_ANSI_6, kVK_ANSI_7, kVK_ANSI_8, kVK_ANSI_9].firstIndex(of: key) {
                 if items.indices.contains(n), let row = rows.firstIndex(where: { $0?.id == items[n].id }) {
+                    let previous = table.selectedRow
                     table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
+                    if previous != row { announceSelection() }
                     useSelected(flags: [], start: CACurrentMediaTime())
                 }
                 return
@@ -1272,17 +1369,20 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
                     lastPointerScreenLocation = NSEvent.mouseLocation
                     let selectable = rows.indices.filter { rows[$0] != nil }
                     if !selectable.isEmpty {
-                        let current = selectable.firstIndex(of: table.selectedRow) ?? 0
+                        let previous = table.selectedRow
+                        let current = selectable.firstIndex(of: previous) ?? 0
                         let next = max(0, min(selectable.count - 1, current + (key == kVK_UpArrow ? -1 : 1)))
                         table.selectRowIndexes(IndexSet(integer: selectable[next]), byExtendingSelection: false)
                         table.scrollRowToVisible(selectable[next])
+                        if previous != selectable[next] { announceSelection() }
                     }
                     return
                 case kVK_Return, kVK_ANSI_KeypadEnter:
                     useSelected(flags: flags, start: CACurrentMediaTime()); return
                 case kVK_Tab where !flags.contains(.command):
-                    filter = flags.contains(.shift) ? filter.previous : filter.next
-                    segments.selectedSegment = filter.rawValue; reload(preserve: false); return
+                    segments.selectedSegment = (flags.contains(.shift) ? filter.previous : filter.next).rawValue
+                    filterChanged()
+                    return
                 case kVK_Escape where flags.isEmpty:
                     if search.stringValue.isEmpty { orderOut(nil) }
                     else { search.stringValue = ""; reload(preserve: false) }
@@ -1298,6 +1398,31 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             makeFirstResponder(search)
         }
         super.sendEvent(event)
+    }
+}
+
+@MainActor
+private final class FooterKeycapsView: NSView {
+    override func isAccessibilityElement() -> Bool { false }
+    override func accessibilityChildren() -> [Any]? { [] }
+    override func accessibilityHitTest(_ point: NSPoint) -> Any? { nil }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}
+
+@MainActor
+private final class HistoryPreviewContent: NSView {
+    var spokenValue: (() -> String?)?
+    weak var textView: NSTextView?
+    var summary: String?
+
+    override func accessibilityValue() -> Any? { spokenValue?() }
+    override func accessibilityChildren() -> [Any]? { [] }
+    override func accessibilityHitTest(_ point: NSPoint) -> Any? {
+        MainActor.assumeIsolated { () -> NSView? in isAccessibilityElement() ? self : nil }
+    }
+    override func didAddSubview(_ subview: NSView) {
+        super.didAddSubview(subview)
+        subview.setAccessibilityHidden(true)
     }
 }
 

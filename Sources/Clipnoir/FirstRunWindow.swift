@@ -57,6 +57,7 @@ final class FirstRunWindowController: NSObject, NSWindowDelegate {
         panel.becomesKeyOnlyIfNeeded = false
         panel.isFloatingPanel = false
         panel.onReturn = { [weak self] in self?.perform(.advance) }
+        panel.isRecordingShortcut = { shortcuts.recording != nil }
         let host = NSHostingView(rootView: FirstRunView(session: session, windowTitle: window.title, icon: NSApp.applicationIconImage,
             glyph: StatusMenu.glyph(opacity: 1), action: { [weak self] in self?.perform($0) }))
         host.sizingOptions = []
@@ -187,9 +188,7 @@ final class FirstRunWindowController: NSObject, NSWindowDelegate {
     }
 
     private func announce(_ message: String) {
-        NSAccessibility.post(element: window, notification: .announcementRequested, userInfo: [
-            .announcement: message, .priority: NSAccessibilityPriorityLevel.medium.rawValue
-        ])
+        AccessibilityAnnouncement.post(message, in: window)
     }
 
     func windowDidBecomeKey(_ notification: Notification) {
@@ -215,12 +214,14 @@ final class FirstRunWindowController: NSObject, NSWindowDelegate {
 }
 
 @MainActor
-private final class FirstRunPanel: NSPanel {
+private final class FirstRunPanel: NSPanel, WindowShortcutHandling {
     var onReturn: (() -> Void)?
+    var isRecordingShortcut: (() -> Bool)?
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { NSApp.isActive }
 
     override func sendEvent(_ event: NSEvent) {
+        if event.type == .keyDown, handleWindowShortcut(ShortcutBinding(event), isRepeat: event.isARepeat) { return }
         if event.type == .keyDown, ShortcutModifiers(event.modifierFlags).isEmpty,
            [kVK_Return, kVK_ANSI_KeypadEnter].contains(Int(event.keyCode)) {
             if !event.isARepeat { onReturn?() }
@@ -230,11 +231,15 @@ private final class FirstRunPanel: NSPanel {
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if event.keyCode == UInt16(kVK_ANSI_W), ShortcutModifiers(event.modifierFlags) == .command {
-            performClose(nil)
-            return true
-        }
+        if event.type == .keyDown, handleWindowShortcut(ShortcutBinding(event), isRepeat: event.isARepeat) { return true }
         return super.performKeyEquivalent(with: event)
+    }
+
+    func handleWindowShortcut(_ binding: ShortcutBinding, isRepeat: Bool) -> Bool {
+        guard binding.keyCode == UInt16(kVK_ANSI_W), binding.modifiers == .command,
+              isRecordingShortcut?() != true else { return false }
+        if !isRepeat { performClose(nil) }
+        return true
     }
 
     override func cancelOperation(_ sender: Any?) {}

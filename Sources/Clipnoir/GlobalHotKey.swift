@@ -22,6 +22,10 @@ extension ShortcutModifiers {
 }
 
 extension ShortcutBinding {
+    init(_ event: NSEvent) {
+        self.init(keyCode: event.keyCode, modifiers: ShortcutModifiers(event.modifierFlags))
+    }
+
     @MainActor var keycaps: [String] { modifiers.glyphs + [keyGlyph(layoutGlyph: translatedKey)] }
     @MainActor var display: String { keycaps.joined() }
 
@@ -66,6 +70,11 @@ extension ShortcutBinding {
         }
         item.keyEquivalentModifierMask = modifiers.eventFlags
     }
+}
+
+@MainActor
+protocol WindowShortcutHandling {
+    func handleWindowShortcut(_ binding: ShortcutBinding, isRepeat: Bool) -> Bool
 }
 
 @MainActor

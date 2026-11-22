@@ -626,3 +626,28 @@
 
 /* Version and build from the app bundle */
 "%@ (%@)" = "%@ (%@)";
+
+/* VoiceOver labels, values, and announcements */
+"Preview" = "พรีวิว";
+"Hidden" = "ซ่อนอยู่";
+"Revealed" = "แสดงแล้ว";
+"Hidden again" = "ซ่อนอีกครั้งแล้ว";
+"Share mode on" = "เปิดโหมดแชร์แล้ว";
+"Share mode off" = "ปิดโหมดแชร์แล้ว";
+"Pinned, ⌘%lld" = "ปักหมุด, ⌘%lld";
+"Image, %@" = "รูปภาพ, %@";
+"Clipnoir, share mode on, capture paused" = "Clipnoir เปิดโหมดแชร์อยู่ พักการบันทึกอยู่";
+"%@ shortcut" = "ปุ่มลัดสำหรับ %@";
+"None" = "ไม่มี";
+"Recording. Type a shortcut" = "กำลังบันทึกปุ่มลัด กดปุ่มลัดที่ต้องการ";
+"Expanded" = "ขยายอยู่";
+"Collapsed" = "ยุบอยู่";
+"Secret, image" = "ความลับ รูปภาพ";
+"Secret, files" = "ความลับ ไฟล์";
+"just now" = "เมื่อสักครู่";
+
+/* Panel error notices */
+"Couldn’t load the preview." = "โหลดพรีวิวไม่ได้";
+"Couldn’t reveal this item." = "แสดงรายการนี้ไม่ได้";
+"Couldn’t use this item." = "ใช้รายการนี้ไม่ได้";
+"Couldn’t change this item." = "เปลี่ยนรายการนี้ไม่ได้";

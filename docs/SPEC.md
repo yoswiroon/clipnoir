@@ -264,7 +264,7 @@ Implemented with Carbon `RegisterEventHotKey` and a home-made recorder control.
 
 ## 11. Settings (SwiftUI, 3 tabs)
 
-Native toolbar tabs; changes apply immediately (no Save); the window title follows the tab; the window is excluded from capture like every Clipnoir window (§7). Mock: `design/mocks/settings.html`.
+Native toolbar tabs, also switched with ⌘1 / ⌘2 / ⌘3 (§12 Accessibility); changes apply immediately (no Save); the window title follows the tab; the window is excluded from capture like every Clipnoir window (§7). Mock: `design/mocks/settings.html`.
 
 - **General:**
   - global shortcuts (§8);
@@ -296,7 +296,14 @@ Native toolbar tabs; changes apply immediately (no Save); the window title follo
   - **Shortcuts:** it always shows the shortcuts actually registered (for example the ⌥⇧⌘V fallback).
 - **Diagnostics:** "Copy diagnostics" gives versions, settings, counts, timings — **never clipboard content**. Logging uses `Logger` with private interpolation; content is never logged anywhere.
 - **Localization:** English UI + full Thai (`en.lproj`, `th.lproj` via SwiftPM resources).
-- **Accessibility:** full VoiceOver labels, fully keyboard-operable.
+- **Accessibility:** full VoiceOver labels, and fully keyboard-operable. Decided 2026-11-22:
+  - **Rows.** Each row is read as one element, in the same order as its visible text: the label if set, the content (first line, image or file name), the source app, the relative time, and then "pinned, ⌘N" for pins.
+  - **Secrets.** A frosted secret is read as "Secret, N characters" plus its label and metadata. Its content is spoken **only while it is revealed** (the 5 s after ⌘Y and Touch ID).
+  - **Share mode.** Every item is read as metadata only (kind, label, app, time), and **nothing is spoken from content**, even during a ⌘Y peek.
+  - **Decorations.** Decoy glyphs, the reveal hairline and decorative drawings are never exposed.
+  - **Announcements.** The search field keeps keyboard focus, so moving the selection announces the new row. The filter change (Tab) and footer notices are announced too.
+  - **Menu bar item.** It reads "Clipnoir" with its state (share mode on, capture paused).
+  - **Windows.** In Settings, **⌘1 / ⌘2 / ⌘3** switch to General, Privacy, and History & Data. ⌘W closes Settings and the first-run window. Every control is reachable with Tab when the system's keyboard navigation is on, and the shortcut recorders work from the keyboard.
 - **Install/uninstall:** `make install` copies to `/Applications`; `make uninstall` removes app, data folder, Keychain items and login item.
 
 ---

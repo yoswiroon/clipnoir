@@ -18,6 +18,8 @@ final class HistoryRow: NSTableCellView {
     private var maskLabel: String?
     private var selectionInk = false
     private var editingLabel = false
+    private weak var accessibilityEditor: NSTextField?
+    var spokenLabel: (() -> String?)?
     var sourceIcon: NSImage? {
         didSet {
             if oldValue !== sourceIcon { appIconView.image = sourceIcon }
@@ -26,6 +28,7 @@ final class HistoryRow: NSTableCellView {
     override init(frame: NSRect) {
         super.init(frame: frame)
         for view in [appIconView, content, timeLabel] {
+            view.setAccessibilityElement(false)
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
@@ -56,6 +59,14 @@ final class HistoryRow: NSTableCellView {
         ])
     }
     required init?(coder: NSCoder) { nil }
+    // NSTableView's AXCell reads this label even though the backing view itself is ignored.
+    override func accessibilityLabel() -> String? { spokenLabel?() }
+    override func isAccessibilityElement() -> Bool { false }
+    override func accessibilityChildren() -> [Any]? {
+        guard let accessibilityEditor else { return [] }
+        return NSAccessibility.unignoredChildren(from: [accessibilityEditor])
+    }
+
     func showContent(id: ItemID, value: String, query: String, mask: String?) {
         removeRevealHairline()
         representedID = id
@@ -124,6 +135,7 @@ final class HistoryRow: NSTableCellView {
     }
     override func prepareForReuse() {
         super.prepareForReuse()
+        spokenLabel = nil
         refrost()
         representedID = nil
     }
@@ -144,6 +156,7 @@ final class HistoryRow: NSTableCellView {
     }
     private func installLabel() -> CenteredLabel {
         let view = CenteredLabel(labelWithString: "")
+        view.setAccessibilityElement(false)
         view.font = .systemFont(ofSize: 12, weight: .semibold)
         view.lineBreakMode = .byTruncatingTail
         view.usesSingleLineMode = true
@@ -170,6 +183,7 @@ final class HistoryRow: NSTableCellView {
     }
     func showEditor(_ editor: NSTextField) {
         editingLabel = true
+        accessibilityEditor = editor
         rowLabel?.isHidden = true
         contentLabel.isHidden = true
         frost?.isHidden = true
@@ -185,6 +199,7 @@ final class HistoryRow: NSTableCellView {
     }
     func hideEditor(_ editor: NSTextField) {
         editingLabel = false
+        accessibilityEditor = nil
         editor.removeFromSuperview()
         rowLabel?.isHidden = false
         contentLabel.isHidden = maskLabel != nil
@@ -360,6 +375,23 @@ final class HistoryLabelEditor: NSTextField {
 
 @MainActor
 final class CenteredLabelCell: NSTextFieldCell {
+    var isAccessibilityHeading = false
+    var spokenValue: (() -> String?)?
+
+    // AppKit exposes the text field's cell in the accessibility tree.
+    @available(macOS, deprecated: 10.10)
+    override func accessibilityAttributeValue(_ attribute: NSAccessibility.Attribute) -> Any? {
+        if attribute == .value, let value = MainActor.assumeIsolated({ spokenValue?() }) { return value }
+        if MainActor.assumeIsolated({ isAccessibilityHeading }) {
+            switch attribute {
+            case .role: return NSAccessibility.Role.headingRole.rawValue
+            case .roleDescription: return NSAccessibility.Role.headingRole.description(with: nil)
+            default: break
+            }
+        }
+        return super.accessibilityAttributeValue(attribute)
+    }
+
     override func drawingRect(forBounds rect: NSRect) -> NSRect {
         var result = super.drawingRect(forBounds: rect)
         let height = min(result.height, super.cellSize(forBounds: rect).height)

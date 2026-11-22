@@ -158,6 +158,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func registerShortcuts() {
         shortcuts.perform = { [weak self] action, start in
             guard let self else { return }
+            // Carbon can intercept a custom global binding before its key event reaches the window.
+            if NSApp.isActive, let window = NSApp.keyWindow as? any WindowShortcutHandling,
+               let binding = shortcuts.active[action], window.handleWindowShortcut(binding, isRepeat: false) { return }
             switch action {
             case .openPanel: Task { _ = await showPanel(start: start, fromHotkey: true) }
             case .shareMode: statusMenu?.toggleShareMode(source: .hotkey)

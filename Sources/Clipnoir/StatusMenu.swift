@@ -98,20 +98,23 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     }
 
     private func updateIcon() {
-        let state = MenuBarState.resolve(shareMode: shareMode, paused: watcher?.state.paused == true)
-        let label: String
+        let paused = watcher?.state.paused == true
+        let state = MenuBarState.resolve(shareMode: shareMode, paused: paused)
         switch state {
-        case .normal:
-            button.image = normalImage
-            label = L10n.text("Clipnoir", comment: "Status item accessibility label")
-        case .paused:
-            button.image = pausedImage
-            label = L10n.text("Clipnoir, capture paused", comment: "Paused status item accessibility label")
-        case .share:
-            button.image = shareImage
-            label = L10n.text("Clipnoir, share mode on", comment: "Share mode status item accessibility label")
+        case .normal: button.image = normalImage
+        case .paused: button.image = pausedImage
+        case .share: button.image = shareImage
         }
-        button.setAccessibilityLabel(label)
+        let label = switch (shareMode, paused) {
+        case (true, true): L10n.text("Clipnoir, share mode on, capture paused", comment: "Status item accessibility label when both states are active")
+        case (true, false): L10n.text("Clipnoir, share mode on", comment: "Share mode status item accessibility label")
+        case (false, true): L10n.text("Clipnoir, capture paused", comment: "Paused status item accessibility label")
+        case (false, false): L10n.text("Clipnoir", comment: "Status item accessibility label")
+        }
+        if button.accessibilityLabel() != label {
+            button.setAccessibilityLabel(label)
+            NSAccessibility.post(element: button, notification: .titleChanged)
+        }
     }
 
     @objc private func clicked() {

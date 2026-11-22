@@ -1,5 +1,6 @@
 import AppKit
 import Carbon
+import ClipnoirCore
 import OSLog
 
 enum HistoryAlertChoice {
@@ -89,7 +90,8 @@ final class HistoryAlertPanel: NSPanel {
         super.init(contentRect: rect, styleMask: attached ? .borderless : [.borderless, .nonactivatingPanel],
                    backing: .buffered, defer: false)
         self.title = L10n.text("Clipnoir", comment: "Title of history alert windows")
-        setAccessibilitySubrole(.dialog)
+        if attached { setAccessibilityRole(.sheet) }
+        else { setAccessibilitySubrole(.dialog) }
         level = .modalPanel
         isOpaque = false
         backgroundColor = .clear
@@ -104,16 +106,18 @@ final class HistoryAlertPanel: NSPanel {
         let iconRect = NSRect(x: (width - iconSize) / 2, y: height - padding - iconSize, width: iconSize, height: iconSize)
         let appIcon = NSImageView(image: NSApp.applicationIconImage)
         appIcon.imageScaling = .scaleProportionallyUpOrDown
-        appIcon.setAccessibilityLabel(L10n.text("Clipnoir", comment: "App icon in history alerts"))
+        appIcon.setAccessibilityElement(false)
         if caution {
             let triangle = NSImageView(image: NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
                 ?? NSImage())
             triangle.contentTintColor = .labelColor
+            triangle.setAccessibilityElement(false)
             triangle.frame = iconRect
             surface.addSubview(triangle)
             appIcon.frame = NSRect(x: iconRect.maxX - 20, y: iconRect.minY - 4, width: 24, height: 24)
         } else { appIcon.frame = iconRect }
         heading.frame.origin = NSPoint(x: padding, y: iconRect.minY - 16 - heading.frame.height)
+        heading.setAccessibilityRole(.headingRole)
         body.frame.origin = NSPoint(x: padding, y: heading.frame.minY - 8 - body.frame.height)
         for view in [appIcon, heading, body] { surface.addSubview(view) }
         contentView = surface
@@ -176,10 +180,11 @@ final class HistoryAlertPanel: NSPanel {
 
     override func sendEvent(_ event: NSEvent) {
         if event.type == .keyDown {
-            switch Int(event.keyCode) {
-            case kVK_Return, kVK_ANSI_KeypadEnter: finish(defaultChoice); return
-            case kVK_Escape: finish(.cancel); return
-            case kVK_Tab: moveFocus(backward: event.modifierFlags.contains(.shift)); return
+            let modifiers = ShortcutModifiers(event.modifierFlags)
+            switch (modifiers, Int(event.keyCode)) {
+            case ([], kVK_Return), ([], kVK_ANSI_KeypadEnter): finish(defaultChoice); return
+            case ([], kVK_Escape): finish(.cancel); return
+            case ([], kVK_Tab), (.shift, kVK_Tab): moveFocus(backward: modifiers == .shift); return
             default: break
             }
         }

@@ -53,10 +53,10 @@ final class ShortcutSettings {
     private var launchWarnings: [ShortcutAction: Warning] = [:]
     private var recorderWarnings: [ShortcutAction: Warning] = [:]
     private(set) var recording: ShortcutAction?
-    @ObservationIgnored private var frames: [ShortcutAction: CGRect] = [:]
-    var recordingFrame: CGRect { recording.flatMap { frames[$0] } ?? .null }
     @ObservationIgnored var changed: (() -> Void)?
     @ObservationIgnored var perform: ((ShortcutAction, CFTimeInterval) -> Void)?
+    @ObservationIgnored var announceRecording: (() -> Void)?
+    @ObservationIgnored var announceWarning: ((String) -> Void)?
     private var hotKeys: (any ShortcutRegistrar)?
     private let logger = Logger(subsystem: "io.github.yoswiroon.clipnoir", category: "shortcuts")
 
@@ -108,12 +108,17 @@ final class ShortcutSettings {
 
     func stop() { hotKeys?.invalidate(); hotKeys = nil }
 
+    static var recordingPrompt: String {
+        L10n.text("Recording. Type a shortcut", comment: "VoiceOver recorder value and announcement when recording starts")
+    }
+
     func beginRecording(_ action: ShortcutAction) {
+        guard recording != action else { return }
         recorderWarnings.removeAll()
         recording = action
+        announceRecording?()
     }
     func cancelRecording() { recording = nil }
-    func setFrame(_ frame: CGRect, for action: ShortcutAction) { frames[action] = frame }
 
     @discardableResult
     func record(_ event: NSEvent) -> Bool {
@@ -140,6 +145,7 @@ final class ShortcutSettings {
         if let binding {
             if let rejection = attempt(binding, for: action, system: systemShortcuts()) {
                 recorderWarnings[action] = rejection
+                announceWarning?(rejection.message)
                 return
             }
             overrides[action] = .custom(binding)

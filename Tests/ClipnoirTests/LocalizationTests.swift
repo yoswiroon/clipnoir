@@ -81,6 +81,51 @@ func localizationFormatsKeepTheirArgumentTypes(language: L10n.Language) throws {
     #expect(PanelDevOptions.parse(["--show-panel"])?.language == nil)
 }
 
+@Test func accessibilityCountsUseBothLocalizations() {
+    let english = L10n(.english), thai = L10n(.thai)
+    #expect(english.accessibilitySecret(.text(characters: 1)) == "Secret, 1 character")
+    #expect(english.accessibilitySecret(.text(characters: 2)) == "Secret, 2 characters")
+    #expect(thai.accessibilitySecret(.text(characters: 2)) == "ความลับ 2 ตัว")
+    #expect(english.accessibilitySecret(.image) == "Secret, image")
+    #expect(thai.accessibilitySecret(.image) == "ความลับ รูปภาพ")
+    #expect(english.accessibilitySecret(.files(count: 1)) == "Secret, 1 file")
+    #expect(english.accessibilitySecret(.files(count: 2)) == "Secret, 2 files")
+    #expect(thai.accessibilitySecret(.files(count: 2)) == "ความลับ 2 ไฟล์")
+    #expect(english.accessibilitySecret(.files(count: nil)) == "Secret, files")
+    #expect(thai.accessibilitySecret(.files(count: nil)) == "ความลับ ไฟล์")
+    #expect(english.accessibilityFilter("Files", results: 1) == "Files, 1 result")
+    #expect(english.accessibilityFilter("Files", results: 0) == "Files, 0 results")
+    #expect(thai.accessibilityFilter("ไฟล์", results: 2) == "ไฟล์ พบ 2 รายการ")
+    #expect(english.accessibilityPin(9) == "Pinned, ⌘9")
+    #expect(english.accessibilityPin(10) == "Pinned")
+    #expect(thai.accessibilityPin(1) == "ปักหมุด, ⌘1")
+}
+
+@Test func accessibilityRelativeTimeUsesFullWordsAndDates() {
+    let english = L10n(.english), thai = L10n(.thai)
+    let fixtures: [(RelativeTime, String, String)] = [
+        (.now, "just now", "เมื่อสักครู่"),
+        (.minutes(1), "1 minute ago", "1 นาทีที่แล้ว"),
+        (.minutes(19), "19 minutes ago", "19 นาทีที่แล้ว"),
+        (.hours(1), "1 hour ago", "1 ชั่วโมงที่แล้ว"),
+        (.hours(3), "3 hours ago", "3 ชั่วโมงที่แล้ว"),
+        (.days(1), "1 day ago", "1 วันที่แล้ว"),
+        (.days(2), "2 days ago", "2 วันที่แล้ว")
+    ]
+    for (time, en, th) in fixtures {
+        #expect(english.accessibilityRelative(time) == en)
+        #expect(thai.accessibilityRelative(time) == th)
+    }
+    let date = Date(timeIntervalSince1970: 1_800_000_000)
+    for l10n in [english, thai] {
+        let spoken = l10n.accessibilityRelative(.date(date))
+        #expect(spoken == date.formatted(Date.FormatStyle(date: .complete, time: .omitted, locale: l10n.locale)))
+        #expect(spoken != l10n.relative(.date(date)))
+    }
+    #expect(english.relative(.minutes(19)) == "19 min")
+    #expect(thai.relative(.hours(3)) == "3 ชม.")
+}
+
 private struct Catalog {
     struct Plural {
         let format: String

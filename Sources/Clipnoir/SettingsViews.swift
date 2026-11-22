@@ -1,4 +1,5 @@
 import AppKit
+import Carbon
 import ClipnoirCore
 import SwiftUI
 
@@ -45,7 +46,6 @@ struct SettingsBody: View {
                 session.onBodyHeight?(tab, height)
             }
         }
-        .coordinateSpace(name: "SettingsBody")
         .scrollBounceBehavior(.basedOnSize)
         .frame(width: 592)
         .frame(maxHeight: session.bodyLimit)
@@ -128,10 +128,10 @@ struct SettingsBody: View {
                 rule
                 row(ShortcutAction.shareMode.title) {
                     let unavailable = session.shortcuts.unavailableLabel(for: .shareMode)
+                    let shortcut = session.shortcuts.saved(.shareMode)?.display ?? Self.notSet
                     HStack(spacing: 8) {
-                        Text(session.shortcuts.saved(.shareMode)?.display ?? Self.notSet)
-                            .accessibilityHidden(unavailable != nil)
-                        if let unavailable { SettingsWarningIcon().accessibilityLabel(unavailable) }
+                        Text(shortcut).accessibilityLabel(unavailable ?? shortcut)
+                        if unavailable != nil { SettingsWarningIcon().accessibilityHidden(true) }
                     }
                     .frame(minHeight: 24)
                 }
@@ -256,7 +256,9 @@ struct SettingsBody: View {
                 .frame(minHeight: 24)
             }
             .buttonStyle(.plain)
-            .accessibilityAddTraits(detectsExpanded ? .isSelected : [])
+            .accessibilityValue(detectsExpanded
+                ? L10n.text("Expanded", comment: "VoiceOver value for an open disclosure")
+                : L10n.text("Collapsed", comment: "VoiceOver value for a closed disclosure"))
             if detectsExpanded {
                 VStack(alignment: .leading, spacing: 8) {
                     noteText(L10n.text("API keys and tokens for OpenAI, Anthropic, GitHub and AWS; JWTs and PEM private keys.", comment: "Supported token and key patterns"))
@@ -346,9 +348,7 @@ struct SettingsBody: View {
         return HStack(alignment: .top, spacing: 16) {
             Text(action.title).frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
             VStack(alignment: .leading, spacing: 4) {
-                Button {
-                    shortcuts.beginRecording(action)
-                } label: {
+                ZStack {
                     ZStack(alignment: .trailing) {
                         Group {
                             if recording {
@@ -374,15 +374,10 @@ struct SettingsBody: View {
                                 .padding(-4).allowsHitTesting(false)
                         }
                     }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(action.title)
-                .accessibilityValue(recording
-                    ? L10n.text("Type a shortcut…", comment: "Shortcut recording prompt")
-                    : value?.display ?? Self.notSet)
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("SettingsBody")) } action: { frame in
-                    shortcuts.setFrame(frame, for: action)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                    SettingsShortcutRecorder(shortcuts: shortcuts, shortcut: action, recording: recording)
+                        .frame(width: 192, height: 32)
                 }
                 if let conflict { warning(conflict) }
             }
@@ -451,6 +446,102 @@ struct SettingsBody: View {
         .foregroundStyle(palette.ink)
     }
     private var rule: some View { Rectangle().fill(palette.line).frame(height: 1).accessibilityHidden(true) }
+}
+
+private struct SettingsShortcutRecorder: NSViewRepresentable {
+    let shortcuts: ShortcutSettings
+    let shortcut: ShortcutAction
+    let recording: Bool
+    @Environment(\.isEnabled) private var enabled
+
+    func makeNSView(context: Context) -> ShortcutRecorderButton {
+        ShortcutRecorderButton(shortcuts: shortcuts, shortcut: shortcut)
+    }
+
+    func updateNSView(_ button: ShortcutRecorderButton, context: Context) {
+        button.isEnabled = enabled
+        button.focusRingType = recording ? .none : .exterior
+    }
+}
+
+@MainActor
+final class ShortcutRecorderButton: NSButton {
+    private let shortcuts: ShortcutSettings
+    private let shortcut: ShortcutAction
+
+    override class var cellClass: AnyClass? {
+        get { ShortcutRecorderCell.self }
+        set {}
+    }
+
+    init(shortcuts: ShortcutSettings, shortcut: ShortcutAction) {
+        self.shortcuts = shortcuts
+        self.shortcut = shortcut
+        super.init(frame: .zero)
+        title = ""
+        isBordered = false
+        focusRingType = .exterior
+        target = self
+        action = #selector(startRecording)
+        setAccessibilityLabel(L10n.text("\(shortcut.title) shortcut", comment: "VoiceOver label for a shortcut recorder"))
+    }
+
+    required init?(coder: NSCoder) { nil }
+    override var acceptsFirstResponder: Bool { isEnabled }
+    override var focusRingMaskBounds: NSRect { bounds }
+
+    override func drawFocusRingMask() {
+        NSBezierPath(roundedRect: bounds, xRadius: 6, yRadius: 6).fill()
+    }
+
+    override func accessibilityValue() -> Any? {
+        if shortcuts.recording == shortcut { return ShortcutSettings.recordingPrompt }
+        let binding = shortcuts.active[shortcut] ?? shortcuts.saved(shortcut)
+        return binding?.display ?? L10n.text("None", comment: "VoiceOver value for an unset shortcut")
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        guard isEnabled else { return false }
+        startRecording()
+        return true
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if ShortcutModifiers(event.modifierFlags).isEmpty,
+           [kVK_Space, kVK_Return, kVK_ANSI_KeypadEnter].contains(Int(event.keyCode)) {
+            if !event.isARepeat { startRecording() }
+            return
+        }
+        super.keyDown(with: event)
+    }
+
+    override func resignFirstResponder() -> Bool {
+        guard super.resignFirstResponder() else { return false }
+        if shortcuts.recording == shortcut { shortcuts.cancelRecording() }
+        return true
+    }
+
+    @objc private func startRecording() {
+        guard isEnabled else { return }
+        if let window, window.firstResponder !== self { window.makeFirstResponder(self) }
+        shortcuts.beginRecording(shortcut)
+    }
+}
+
+@MainActor
+private final class ShortcutRecorderCell: NSButtonCell {
+    // A standalone NSButton exposes its cell to AppKit's AX client. Forward the
+    // recorder's label and live value through that cell's attribute interface.
+    @available(macOS, deprecated: 10.10)
+    override func accessibilityAttributeValue(_ attribute: NSAccessibility.Attribute) -> Any? {
+        if attribute == .description || attribute == .value {
+            return MainActor.assumeIsolated { () -> String? in
+                guard let button = controlView as? ShortcutRecorderButton else { return nil }
+                return attribute == .description ? button.accessibilityLabel() : button.accessibilityValue() as? String
+            }
+        }
+        return super.accessibilityAttributeValue(attribute)
+    }
 }
 
 struct SettingsKeycaps: View {

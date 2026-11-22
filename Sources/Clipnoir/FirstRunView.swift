@@ -121,6 +121,7 @@ struct FirstRunView: View {
         .padding(.horizontal, 24)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L10n.text("Find the Clipnoir icon in the menu bar.", comment: "VoiceOver description of the first-run menu bar illustration"))
+        .accessibilityAddTraits(.isStaticText)
     }
 
     private func accessibilityStep(_ permission: FirstRunFlow.Permission) -> some View {
@@ -237,6 +238,9 @@ struct FirstRunView: View {
         .frame(maxWidth: .infinity, minHeight: bordered ? 40 : 24)
         .overlay(alignment: .top) { if bordered { rule } }
         .overlay(alignment: .bottom) { if bordered { rule } }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(message)
+        .accessibilityAddTraits(.isStaticText)
     }
 
     private var footer: some View {

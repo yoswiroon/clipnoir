@@ -197,6 +197,13 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
         super.init()
         window.delegate = self
         session.window = window
+        session.shortcuts.announceRecording = { [weak window] in
+            guard let window else { return }
+            AccessibilityAnnouncement.post(ShortcutSettings.recordingPrompt, in: window)
+        }
+        session.shortcuts.announceWarning = { [weak window] message in
+            if let window { AccessibilityAnnouncement.post(message, in: window) }
+        }
         session.onTabChanged = { [weak self] in self?.updateTab() }
         session.onBodyHeight = { [weak self] tab, height in self?.updateBodyHeight(height, for: tab) }
         let host = NSHostingView(rootView: SettingsBody(session: session))
@@ -210,7 +217,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
         toolbar.centeredItemIdentifiers = Set(tabItems)
         window.toolbarStyle = .preference
         window.toolbar = toolbar
-        toolbar.selectedItemIdentifier = NSToolbarItem.Identifier(session.tab.rawValue)
+        updateToolbarSelection()
         window.title = session.tab.title
     }
 
@@ -270,10 +277,22 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
     }
 
     private func updateTab() {
-        window.toolbar?.selectedItemIdentifier = NSToolbarItem.Identifier(session.tab.rawValue)
+        updateToolbarSelection()
         window.title = session.tab.title
         updateHeight()
         if session.tab == .history { Task { await session.refreshStorage() } }
+    }
+
+    private func updateToolbarSelection() {
+        guard let toolbar = window.toolbar else { return }
+        let selection = NSToolbarItem.Identifier(session.tab.rawValue)
+        toolbar.selectedItemIdentifier = selection
+        for item in toolbar.items {
+            guard let button = item.view as? NSButton else { continue }
+            let selected = item.itemIdentifier == selection
+            button.setAccessibilityValue(NSNumber(value: selected))
+            button.contentTintColor = selected ? .controlAccentColor : nil
+        }
     }
 
     private func updateBodyHeight(_ height: CGFloat, for tab: SettingsTab) {
@@ -303,24 +322,37 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
         let item = NSToolbarItem(itemIdentifier: identifier)
         item.label = tab.title
         item.paletteLabel = tab.title
-        item.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: tab.title)
+        let button = NSButton()
+        button.identifier = NSUserInterfaceItemIdentifier(identifier.rawValue)
+        button.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: nil)
+        button.imagePosition = .imageOnly
+        button.isBordered = false
+        button.setAccessibilityRole(.radioButton)
+        button.setAccessibilityLabel(tab.title)
+        item.view = button
         item.target = self
         item.action = #selector(selectTab(_:))
+        let menuItem = NSMenuItem(title: tab.title, action: item.action, keyEquivalent: "")
+        menuItem.target = self
+        menuItem.representedObject = tab.rawValue
+        item.menuFormRepresentation = menuItem
         return item
     }
 
-    @objc private func selectTab(_ item: NSToolbarItem) {
-        guard window.attachedSheet == nil, !session.showingSheet,
-              let tab = SettingsTab(rawValue: item.itemIdentifier.rawValue) else {
-            window.toolbar?.selectedItemIdentifier = NSToolbarItem.Identifier(session.tab.rawValue)
+    @objc private func selectTab(_ sender: Any) {
+        guard window.attachedSheet == nil, !session.showingSheet else {
+            updateToolbarSelection()
             return
         }
-        session.tab = tab
+        let identifier = (sender as? NSButton)?.identifier?.rawValue
+            ?? (sender as? NSToolbarItem)?.itemIdentifier.rawValue
+            ?? (sender as? NSMenuItem)?.representedObject as? String
+        if let identifier, let tab = SettingsTab(rawValue: identifier) { session.tab = tab }
     }
 }
 
 @MainActor
-private final class SettingsPanel: NSPanel {
+private final class SettingsPanel: NSPanel, WindowShortcutHandling {
     private let session: SettingsSession
     init(session: SettingsSession) {
         self.session = session
@@ -342,16 +374,31 @@ private final class SettingsPanel: NSPanel {
     }
     override func sendEvent(_ event: NSEvent) {
         if session.shortcuts.record(event) { return }
-        if session.shortcuts.recording != nil, [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains(event.type) {
-            if let host = contentView {
-                let point = host.convert(event.locationInWindow, from: nil)
-                let coordinate = CGPoint(x: point.x, y: host.isFlipped ? point.y : host.bounds.height - point.y)
-                if !session.shortcuts.recordingFrame.contains(coordinate) { session.shortcuts.cancelRecording() }
-            }
+        if event.type == .keyDown, handleWindowShortcut(ShortcutBinding(event), isRepeat: event.isARepeat) { return }
+        if session.shortcuts.recording != nil, [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains(event.type),
+           let recorder = firstResponder as? ShortcutRecorderButton,
+           !recorder.bounds.contains(recorder.convert(event.locationInWindow, from: nil)) {
+            session.shortcuts.cancelRecording()
         }
         super.sendEvent(event)
     }
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        session.shortcuts.record(event) || super.performKeyEquivalent(with: event)
+        if session.shortcuts.record(event) { return true }
+        if event.type == .keyDown, handleWindowShortcut(ShortcutBinding(event), isRepeat: event.isARepeat) { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+
+    func handleWindowShortcut(_ binding: ShortcutBinding, isRepeat: Bool) -> Bool {
+        guard binding.modifiers == .command, session.shortcuts.recording == nil,
+              attachedSheet == nil, !session.showingSheet else { return false }
+        switch Int(binding.keyCode) {
+        case kVK_ANSI_1: session.tab = .general
+        case kVK_ANSI_2: session.tab = .privacy
+        case kVK_ANSI_3: session.tab = .history
+        case kVK_ANSI_W:
+            if !isRepeat { performClose(nil) }
+        default: return false
+        }
+        return true
     }
 }

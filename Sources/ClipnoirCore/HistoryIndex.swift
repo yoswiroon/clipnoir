@@ -24,10 +24,14 @@ public struct HistoryIndex: Sendable {
         var entry: IndexEntry
         let searchKey: [UInt8]
         let metadataOffset: Int
+        let firstLine: String?
 
         init(_ entry: IndexEntry) {
             let metadata = [entry.label, entry.sourceApp.name].compactMap { $0 }.map(HistoryIndex.fold).joined(separator: "\0")
             let content = entry.isSecret ? "" : HistoryIndex.fold(entry.preview) + "\0" + HistoryIndex.fold(entry.searchText) + "\0"
+            // The stored display preview folds line breaks into spaces. Keep the first line of multiline text for VoiceOver.
+            firstLine = !entry.isSecret && entry.kind == .text && entry.searchText.contains(where: \.isNewline)
+                ? RowAccessibilityText.firstLine(entry.searchText) : nil
             metadataOffset = content.utf8.count
             searchKey = Array((content + metadata).utf8)
             var compactEntry = entry
@@ -83,6 +87,7 @@ public struct HistoryIndex: Sendable {
         }
     }
     public func entry(for id: ItemID) -> IndexEntry? { entries[id]?.entry }
+    public func accessibilityFirstLine(for id: ItemID) -> String? { entries[id]?.firstLine }
     public var count: Int { entries.count }
     public var nextSecretExpiry: Date? {
         entries.values.lazy.map(\.entry).filter { $0.isSecret && !$0.isPinned }.compactMap(\.expiresAt).min()

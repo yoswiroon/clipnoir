@@ -47,6 +47,39 @@ struct L10n: Sendable {
         resolve("Share mode · previews hidden · \(secretCount) secrets", comment: "Share strip and the total number of secrets")
     }
 
+    func accessibilityKind(_ kind: ClipKind) -> String {
+        switch kind {
+        case .text: resolve("Text", comment: "Text row kind")
+        case .image: resolve("Image", comment: "Image row kind")
+        case .file: resolve("File", comment: "File row kind")
+        }
+    }
+
+    func accessibilitySecret(_ mask: RowAccessibilityText.SecretMask) -> String {
+        switch mask {
+        case .text(let characters): resolve("Secret, \(characters) characters", comment: "VoiceOver description of a masked text row")
+        case .image: resolve("Secret, image", comment: "VoiceOver description of a masked image row")
+        case .files(let count?): resolve("Secret, \(count) files", comment: "VoiceOver description of a masked file row with a known file count")
+        case .files(nil): resolve("Secret, files", comment: "VoiceOver description of a masked file row with an unknown file count")
+        }
+    }
+
+    func accessibilityPin(_ index: Int?) -> String {
+        if let index, (1...9).contains(index) {
+            return resolve("Pinned, ⌘\(index)", comment: "VoiceOver description of a pin and its shortcut")
+        }
+        return resolve("Pinned", comment: "VoiceOver description of a pin without a shortcut")
+    }
+
+    func accessibilityImage(dimensions: String) -> String {
+        if dimensions.isEmpty { return accessibilityKind(.image) }
+        return resolve("Image, \(dimensions)", comment: "VoiceOver image kind and pixel dimensions")
+    }
+
+    func accessibilityFilter(_ name: String, results: Int) -> String {
+        resolve("\(name), \(results) results", comment: "VoiceOver history filter and result count")
+    }
+
     func mask(for entry: IndexEntry) -> String {
         switch entry.kind {
         case .text:
@@ -69,6 +102,16 @@ struct L10n: Sendable {
         case .hours(let n): resolve("\(n) h", comment: "Hours ago")
         case .days(let n): resolve("\(n) d", comment: "Days ago")
         case .date(let date): date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale))
+        }
+    }
+
+    func accessibilityRelative(_ time: RelativeTime) -> String {
+        switch time {
+        case .now: resolve("just now", comment: "VoiceOver time for an item less than one minute old")
+        case .minutes(let n): resolve("\(n) minutes ago", comment: "VoiceOver relative time in minutes")
+        case .hours(let n): resolve("\(n) hours ago", comment: "VoiceOver relative time in hours")
+        case .days(let n): resolve("\(n) days ago", comment: "VoiceOver relative time in days")
+        case .date(let date): date.formatted(Date.FormatStyle(date: .complete, time: .omitted, locale: locale))
         }
     }
 
