@@ -12,9 +12,9 @@ struct AppVersion {
     }
     var display: String {
         guard !version.isEmpty, !build.isEmpty else {
-            return String(localized: "Unavailable", comment: "Version value when running an unbundled build")
+            return L10n.text("Unavailable", comment: "Version value when running an unbundled build")
         }
-        return String(localized: "\(version) (\(build))", comment: "Version and build from the app bundle")
+        return L10n.text("\(version) (\(build))", comment: "Version and build from the app bundle")
     }
 }
 

@@ -46,18 +46,18 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         self.openSettings = openSettings
         super.init()
         menu.delegate = self; menu.autoenablesItems = false
-        _ = add(String(localized: "Open Clipnoir", comment: "Open history menu item"), #selector(open))
-        share = add(String(localized: "Share Mode", comment: "Toggle share mode menu item"), #selector(toggleShareFromMenu(_:)))
+        _ = add(L10n.text("Open Clipnoir", comment: "Open history menu item"), #selector(open))
+        share = add(L10n.text("Share Mode", comment: "Toggle share mode menu item"), #selector(toggleShareFromMenu(_:)))
         share.state = shareMode ? .on : .off
         menu.addItem(.separator())
-        pause = add(String(localized: "Pause Capture", comment: "Toggle capture menu item"), #selector(togglePause))
-        ignore = add(String(localized: "Ignore Next Copy", comment: "Skip one clipboard change menu item"), #selector(ignoreNext))
-        clear = add(String(localized: "Clear History…", comment: "Ask to remove unpinned history menu item"), #selector(clearHistory))
+        pause = add(L10n.text("Pause Capture", comment: "Toggle capture menu item"), #selector(togglePause))
+        ignore = add(L10n.text("Ignore Next Copy", comment: "Skip one clipboard change menu item"), #selector(ignoreNext))
+        clear = add(L10n.text("Clear History…", comment: "Ask to remove unpinned history menu item"), #selector(clearHistory))
         menu.addItem(.separator())
-        _ = add(String(localized: "Settings…", comment: "Open the Settings window"), #selector(settings), key: ",")
-        failure = add(String(localized: "History Unavailable…", comment: "Reopen history failure alert"), #selector(showHistoryFailure))
+        _ = add(L10n.text("Settings…", comment: "Open the Settings window"), #selector(settings), key: ",")
+        failure = add(L10n.text("History Unavailable…", comment: "Reopen history failure alert"), #selector(showHistoryFailure))
         menu.addItem(.separator())
-        _ = add(String(localized: "Quit Clipnoir", comment: "Quit menu item"), #selector(quit), key: "q")
+        _ = add(L10n.text("menu.quit", comment: "Quit menu item"), #selector(quit), key: "q")
         button.target = self; button.action = #selector(clicked)
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         watcher?.onChange = { [weak self] in self?.updateIcon() }
@@ -103,13 +103,13 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         switch state {
         case .normal:
             button.image = normalImage
-            label = String(localized: "Clipnoir", comment: "Status item accessibility label")
+            label = L10n.text("Clipnoir", comment: "Status item accessibility label")
         case .paused:
             button.image = pausedImage
-            label = String(localized: "Clipnoir, capture paused", comment: "Paused status item accessibility label")
+            label = L10n.text("Clipnoir, capture paused", comment: "Paused status item accessibility label")
         case .share:
             button.image = shareImage
-            label = String(localized: "Clipnoir, share mode on", comment: "Share mode status item accessibility label")
+            label = L10n.text("Clipnoir, share mode on", comment: "Share mode status item accessibility label")
         }
         button.setAccessibilityLabel(label)
     }

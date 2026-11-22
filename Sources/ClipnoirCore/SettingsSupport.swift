@@ -61,13 +61,13 @@ public struct ShortcutBinding: Codable, Sendable, Hashable {
     public func keyGlyph(layoutGlyph: String? = nil) -> String {
         if let index = Self.functionCodes.firstIndex(of: keyCode) { return "F\(index + 1)" }
         if let name = Self.namedKeys[keyCode] { return name }
-        if keyCode == 49 { return String(localized: "Space", comment: "Spacebar shortcut key") }
-        if keyCode == 114 { return String(localized: "Help", comment: "Help shortcut key") }
+        if keyCode == 49 { return "Space" }
+        if keyCode == 114 { return "Help" }
         if let layoutGlyph, !layoutGlyph.isEmpty {
             let uppercase = layoutGlyph.uppercased()
             return uppercase.count == layoutGlyph.count ? uppercase : layoutGlyph
         }
-        return Self.usKeys[keyCode] ?? String(localized: "Key \(keyCode)", comment: "Fallback label for a physical key")
+        return Self.usKeys[keyCode] ?? "Key \(keyCode)"
     }
     public func owner(in bindings: [ShortcutAction: Self], excluding action: ShortcutAction) -> ShortcutAction? {
         ShortcutAction.allCases.first { $0 != action && bindings[$0] == self }

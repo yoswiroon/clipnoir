@@ -4,11 +4,11 @@ import ServiceManagement
 @MainActor
 enum LoginItem {
     static var approvalNote: String {
-        String(localized: "Allow Clipnoir in Login Items to finish enabling launch at login.", comment: "Login item approval instructions")
+        L10n.text("Allow Clipnoir in Login Items to finish enabling launch at login.", comment: "Login item approval instructions")
     }
 
     static var failureNote: String {
-        String(localized: "Couldn’t change launch at login.", comment: "Login item change failed")
+        L10n.text("Couldn’t change launch at login.", comment: "Login item change failed")
     }
 
     static func setEnabled(_ enabled: Bool) throws -> SMAppService.Status {

@@ -31,7 +31,7 @@ enum DevCommands {
         default: break
         }
         let states = FirstRunFixture.allCases.map(\.rawValue).joined(separator: "|")
-        let usage = "Usage: Clipnoir [--data-dir <fixture-path> [--key-fixture missing|wrong|unavailable] [--reveal-without-auth] [(--show-panel [--share-mode] [--panel-query <text>] [--panel-select <n>] | --show-settings [--settings-tab general|privacy|history] | --show-first-run [--first-run-state \(states)]) [--appearance light|dark] [--force-untrusted]] | --seed-synthetic <path> | --history-stats | --check-ax | --paste-test | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-panel N]\n"
+        let usage = "Usage: Clipnoir [--data-dir <fixture-path> [--key-fixture missing|wrong|unavailable] [--reveal-without-auth] [(--show-panel [--share-mode] [--panel-query <text>] [--panel-select <n>] | --show-settings [--settings-tab general|privacy|history] | --show-first-run [--first-run-state \(states)]) [--appearance light|dark] [--language en|th] [--force-untrusted]] | --seed-synthetic <path> | --history-stats | --check-ax | --paste-test | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-panel N]\n"
         FileHandle.standardError.write(Data(usage.utf8))
         exit(2)
     }

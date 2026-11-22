@@ -1,0 +1,628 @@
+/*
+ Glossary
+ secret = ความลับ
+ pin / pinned = ปักหมุด
+ share mode = โหมดแชร์
+ history = ประวัติ
+ preview = พรีวิว
+ label = ป้ายชื่อ
+ capture (clipboard) = การบันทึก
+ Accessibility = การช่วยการเข้าถึง
+ auto-paste = วางอัตโนมัติ
+ shortcut = ปุ่มลัด
+*/
+
+/* Footer notice for the pinned history size limit */
+"Can’t pin: pinned items would exceed 1 GB." = "ปักหมุดไม่ได้ เพราะรายการที่ปักหมุดจะใช้พื้นที่เกิน 1 GB";
+
+/* Footer notice before deleting a pinned history item */
+"Press ⌥⌫ again to delete this pinned item." = "กด ⌥⌫ อีกครั้งเพื่อลบรายการที่ปักหมุดนี้";
+
+/* Pin key hint */
+"Pin" = "ปักหมุด";
+
+/* Panel window title */
+"Clipnoir" = "Clipnoir";
+
+/* History search placeholder */
+"Search" = "ค้นหา";
+
+/* Search accessibility label */
+"Search history" = "ค้นหาประวัติ";
+
+/* All items filter */
+"All" = "ทั้งหมด";
+
+/* Text filter */
+"Text" = "ข้อความ";
+
+/* Images filter */
+"Images" = "รูปภาพ";
+
+/* Files filter */
+"Files" = "ไฟล์";
+
+/* Secrets filter */
+"Secrets" = "ความลับ";
+
+/* History table accessibility label */
+"Clipboard history" = "ประวัติคลิปบอร์ด";
+
+/* Copy-only permission banner */
+"Grant Accessibility to paste automatically" = "อนุญาตการช่วยการเข้าถึงเพื่อวางอัตโนมัติ";
+
+/* Open Accessibility settings button */
+"Open Settings" = "เปิดการตั้งค่า";
+
+/* Copy key hint */
+"Copy" = "คัดลอก";
+
+/* Reveal key hint */
+"Reveal" = "ดู";
+
+/* Plain text key hint */
+"Plain text" = "ข้อความล้วน";
+
+/* Paste key hint */
+"Paste" = "วาง";
+
+/* Share mode toggle shortcut on the share strip */
+"%@ Turn off" = "%@ ปิด";
+
+/* History loading failure */
+"History can’t be opened." = "เปิดประวัติไม่ได้";
+
+/* Empty history */
+"Start by copying something\nCopied text, images and files will appear here." = "เริ่มจากคัดลอกอะไรก็ได้\nข้อความ รูปภาพ และไฟล์ที่คัดลอก\nจะปรากฏที่นี่";
+
+/* Empty history keyboard shortcut hint */
+"Open Clipnoir with %@" = "เปิด Clipnoir ด้วย %@";
+
+/* No matching history */
+"No results\nTry another word, or press Esc to clear search." = "ไม่พบผลลัพธ์\nลองคำอื่น หรือกด Esc เพื่อล้างการค้นหา";
+
+/* Pinned section */
+"Pinned" = "ปักหมุด";
+
+/* History section */
+"History" = "ประวัติ";
+
+/* Image row kind */
+"Image" = "รูปภาพ";
+
+/* Unpin key hint */
+"Unpin" = "เลิกปักหมุด";
+
+/* Missing source app name */
+"Unknown app" = "ไม่ทราบชื่อแอป";
+
+/* Device owner authentication reason for revealing history */
+"reveal a secret" = "แสดงความลับ";
+
+/* Seconds left before a secret is masked again */
+"Visible · %lld s" = "แสดงอยู่ · %lld วิ";
+
+/* Device owner authentication reason for pasting history */
+"paste a secret" = "วางความลับ";
+
+/* Inline history label placeholder */
+"Label" = "ป้ายชื่อ";
+
+/* First-run login item notice title */
+"Open Clipnoir at login" = "เปิด Clipnoir เมื่อเข้าสู่ระบบ";
+
+/* Dismiss the first-run login item notice */
+"OK" = "ตกลง";
+
+/* Unknown file kind */
+"File" = "ไฟล์";
+
+/* File preview location label */
+"Location" = "ตำแหน่ง";
+
+/* File preview size label */
+"Size" = "ขนาด";
+
+/* Missing file status */
+"Not found" = "ไม่พบไฟล์";
+
+/* First-run Accessibility status when trusted */
+"Clipnoir can paste for you" = "Clipnoir วางให้คุณได้แล้ว";
+
+/* First-run confirmation after the history shortcut worked */
+"Clipnoir opened. You’re all set." = "เปิด Clipnoir แล้ว พร้อมใช้งาน";
+
+/* First-run welcome heading */
+"Welcome to Clipnoir" = "ยินดีต้อนรับสู่ Clipnoir";
+
+/* First-run Accessibility heading */
+"Let Clipnoir paste for you" = "ให้ Clipnoir วางให้คุณ";
+
+/* First-run final step heading */
+"Ready" = "พร้อมใช้งาน";
+
+/* First-run introduction */
+"Clipnoir keeps a history of what you copy on this Mac, with secrets hidden from people watching your screen." = "Clipnoir เก็บประวัติสิ่งที่คุณคัดลอกไว้บน Mac เครื่องนี้ และซ่อนความลับจากคนที่มองหน้าจอของคุณ";
+
+/* First-run introduction to the active history shortcut */
+"Or open it with" = "หรือเปิดด้วยปุ่มลัด";
+
+/* First-run label pointing to the icon in the illustrated menu bar */
+"Find Clipnoir here" = "เปิด Clipnoir ได้ที่นี่";
+
+/* VoiceOver description of the first-run menu bar illustration */
+"Find the Clipnoir icon in the menu bar." = "ไอคอน Clipnoir อยู่บนแถบเมนู";
+
+/* First-run auto-paste benefit */
+"Press Return or click an item to paste it into the app you’re using." = "กด Return หรือคลิกรายการ เพื่อวางลงในแอปที่คุณกำลังใช้";
+
+/* First-run explanation of the scope of Accessibility access */
+"Accessibility is used only to press ⌘V for you. Clipnoir does not read your screen or what you type." = "ใช้การช่วยการเข้าถึงเพื่อกด ⌘V ให้คุณเท่านั้น ไม่อ่านหน้าจอหรือสิ่งที่คุณพิมพ์";
+
+/* First-run Accessibility status while untrusted */
+"Waiting for permission…" = "กำลังรอการอนุญาต…";
+
+/* First-run copy-only explanation */
+"Without it, Return or a click only copies. Then press ⌘V to paste." = "ถ้ายังไม่อนุญาต การกด Return หรือคลิกจะคัดลอกให้อย่างเดียว แล้วคุณกด ⌘V วางเอง";
+
+/* First-run stale Accessibility entry warning */
+"Turned it on, but auto-paste still isn’t available?" = "เปิดสวิตช์แล้ว แต่ยังวางอัตโนมัติไม่ได้ใช่ไหม";
+
+/* First step to repair stale Accessibility permission */
+"In Privacy & Security → Accessibility, select Clipnoir." = "ในความเป็นส่วนตัวและความปลอดภัย → การช่วยการเข้าถึง เลือก Clipnoir";
+
+/* Remove the stale Clipnoir entry using the minus button */
+"Click −." = "คลิก −";
+
+/* Grant Accessibility again, using the plus button if needed */
+"Turn it on again, or add Clipnoir with +." = "เปิดอีกครั้ง หรือเพิ่ม Clipnoir ด้วย +";
+
+/* Ordinal prefix for a first-run troubleshooting instruction */
+"%lld." = "%lld.";
+
+/* VoiceOver label for a numbered first-run troubleshooting instruction */
+"Instruction %lld: %@" = "คำแนะนำข้อ %lld: %@";
+
+/* First-run Accessibility path, first segment */
+"System Settings" = "การตั้งค่าระบบ";
+
+/* First-run Accessibility path, second segment with leading arrow */
+"→ Privacy & Security" = "→ ความเป็นส่วนตัวและความปลอดภัย";
+
+/* First-run Accessibility path, final segment with leading arrow */
+"→ Accessibility" = "→ การช่วยการเข้าถึง";
+
+/* First-run Ready prompt followed by the active history shortcut */
+"Copy anything, then press" = "คัดลอกสิ่งที่ต้องการ แล้วกด";
+
+/* First-run Ready prompt when no history hotkey is registered */
+"Copy anything, then open Clipnoir from the menu bar." = "คัดลอกสิ่งที่ต้องการ แล้วเปิด Clipnoir จากแถบเมนู";
+
+/* First-run Ready note when Accessibility was skipped or is unavailable */
+"Copy-only for now. Turn on auto-paste any time in Settings → General." = "ตอนนี้คัดลอกได้เท่านั้น เปิดวางอัตโนมัติได้ทุกเมื่อที่ การตั้งค่า → ทั่วไป";
+
+/* First-run prompt followed by the active share mode shortcut */
+"Sharing your screen? Press" = "โหมดแชร์ซ่อนพรีวิวขณะแชร์จอ";
+
+/* First-run share mode hint when no share mode hotkey is registered */
+"Share mode is available from the menu bar." = "เปิดโหมดแชร์ได้จากแถบเมนู";
+
+/* First-run previous step */
+"Back" = "ย้อนกลับ";
+
+/* First-run progress through three steps */
+"Step %lld of 3" = "ขั้นที่ %lld จาก 3";
+
+/* Skip Accessibility and use copy-only */
+"Not now" = "ไว้ภายหลัง";
+
+/* Open the Accessibility privacy pane */
+"Open System Settings" = "เปิดการตั้งค่าระบบ";
+
+/* Complete first run */
+"Start using Clipnoir" = "เริ่มใช้ Clipnoir";
+
+/* Advance to the next first-run step */
+"Continue" = "ดำเนินการต่อ";
+
+/* Keyboard and authentication hint for a masked secret */
+"⌘Y to reveal (Touch ID)" = "กด ⌘Y เพื่อดูด้วย Touch ID";
+
+/* Keyboard hint for a masked non-secret in share mode */
+"⌘Y to peek" = "กด ⌘Y เพื่อดู";
+
+/* Reveal duration note */
+"Reveal one item for 5 seconds." = "ดูทีละรายการได้ 5 วินาที";
+
+/* Reveal the selected secret */
+"frost.revealButton" = "แสดง";
+
+/* Clear unpinned history confirmation title */
+"Clear history?" = "ล้างประวัติหรือไม่";
+
+/* Clear history confirmation explanation */
+"Unpinned items will be removed. Your pinned items will be kept." = "รายการที่ไม่ได้ปักหมุดจะถูกลบ รายการที่ปักหมุดจะยังอยู่";
+
+/* Confirm clearing unpinned history */
+"Clear History" = "ล้างประวัติ";
+
+/* Cancel the operation */
+"Cancel" = "ยกเลิก";
+
+/* History key failure alert title */
+"Clipnoir can’t unlock your history" = "Clipnoir ปลดล็อกประวัติไม่ได้";
+
+/* Temporarily unavailable keychain alert title */
+"Clipnoir can’t reach your keychain" = "Clipnoir เข้าถึงพวงกุญแจไม่ได้";
+
+/* History read failure alert title */
+"Clipnoir can’t open your history" = "Clipnoir เปิดประวัติไม่ได้";
+
+/* Missing history key explanation */
+"The key for your saved history isn’t in your keychain. This can happen after restoring from a backup or moving to another Mac. Without it, the saved history can’t be read." = "ไม่พบคีย์สำหรับประวัติที่บันทึกไว้ในพวงกุญแจ อาจเกิดขึ้นหลังจากกู้คืนจากข้อมูลสำรองหรือย้ายไปใช้ Mac เครื่องอื่น หากไม่มีคีย์นี้ จะอ่านประวัติที่บันทึกไว้ไม่ได้";
+
+/* Wrong history key explanation */
+"The key in your keychain doesn’t open your saved history, so it can’t be read." = "คีย์ในพวงกุญแจใช้เปิดประวัติที่บันทึกไว้ไม่ได้ จึงอ่านประวัติไม่ได้";
+
+/* Temporarily unavailable keychain explanation */
+"macOS didn’t allow access to the key for your history just now. Clipnoir will try again when your Mac is unlocked." = "macOS ยังไม่อนุญาตให้เข้าถึงคีย์สำหรับประวัติ Clipnoir จะลองอีกครั้งเมื่อคุณปลดล็อก Mac";
+
+/* Newer history schema explanation */
+"Your history was saved by a newer version of Clipnoir. Update Clipnoir to open it." = "ประวัติของคุณบันทึกด้วย Clipnoir เวอร์ชันใหม่กว่า อัปเดต Clipnoir เพื่อเปิดประวัติ";
+
+/* Unreadable history explanation */
+"Something went wrong while reading the history file." = "เกิดข้อผิดพลาดขณะอ่านไฟล์ประวัติ";
+
+/* Dismiss history failure */
+"Not Now" = "ไว้ภายหลัง";
+
+/* Quit from history failure alert */
+"Quit Clipnoir" = "ออกจาก Clipnoir";
+
+/* Request history reset confirmation */
+"Reset History…" = "รีเซ็ตประวัติ…";
+
+/* Retry reading history */
+"Try Again" = "ลองอีกครั้ง";
+
+/* Confirm irreversible history reset */
+"Reset history?" = "รีเซ็ตประวัติหรือไม่";
+
+/* History reset consequences */
+"All saved history will be deleted and a new key will be created. This can’t be undone." = "ประวัติที่บันทึกไว้ทั้งหมดจะถูกลบ และจะสร้างคีย์ใหม่ ไม่สามารถเลิกทำได้";
+
+/* Confirm history reset button */
+"Reset History" = "รีเซ็ตประวัติ";
+
+/* Masked image secret */
+"•••• · Image" = "•••• · รูปภาพ";
+
+/* Masked legacy file secret with unavailable count */
+"•••• · Files" = "•••• · ไฟล์";
+
+/* Less than one minute ago */
+"now" = "ตอนนี้";
+
+/* Minutes ago */
+"%lld min" = "%lld นาที";
+
+/* Hours ago */
+"%lld h" = "%lld ชม.";
+
+/* Days ago */
+"%lld d" = "%lld วัน";
+
+/* Short byte size below one kilobyte */
+"%@ B" = "%@ ไบต์";
+
+/* Login item approval instructions */
+"Allow Clipnoir in Login Items to finish enabling launch at login." = "อนุญาต Clipnoir ในรายการเข้าสู่ระบบ เพื่อให้เปิดได้เมื่อเข้าสู่ระบบ";
+
+/* Login item change failed */
+"Couldn’t change launch at login." = "เปลี่ยนการตั้งค่าการเปิดเมื่อเข้าสู่ระบบไม่ได้";
+
+/* General settings tab and window title */
+"General" = "ทั่วไป";
+
+/* Privacy settings tab and window title */
+"Privacy" = "ความเป็นส่วนตัว";
+
+/* History settings tab and window title */
+"History & Data" = "ประวัติและข้อมูล";
+
+/* Place the clipboard panel at the pointer */
+"At pointer" = "ที่ตัวชี้";
+
+/* Place the clipboard panel at screen center */
+"Center of screen" = "กลางหน้าจอ";
+
+/* General keyboard shortcuts section */
+"Shortcuts" = "ปุ่มลัด";
+
+/* Shortcut recorder instructions */
+"Click a shortcut to change it. Press Esc to cancel." = "กดปุ่มลัดเพื่อเปลี่ยน กด Esc เพื่อยกเลิก";
+
+/* General behavior section */
+"Behavior" = "การทำงาน";
+
+/* Launch at login toggle */
+"Launch at login" = "เปิดเมื่อเข้าสู่ระบบ";
+
+/* Clipboard panel placement setting */
+"Panel position" = "ตำแหน่งหน้าต่าง";
+
+/* Accessibility status row heading */
+"Auto-paste" = "วางอัตโนมัติ";
+
+/* Auto-paste is available */
+"Accessibility granted" = "อนุญาตการช่วยการเข้าถึงแล้ว";
+
+/* Auto-paste permission and copy-only fallback */
+"Accessibility is not granted. Return or a click copies only." = "ยังไม่ได้อนุญาตการช่วยการเข้าถึง ตอนนี้การกด Return หรือคลิกจะคัดลอกได้อย่างเดียว";
+
+/* Software update checks section */
+"Updates" = "การอัปเดต";
+
+/* Opt in to automatic update checks */
+"Check for updates automatically" = "ตรวจหาการอัปเดตอัตโนมัติ";
+
+/* Update check privacy note */
+"Checking for updates is Clipnoir’s only network use." = "การตรวจหาอัปเดตเป็นการใช้อินเทอร์เน็ตเพียงอย่างเดียวของ Clipnoir";
+
+/* Muted update check failure */
+"Couldn’t check for updates." = "ตรวจหาการอัปเดตไม่ได้";
+
+/* New version link to release notes */
+"Version %@ is available" = "มีเวอร์ชัน %@ ให้ใช้";
+
+/* Installed app version row */
+"Version" = "เวอร์ชัน";
+
+/* Screen sharing privacy section */
+"Screen sharing" = "การแชร์หน้าจอ";
+
+/* Toggle window capture exclusion */
+"Hide Clipnoir windows from screen capture" = "ซ่อนหน้าต่าง Clipnoir จากการจับภาพหน้าจอ";
+
+/* Capture exclusion is disabled */
+"Clipnoir windows may appear in screenshots and screen shares." = "หน้าต่าง Clipnoir อาจปรากฏในภาพหน้าจอและขณะแชร์จอ";
+
+/* Explanation and limitations of share mode */
+"Hides content in history and previews.\nLabels and times stay visible. Press ⌘Y to peek at one item." = "ซ่อนเนื้อหาในประวัติและพรีวิว\nป้ายชื่อและเวลายังมองเห็นได้ กด ⌘Y เพื่อดูทีละรายการ";
+
+/* Display mirroring is not protected by window capture exclusion */
+"Capture hiding does not cover mirrored displays, AirPlay or projectors. Use share mode there." = "การซ่อนจากการจับภาพใช้ไม่ได้กับจอที่สะท้อนภาพ AirPlay หรือโปรเจ็กเตอร์ ให้เปิดโหมดแชร์เมื่อใช้อุปกรณ์เหล่านี้";
+
+/* Capture exclusion depends on macOS behavior */
+"Protection may change after a macOS update." = "การป้องกันอาจเปลี่ยนไปเมื่ออัปเดต macOS";
+
+/* Record concealed and always-secret app copies */
+"Keep copies from password managers" = "เก็บรายการจากโปรแกรมจัดการรหัสผ่าน";
+
+/* Concealed and always-secret app items are skipped when disabled */
+"Copies marked by password managers and copies from always-secret apps are not recorded." = "รายการที่โปรแกรมจัดการรหัสผ่านทำเครื่องหมายไว้ และรายการจากแอปลับ จะไม่ถูกบันทึก";
+
+/* Enable secret detection by text patterns */
+"Detect secrets automatically" = "ตรวจหาความลับอัตโนมัติ";
+
+/* How long to retain unpinned secrets */
+"Delete unpinned secrets after" = "ลบความลับที่ไม่ได้ปักหมุดหลังจาก";
+
+/* Never expire secrets setting */
+"Secrets stay until you delete them." = "ความลับจะอยู่จนกว่าคุณจะลบเอง";
+
+/* Pins are not subject to expiry */
+"Pinned secrets do not expire." = "ความลับที่ปักหมุดจะไม่ถูกลบอัตโนมัติ";
+
+/* Secret paste authentication on Macs with Touch ID */
+"Require Touch ID to paste secrets" = "ใช้ Touch ID ก่อนวางความลับ";
+
+/* Secret paste authentication without Touch ID */
+"Require login password to paste secrets" = "ใช้รหัสผ่านเข้าสู่ระบบก่อนวางความลับ";
+
+/* Unpinned item count limit */
+"Keep up to" = "เก็บประวัติสูงสุด";
+
+/* History count and byte limits */
+"Pins do not count toward the item limit. Total storage is limited to 1 GB." = "ไม่นับรายการที่ปักหมุด ใช้พื้นที่รวมไม่เกิน 1 GB";
+
+/* History disk usage section */
+"Storage" = "พื้นที่จัดเก็บ";
+
+/* History disk usage label */
+"Storage used" = "พื้นที่ที่ใช้";
+
+/* Reveal history folder in Finder */
+"Show in Finder" = "แสดงใน Finder";
+
+/* History operations and diagnostics section */
+"Manage data" = "จัดการข้อมูล";
+
+/* Clear unpinned history row */
+"Clear history" = "ล้างประวัติ";
+
+/* Show the clear history confirmation */
+"Clear history…" = "ล้างประวัติ…";
+
+/* Explain clearing unpinned history */
+"Removes unpinned items. Keeps your pins." = "ลบรายการที่ไม่ได้ปักหมุด เก็บรายการที่ปักหมุดไว้";
+
+/* Diagnostics row name */
+"Diagnostics" = "ข้อมูลวินิจฉัย";
+
+/* Copy content-free diagnostics */
+"Copy diagnostics" = "คัดลอกข้อมูลวินิจฉัย";
+
+/* Content-free diagnostic report description */
+"Includes versions, settings, counts and timings. Never includes clipboard content." = "มีเฉพาะเวอร์ชัน การตั้งค่า จำนวนรายการ และเวลาทำงาน ไม่มีเนื้อหาคลิปบอร์ด";
+
+/* Delete all history row */
+"Delete everything" = "ลบข้อมูลทั้งหมด";
+
+/* Show irreversible history deletion confirmation */
+"Delete everything…" = "ลบทั้งหมด…";
+
+/* Scope of deleting everything */
+"Includes pins and the encryption key." = "รวมรายการที่ปักหมุดและคีย์เข้ารหัส";
+
+/* No disk usage stats are available */
+"Storage information unavailable" = "ดูข้อมูลพื้นที่จัดเก็บไม่ได้";
+
+/* Disclosure of secret detection rules */
+"What is detected?" = "ตรวจหาอะไรบ้าง";
+
+/* Supported token and key patterns */
+"API keys and tokens for OpenAI, Anthropic, GitHub and AWS; JWTs and PEM private keys." = "คีย์ API และโทเค็นของ OpenAI, Anthropic, GitHub และ AWS รวมถึง JWT และคีย์ส่วนตัว PEM";
+
+/* Database and environment secret patterns */
+"Database URLs containing passwords, and .env entries containing keys or passwords." = "ที่อยู่ฐานข้อมูลที่มีรหัสผ่าน และบรรทัดในไฟล์ .env ที่ระบุคีย์หรือรหัสผ่าน";
+
+/* Pattern detection is text-only; explicit signals are independent */
+"Pattern detection checks text, not images or files. Concealed copies from password managers and copies from the apps below are also kept secret." = "ตรวจจากรูปแบบข้อความ ไม่ตรวจรูปภาพหรือไฟล์ ข้อมูลที่แอปจัดการรหัสผ่านระบุว่าเป็นความลับ และข้อมูลจากแอปในรายการด้านล่าง จะถูกเก็บเป็นความลับด้วย";
+
+/* Scope of automatic secret pattern detection */
+"Pattern detection checks text, not images or files." = "ตรวจจากรูปแบบข้อความ ไม่ตรวจรูปภาพหรือไฟล์";
+
+/* Configured app list heading */
+"Always-secret apps" = "เก็บข้อมูลจากแอปเหล่านี้เป็นความลับเสมอ";
+
+/* Empty always-secret app list */
+"No apps added.\nUse + to choose an app." = "ยังไม่ได้เพิ่มแอป\nกด + เพื่อเลือกแอป";
+
+/* App picker button accessibility label */
+"Add an always-secret app" = "เพิ่มแอปที่จะเก็บข้อมูลเป็นความลับเสมอ";
+
+/* Always-secret app remove button accessibility label */
+"Remove selected app" = "นำแอปที่เลือกออก";
+
+/* Shortcut recording prompt */
+"Type a shortcut…" = "กดปุ่มลัดที่ต้องการ…";
+
+/* Shortcut not configured */
+"Not set" = "ยังไม่ได้ตั้งค่า";
+
+/* Do not automatically delete secrets */
+"Never" = "ไม่ลบอัตโนมัติ";
+
+/* Secret expiry option */
+"1 hour" = "1 ชั่วโมง";
+
+/* Secret expiry option */
+"8 hours" = "8 ชั่วโมง";
+
+/* Secret expiry option */
+"24 hours" = "24 ชั่วโมง";
+
+/* Secret expiry option */
+"7 days" = "7 วัน";
+
+/* Default always-secret app when unavailable */
+"Passwords" = "รหัสผ่าน";
+
+/* Default always-secret app when unavailable */
+"Keychain Access" = "การเข้าถึงพวงกุญแจ";
+
+/* An always-secret app could not be found */
+"Unavailable app" = "ไม่พบแอป";
+
+/* History limit could not be applied */
+"Couldn’t change the history limit." = "เปลี่ยนจำนวนรายการสูงสุดของประวัติไม่ได้";
+
+/* Confirm irreversible history reset */
+"Delete everything?" = "ลบข้อมูลทั้งหมดหรือไม่";
+
+/* Delete history and encryption key consequences */
+"All items, including pins and the encryption key, will be removed. This cannot be undone." = "รายการทั้งหมด รวมถึงรายการที่ปักหมุดและคีย์เข้ารหัสจะถูกลบ ไม่สามารถเลิกทำได้";
+
+/* Confirm deleting all history */
+"history.deleteAllButton" = "ลบทั้งหมด";
+
+/* Clear history failed */
+"Couldn’t clear the history." = "ล้างประวัติไม่ได้";
+
+/* Copy diagnostics success */
+"Diagnostics copied." = "คัดลอกข้อมูลวินิจฉัยแล้ว";
+
+/* Copy diagnostics failed */
+"Couldn’t copy diagnostics." = "คัดลอกข้อมูลวินิจฉัยไม่ได้";
+
+/* Shortcut to open the history panel */
+"Open Clipnoir" = "เปิด Clipnoir";
+
+/* Shortcut to toggle share mode */
+"Share mode" = "โหมดแชร์";
+
+/* Shortcut to pause and resume capture */
+"Pause / resume capture" = "พักการบันทึก / บันทึกต่อ";
+
+/* Shortcut to skip the next clipboard change */
+"Ignore next copy" = "ข้ามการคัดลอกครั้งถัดไป";
+
+/* Shortcut conflict; includes combination and owner */
+"%@ is used by %@. Shortcut not changed." = "%2$@ ใช้ %1$@ อยู่แล้ว จึงไม่ได้เปลี่ยนปุ่มลัด";
+
+/* Shortcut registration error */
+"Couldn’t register this shortcut. Shortcut not changed." = "ใช้ปุ่มลัดนี้ไม่ได้ จึงไม่ได้เปลี่ยนปุ่มลัด";
+
+/* Accessibility label for an unavailable saved shortcut with a known conflict */
+"%@, used by %@" = "%2$@ ใช้ %1$@ อยู่แล้ว";
+
+/* Accessibility label for an unregistered saved shortcut */
+"%@, unavailable" = "%@ ใช้ไม่ได้";
+
+/* Name of a conflicting Clipnoir shortcut */
+"Clipnoir’s %@" = "%@ ของ Clipnoir";
+
+/* The fixed panel Settings shortcut */
+"Clipnoir’s Settings" = "การตั้งค่าของ Clipnoir";
+
+/* Unknown owner of a taken shortcut */
+"another app" = "แอปอื่น";
+
+/* System shortcut owner */
+"Spotlight" = "Spotlight";
+
+/* System shortcut owner */
+"Screenshot" = "ภาพหน้าจอ";
+
+/* System shortcut owner */
+"Mission Control" = "Mission Control";
+
+/* System shortcut owner */
+"Input Sources" = "แหล่งป้อนเข้า";
+
+/* System shortcut owner */
+"Dictation" = "การป้อนตามคำบอก";
+
+/* Toggle share mode menu item */
+"Share Mode" = "โหมดแชร์";
+
+/* Toggle capture menu item */
+"Pause Capture" = "พักการบันทึก";
+
+/* Skip one clipboard change menu item */
+"Ignore Next Copy" = "ข้ามการคัดลอกครั้งถัดไป";
+
+/* Ask to remove unpinned history menu item */
+"Clear History…" = "ล้างประวัติ…";
+
+/* Open the Settings window */
+"Settings…" = "การตั้งค่า…";
+
+/* Reopen history failure alert */
+"History Unavailable…" = "เปิดประวัติไม่ได้…";
+
+/* Quit menu item */
+"menu.quit" = "ออก";
+
+/* Paused status item accessibility label */
+"Clipnoir, capture paused" = "Clipnoir พักการบันทึกอยู่";
+
+/* Share mode status item accessibility label */
+"Clipnoir, share mode on" = "Clipnoir เปิดโหมดแชร์อยู่";
+
+/* Version value when running an unbundled build */
+"Unavailable" = "ไม่มีข้อมูล";
+
+/* Version and build from the app bundle */
+"%@ (%@)" = "%@ (%@)";

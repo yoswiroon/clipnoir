@@ -7,10 +7,10 @@ import OSLog
 extension ShortcutAction {
     var title: String {
         switch self {
-        case .openPanel: String(localized: "Open Clipnoir", comment: "Shortcut to open the history panel")
-        case .shareMode: String(localized: "Share mode", comment: "Shortcut to toggle share mode")
-        case .pauseCapture: String(localized: "Pause / resume capture", comment: "Shortcut to pause and resume capture")
-        case .ignoreNext: String(localized: "Ignore next copy", comment: "Shortcut to skip the next clipboard change")
+        case .openPanel: L10n.text("Open Clipnoir", comment: "Shortcut to open the history panel")
+        case .shareMode: L10n.text("Share mode", comment: "Shortcut to toggle share mode")
+        case .pauseCapture: L10n.text("Pause / resume capture", comment: "Shortcut to pause and resume capture")
+        case .ignoreNext: L10n.text("Ignore next copy", comment: "Shortcut to skip the next clipboard change")
         }
     }
 }
@@ -38,9 +38,9 @@ final class ShortcutSettings {
         @MainActor var message: String {
             switch self {
             case .conflict(let binding, let owner):
-                String(localized: "\(binding.display) is used by \(owner). Shortcut not changed.", comment: "Shortcut conflict; includes combination and owner")
+                L10n.text("\(binding.display) is used by \(owner). Shortcut not changed.", comment: "Shortcut conflict; includes combination and owner")
             case .registrationFailed:
-                String(localized: "Couldn’t register this shortcut. Shortcut not changed.", comment: "Shortcut registration error")
+                L10n.text("Couldn’t register this shortcut. Shortcut not changed.", comment: "Shortcut registration error")
             }
         }
     }
@@ -86,9 +86,9 @@ final class ShortcutSettings {
     func unavailableLabel(for action: ShortcutAction) -> String? {
         guard let binding = saved(action), active[action] != binding else { return nil }
         if case .conflict(_, let owner) = launchWarnings[action] {
-            return String(localized: "\(binding.display), used by \(owner)", comment: "Accessibility label for an unavailable saved shortcut with a known conflict")
+            return L10n.text("\(binding.display), used by \(owner)", comment: "Accessibility label for an unavailable saved shortcut with a known conflict")
         }
-        return String(localized: "\(binding.display), unavailable", comment: "Accessibility label for an unregistered saved shortcut")
+        return L10n.text("\(binding.display), unavailable", comment: "Accessibility label for an unregistered saved shortcut")
     }
 
     func install() {
@@ -160,11 +160,11 @@ final class ShortcutSettings {
             saved(action).map { (action, $0) }
         })
         if let owner = binding.owner(in: savedBindings, excluding: action) ?? binding.owner(in: active, excluding: action) {
-            let name = String(localized: "Clipnoir’s \(owner.title)", comment: "Name of a conflicting Clipnoir shortcut")
+            let name = L10n.text("Clipnoir’s \(owner.title)", comment: "Name of a conflicting Clipnoir shortcut")
             return .conflict(binding, owner: name)
         }
         if binding == ShortcutBinding(keyCode: UInt16(kVK_ANSI_Comma), modifiers: .command) {
-            return .conflict(binding, owner: String(localized: "Clipnoir’s Settings", comment: "The fixed panel Settings shortcut"))
+            return .conflict(binding, owner: L10n.text("Clipnoir’s Settings", comment: "The fixed panel Settings shortcut"))
         }
         if let id = system[binding] { return .conflict(binding, owner: Self.symbolicOwner(id)) }
         if active[action] == binding { return nil }
@@ -187,7 +187,7 @@ final class ShortcutSettings {
     }
 
     private static var otherOwner: String {
-        String(localized: "another app", comment: "Unknown owner of a taken shortcut")
+        L10n.text("another app", comment: "Unknown owner of a taken shortcut")
     }
 
     private static func symbolicShortcuts() -> [ShortcutBinding: Int] {
@@ -205,11 +205,11 @@ final class ShortcutSettings {
 
     private static func symbolicOwner(_ id: Int) -> String {
         switch id {
-        case 64, 65: String(localized: "Spotlight", comment: "System shortcut owner")
-        case 28...31, 184: String(localized: "Screenshot", comment: "System shortcut owner")
-        case 32...34, 36, 37, 79...82, 118...129: String(localized: "Mission Control", comment: "System shortcut owner")
-        case 60, 61: String(localized: "Input Sources", comment: "System shortcut owner")
-        case 70: String(localized: "Dictation", comment: "System shortcut owner")
+        case 64, 65: L10n.text("Spotlight", comment: "System shortcut owner")
+        case 28...31, 184: L10n.text("Screenshot", comment: "System shortcut owner")
+        case 32...34, 36, 37, 79...82, 118...129: L10n.text("Mission Control", comment: "System shortcut owner")
+        case 60, 61: L10n.text("Input Sources", comment: "System shortcut owner")
+        case 70: L10n.text("Dictation", comment: "System shortcut owner")
         default: otherOwner
         }
     }

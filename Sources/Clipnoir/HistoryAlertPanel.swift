@@ -13,12 +13,12 @@ struct HistoryAlertAction {
 }
 
 enum HistoryAlertCopy {
-    static var clearTitle: String { String(localized: "Clear history?", comment: "Clear unpinned history confirmation title") }
+    static var clearTitle: String { L10n.text("Clear history?", comment: "Clear unpinned history confirmation title") }
     static var clearMessage: String {
-        String(localized: "Unpinned items will be removed. Your pinned items will be kept.", comment: "Clear history confirmation explanation")
+        L10n.text("Unpinned items will be removed. Your pinned items will be kept.", comment: "Clear history confirmation explanation")
     }
-    static var clearButton: String { String(localized: "Clear History", comment: "Confirm clearing unpinned history") }
-    static var cancelButton: String { String(localized: "Cancel", comment: "Cancel the operation") }
+    static var clearButton: String { L10n.text("Clear History", comment: "Confirm clearing unpinned history") }
+    static var cancelButton: String { L10n.text("Cancel", comment: "Cancel the operation") }
 }
 
 @MainActor
@@ -88,7 +88,7 @@ final class HistoryAlertPanel: NSPanel {
         let rect = NSRect(x: 0, y: 0, width: width, height: height)
         super.init(contentRect: rect, styleMask: attached ? .borderless : [.borderless, .nonactivatingPanel],
                    backing: .buffered, defer: false)
-        self.title = String(localized: "Clipnoir", comment: "Title of history alert windows")
+        self.title = L10n.text("Clipnoir", comment: "Title of history alert windows")
         setAccessibilitySubrole(.dialog)
         level = .modalPanel
         isOpaque = false
@@ -104,7 +104,7 @@ final class HistoryAlertPanel: NSPanel {
         let iconRect = NSRect(x: (width - iconSize) / 2, y: height - padding - iconSize, width: iconSize, height: iconSize)
         let appIcon = NSImageView(image: NSApp.applicationIconImage)
         appIcon.imageScaling = .scaleProportionallyUpOrDown
-        appIcon.setAccessibilityLabel(String(localized: "Clipnoir", comment: "App icon in history alerts"))
+        appIcon.setAccessibilityLabel(L10n.text("Clipnoir", comment: "App icon in history alerts"))
         if caution {
             let triangle = NSImageView(image: NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
                 ?? NSImage())

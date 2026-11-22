@@ -1,0 +1,614 @@
+/* Footer notice for the pinned history size limit */
+"Can’t pin: pinned items would exceed 1 GB." = "Can’t pin: pinned items would exceed 1 GB.";
+
+/* Footer notice before deleting a pinned history item */
+"Press ⌥⌫ again to delete this pinned item." = "Press ⌥⌫ again to delete this pinned item.";
+
+/* Pin key hint */
+"Pin" = "Pin";
+
+/* Panel window title */
+"Clipnoir" = "Clipnoir";
+
+/* History search placeholder */
+"Search" = "Search";
+
+/* Search accessibility label */
+"Search history" = "Search history";
+
+/* All items filter */
+"All" = "All";
+
+/* Text filter */
+"Text" = "Text";
+
+/* Images filter */
+"Images" = "Images";
+
+/* Files filter */
+"Files" = "Files";
+
+/* Secrets filter */
+"Secrets" = "Secrets";
+
+/* History table accessibility label */
+"Clipboard history" = "Clipboard history";
+
+/* Copy-only permission banner */
+"Grant Accessibility to paste automatically" = "Grant Accessibility to paste automatically";
+
+/* Open Accessibility settings button */
+"Open Settings" = "Open Settings";
+
+/* Copy key hint */
+"Copy" = "Copy";
+
+/* Reveal key hint */
+"Reveal" = "Reveal";
+
+/* Plain text key hint */
+"Plain text" = "Plain text";
+
+/* Paste key hint */
+"Paste" = "Paste";
+
+/* Share mode toggle shortcut on the share strip */
+"%@ Turn off" = "%@ Turn off";
+
+/* History loading failure */
+"History can’t be opened." = "History can’t be opened.";
+
+/* Empty history */
+"Start by copying something\nCopied text, images and files will appear here." = "Start by copying something\nCopied text, images and files will appear here.";
+
+/* Empty history keyboard shortcut hint */
+"Open Clipnoir with %@" = "Open Clipnoir with %@";
+
+/* No matching history */
+"No results\nTry another word, or press Esc to clear search." = "No results\nTry another word, or press Esc to clear search.";
+
+/* Pinned section */
+"Pinned" = "Pinned";
+
+/* History section */
+"History" = "History";
+
+/* Image row kind */
+"Image" = "Image";
+
+/* Unpin key hint */
+"Unpin" = "Unpin";
+
+/* Missing source app name */
+"Unknown app" = "Unknown app";
+
+/* Device owner authentication reason for revealing history */
+"reveal a secret" = "reveal a secret";
+
+/* Seconds left before a secret is masked again */
+"Visible · %lld s" = "Visible · %lld s";
+
+/* Device owner authentication reason for pasting history */
+"paste a secret" = "paste a secret";
+
+/* Inline history label placeholder */
+"Label" = "Label";
+
+/* First-run login item notice title */
+"Open Clipnoir at login" = "Open Clipnoir at login";
+
+/* Dismiss the first-run login item notice */
+"OK" = "OK";
+
+/* Unknown file kind */
+"File" = "File";
+
+/* File preview location label */
+"Location" = "Location";
+
+/* File preview size label */
+"Size" = "Size";
+
+/* Missing file status */
+"Not found" = "Not found";
+
+/* First-run Accessibility status when trusted */
+"Clipnoir can paste for you" = "Clipnoir can paste for you";
+
+/* First-run confirmation after the history shortcut worked */
+"Clipnoir opened. You’re all set." = "Clipnoir opened. You’re all set.";
+
+/* First-run welcome heading */
+"Welcome to Clipnoir" = "Welcome to Clipnoir";
+
+/* First-run Accessibility heading */
+"Let Clipnoir paste for you" = "Let Clipnoir paste for you";
+
+/* First-run final step heading */
+"Ready" = "Ready";
+
+/* First-run introduction */
+"Clipnoir keeps a history of what you copy on this Mac, with secrets hidden from people watching your screen." = "Clipnoir keeps a history of what you copy on this Mac, with secrets hidden from people watching your screen.";
+
+/* First-run introduction to the active history shortcut */
+"Or open it with" = "Or open it with";
+
+/* First-run label pointing to the icon in the illustrated menu bar */
+"Find Clipnoir here" = "Find Clipnoir here";
+
+/* VoiceOver description of the first-run menu bar illustration */
+"Find the Clipnoir icon in the menu bar." = "Find the Clipnoir icon in the menu bar.";
+
+/* First-run auto-paste benefit */
+"Press Return or click an item to paste it into the app you’re using." = "Press Return or click an item to paste it into the app you’re using.";
+
+/* First-run explanation of the scope of Accessibility access */
+"Accessibility is used only to press ⌘V for you. Clipnoir does not read your screen or what you type." = "Accessibility is used only to press ⌘V for you. Clipnoir does not read your screen or what you type.";
+
+/* First-run Accessibility status while untrusted */
+"Waiting for permission…" = "Waiting for permission…";
+
+/* First-run copy-only explanation */
+"Without it, Return or a click only copies. Then press ⌘V to paste." = "Without it, Return or a click only copies. Then press ⌘V to paste.";
+
+/* First-run stale Accessibility entry warning */
+"Turned it on, but auto-paste still isn’t available?" = "Turned it on, but auto-paste still isn’t available?";
+
+/* First step to repair stale Accessibility permission */
+"In Privacy & Security → Accessibility, select Clipnoir." = "In Privacy & Security → Accessibility, select Clipnoir.";
+
+/* Remove the stale Clipnoir entry using the minus button */
+"Click −." = "Click −.";
+
+/* Grant Accessibility again, using the plus button if needed */
+"Turn it on again, or add Clipnoir with +." = "Turn it on again, or add Clipnoir with +.";
+
+/* Ordinal prefix for a first-run troubleshooting instruction */
+"%lld." = "%lld.";
+
+/* VoiceOver label for a numbered first-run troubleshooting instruction */
+"Instruction %lld: %@" = "Instruction %lld: %@";
+
+/* First-run Accessibility path, first segment */
+"System Settings" = "System Settings";
+
+/* First-run Accessibility path, second segment with leading arrow */
+"→ Privacy & Security" = "→ Privacy & Security";
+
+/* First-run Accessibility path, final segment with leading arrow */
+"→ Accessibility" = "→ Accessibility";
+
+/* First-run Ready prompt followed by the active history shortcut */
+"Copy anything, then press" = "Copy anything, then press";
+
+/* First-run Ready prompt when no history hotkey is registered */
+"Copy anything, then open Clipnoir from the menu bar." = "Copy anything, then open Clipnoir from the menu bar.";
+
+/* First-run Ready note when Accessibility was skipped or is unavailable */
+"Copy-only for now. Turn on auto-paste any time in Settings → General." = "Copy-only for now. Turn on auto-paste any time in Settings → General.";
+
+/* First-run prompt followed by the active share mode shortcut */
+"Sharing your screen? Press" = "Sharing your screen? Press";
+
+/* First-run share mode hint when no share mode hotkey is registered */
+"Share mode is available from the menu bar." = "Share mode is available from the menu bar.";
+
+/* First-run previous step */
+"Back" = "Back";
+
+/* First-run progress through three steps */
+"Step %lld of 3" = "Step %lld of 3";
+
+/* Skip Accessibility and use copy-only */
+"Not now" = "Not now";
+
+/* Open the Accessibility privacy pane */
+"Open System Settings" = "Open System Settings";
+
+/* Complete first run */
+"Start using Clipnoir" = "Start using Clipnoir";
+
+/* Advance to the next first-run step */
+"Continue" = "Continue";
+
+/* Keyboard and authentication hint for a masked secret */
+"⌘Y to reveal (Touch ID)" = "⌘Y to reveal (Touch ID)";
+
+/* Keyboard hint for a masked non-secret in share mode */
+"⌘Y to peek" = "⌘Y to peek";
+
+/* Reveal duration note */
+"Reveal one item for 5 seconds." = "Reveal one item for 5 seconds.";
+
+/* Reveal the selected secret */
+"frost.revealButton" = "Reveal";
+
+/* Clear unpinned history confirmation title */
+"Clear history?" = "Clear history?";
+
+/* Clear history confirmation explanation */
+"Unpinned items will be removed. Your pinned items will be kept." = "Unpinned items will be removed. Your pinned items will be kept.";
+
+/* Confirm clearing unpinned history */
+"Clear History" = "Clear History";
+
+/* Cancel the operation */
+"Cancel" = "Cancel";
+
+/* History key failure alert title */
+"Clipnoir can’t unlock your history" = "Clipnoir can’t unlock your history";
+
+/* Temporarily unavailable keychain alert title */
+"Clipnoir can’t reach your keychain" = "Clipnoir can’t reach your keychain";
+
+/* History read failure alert title */
+"Clipnoir can’t open your history" = "Clipnoir can’t open your history";
+
+/* Missing history key explanation */
+"The key for your saved history isn’t in your keychain. This can happen after restoring from a backup or moving to another Mac. Without it, the saved history can’t be read." = "The key for your saved history isn’t in your keychain. This can happen after restoring from a backup or moving to another Mac. Without it, the saved history can’t be read.";
+
+/* Wrong history key explanation */
+"The key in your keychain doesn’t open your saved history, so it can’t be read." = "The key in your keychain doesn’t open your saved history, so it can’t be read.";
+
+/* Temporarily unavailable keychain explanation */
+"macOS didn’t allow access to the key for your history just now. Clipnoir will try again when your Mac is unlocked." = "macOS didn’t allow access to the key for your history just now. Clipnoir will try again when your Mac is unlocked.";
+
+/* Newer history schema explanation */
+"Your history was saved by a newer version of Clipnoir. Update Clipnoir to open it." = "Your history was saved by a newer version of Clipnoir. Update Clipnoir to open it.";
+
+/* Unreadable history explanation */
+"Something went wrong while reading the history file." = "Something went wrong while reading the history file.";
+
+/* Dismiss history failure */
+"Not Now" = "Not Now";
+
+/* Quit from history failure alert */
+"Quit Clipnoir" = "Quit Clipnoir";
+
+/* Request history reset confirmation */
+"Reset History…" = "Reset History…";
+
+/* Retry reading history */
+"Try Again" = "Try Again";
+
+/* Confirm irreversible history reset */
+"Reset history?" = "Reset history?";
+
+/* History reset consequences */
+"All saved history will be deleted and a new key will be created. This can’t be undone." = "All saved history will be deleted and a new key will be created. This can’t be undone.";
+
+/* Confirm history reset button */
+"Reset History" = "Reset History";
+
+/* Masked image secret */
+"•••• · Image" = "•••• · Image";
+
+/* Masked legacy file secret with unavailable count */
+"•••• · Files" = "•••• · Files";
+
+/* Less than one minute ago */
+"now" = "now";
+
+/* Minutes ago */
+"%lld min" = "%lld min";
+
+/* Hours ago */
+"%lld h" = "%lld h";
+
+/* Days ago */
+"%lld d" = "%lld d";
+
+/* Short byte size below one kilobyte */
+"%@ B" = "%@ B";
+
+/* Login item approval instructions */
+"Allow Clipnoir in Login Items to finish enabling launch at login." = "Allow Clipnoir in Login Items to finish enabling launch at login.";
+
+/* Login item change failed */
+"Couldn’t change launch at login." = "Couldn’t change launch at login.";
+
+/* General settings tab and window title */
+"General" = "General";
+
+/* Privacy settings tab and window title */
+"Privacy" = "Privacy";
+
+/* History settings tab and window title */
+"History & Data" = "History & Data";
+
+/* Place the clipboard panel at the pointer */
+"At pointer" = "At pointer";
+
+/* Place the clipboard panel at screen center */
+"Center of screen" = "Center of screen";
+
+/* General keyboard shortcuts section */
+"Shortcuts" = "Shortcuts";
+
+/* Shortcut recorder instructions */
+"Click a shortcut to change it. Press Esc to cancel." = "Click a shortcut to change it. Press Esc to cancel.";
+
+/* General behavior section */
+"Behavior" = "Behavior";
+
+/* Launch at login toggle */
+"Launch at login" = "Launch at login";
+
+/* Clipboard panel placement setting */
+"Panel position" = "Panel position";
+
+/* Accessibility status row heading */
+"Auto-paste" = "Auto-paste";
+
+/* Auto-paste is available */
+"Accessibility granted" = "Accessibility granted";
+
+/* Auto-paste permission and copy-only fallback */
+"Accessibility is not granted. Return or a click copies only." = "Accessibility is not granted. Return or a click copies only.";
+
+/* Software update checks section */
+"Updates" = "Updates";
+
+/* Opt in to automatic update checks */
+"Check for updates automatically" = "Check for updates automatically";
+
+/* Update check privacy note */
+"Checking for updates is Clipnoir’s only network use." = "Checking for updates is Clipnoir’s only network use.";
+
+/* Muted update check failure */
+"Couldn’t check for updates." = "Couldn’t check for updates.";
+
+/* New version link to release notes */
+"Version %@ is available" = "Version %@ is available";
+
+/* Installed app version row */
+"Version" = "Version";
+
+/* Screen sharing privacy section */
+"Screen sharing" = "Screen sharing";
+
+/* Toggle window capture exclusion */
+"Hide Clipnoir windows from screen capture" = "Hide Clipnoir windows from screen capture";
+
+/* Capture exclusion is disabled */
+"Clipnoir windows may appear in screenshots and screen shares." = "Clipnoir windows may appear in screenshots and screen shares.";
+
+/* Explanation and limitations of share mode */
+"Hides content in history and previews.\nLabels and times stay visible. Press ⌘Y to peek at one item." = "Hides content in history and previews.\nLabels and times stay visible. Press ⌘Y to peek at one item.";
+
+/* Display mirroring is not protected by window capture exclusion */
+"Capture hiding does not cover mirrored displays, AirPlay or projectors. Use share mode there." = "Capture hiding does not cover mirrored displays, AirPlay or projectors. Use share mode there.";
+
+/* Capture exclusion depends on macOS behavior */
+"Protection may change after a macOS update." = "Protection may change after a macOS update.";
+
+/* Record concealed and always-secret app copies */
+"Keep copies from password managers" = "Keep copies from password managers";
+
+/* Concealed and always-secret app items are skipped when disabled */
+"Copies marked by password managers and copies from always-secret apps are not recorded." = "Copies marked by password managers and copies from always-secret apps are not recorded.";
+
+/* Enable secret detection by text patterns */
+"Detect secrets automatically" = "Detect secrets automatically";
+
+/* How long to retain unpinned secrets */
+"Delete unpinned secrets after" = "Delete unpinned secrets after";
+
+/* Never expire secrets setting */
+"Secrets stay until you delete them." = "Secrets stay until you delete them.";
+
+/* Pins are not subject to expiry */
+"Pinned secrets do not expire." = "Pinned secrets do not expire.";
+
+/* Secret paste authentication on Macs with Touch ID */
+"Require Touch ID to paste secrets" = "Require Touch ID to paste secrets";
+
+/* Secret paste authentication without Touch ID */
+"Require login password to paste secrets" = "Require login password to paste secrets";
+
+/* Unpinned item count limit */
+"Keep up to" = "Keep up to";
+
+/* History count and byte limits */
+"Pins do not count toward the item limit. Total storage is limited to 1 GB." = "Pins do not count toward the item limit. Total storage is limited to 1 GB.";
+
+/* History disk usage section */
+"Storage" = "Storage";
+
+/* History disk usage label */
+"Storage used" = "Storage used";
+
+/* Reveal history folder in Finder */
+"Show in Finder" = "Show in Finder";
+
+/* History operations and diagnostics section */
+"Manage data" = "Manage data";
+
+/* Clear unpinned history row */
+"Clear history" = "Clear history";
+
+/* Show the clear history confirmation */
+"Clear history…" = "Clear history…";
+
+/* Explain clearing unpinned history */
+"Removes unpinned items. Keeps your pins." = "Removes unpinned items. Keeps your pins.";
+
+/* Diagnostics row name */
+"Diagnostics" = "Diagnostics";
+
+/* Copy content-free diagnostics */
+"Copy diagnostics" = "Copy diagnostics";
+
+/* Content-free diagnostic report description */
+"Includes versions, settings, counts and timings. Never includes clipboard content." = "Includes versions, settings, counts and timings. Never includes clipboard content.";
+
+/* Delete all history row */
+"Delete everything" = "Delete everything";
+
+/* Show irreversible history deletion confirmation */
+"Delete everything…" = "Delete everything…";
+
+/* Scope of deleting everything */
+"Includes pins and the encryption key." = "Includes pins and the encryption key.";
+
+/* No disk usage stats are available */
+"Storage information unavailable" = "Storage information unavailable";
+
+/* Disclosure of secret detection rules */
+"What is detected?" = "What is detected?";
+
+/* Supported token and key patterns */
+"API keys and tokens for OpenAI, Anthropic, GitHub and AWS; JWTs and PEM private keys." = "API keys and tokens for OpenAI, Anthropic, GitHub and AWS; JWTs and PEM private keys.";
+
+/* Database and environment secret patterns */
+"Database URLs containing passwords, and .env entries containing keys or passwords." = "Database URLs containing passwords, and .env entries containing keys or passwords.";
+
+/* Pattern detection is text-only; explicit signals are independent */
+"Pattern detection checks text, not images or files. Concealed copies from password managers and copies from the apps below are also kept secret." = "Pattern detection checks text, not images or files. Concealed copies from password managers and copies from the apps below are also kept secret.";
+
+/* Scope of automatic secret pattern detection */
+"Pattern detection checks text, not images or files." = "Pattern detection checks text, not images or files.";
+
+/* Configured app list heading */
+"Always-secret apps" = "Always-secret apps";
+
+/* Empty always-secret app list */
+"No apps added.\nUse + to choose an app." = "No apps added.\nUse + to choose an app.";
+
+/* App picker button accessibility label */
+"Add an always-secret app" = "Add an always-secret app";
+
+/* Always-secret app remove button accessibility label */
+"Remove selected app" = "Remove selected app";
+
+/* Shortcut recording prompt */
+"Type a shortcut…" = "Type a shortcut…";
+
+/* Shortcut not configured */
+"Not set" = "Not set";
+
+/* Do not automatically delete secrets */
+"Never" = "Never";
+
+/* Secret expiry option */
+"1 hour" = "1 hour";
+
+/* Secret expiry option */
+"8 hours" = "8 hours";
+
+/* Secret expiry option */
+"24 hours" = "24 hours";
+
+/* Secret expiry option */
+"7 days" = "7 days";
+
+/* Default always-secret app when unavailable */
+"Passwords" = "Passwords";
+
+/* Default always-secret app when unavailable */
+"Keychain Access" = "Keychain Access";
+
+/* An always-secret app could not be found */
+"Unavailable app" = "Unavailable app";
+
+/* History limit could not be applied */
+"Couldn’t change the history limit." = "Couldn’t change the history limit.";
+
+/* Confirm irreversible history reset */
+"Delete everything?" = "Delete everything?";
+
+/* Delete history and encryption key consequences */
+"All items, including pins and the encryption key, will be removed. This cannot be undone." = "All items, including pins and the encryption key, will be removed. This cannot be undone.";
+
+/* Confirm deleting all history */
+"history.deleteAllButton" = "Delete everything";
+
+/* Clear history failed */
+"Couldn’t clear the history." = "Couldn’t clear the history.";
+
+/* Copy diagnostics success */
+"Diagnostics copied." = "Diagnostics copied.";
+
+/* Copy diagnostics failed */
+"Couldn’t copy diagnostics." = "Couldn’t copy diagnostics.";
+
+/* Shortcut to open the history panel */
+"Open Clipnoir" = "Open Clipnoir";
+
+/* Shortcut to toggle share mode */
+"Share mode" = "Share mode";
+
+/* Shortcut to pause and resume capture */
+"Pause / resume capture" = "Pause / resume capture";
+
+/* Shortcut to skip the next clipboard change */
+"Ignore next copy" = "Ignore next copy";
+
+/* Shortcut conflict; includes combination and owner */
+"%@ is used by %@. Shortcut not changed." = "%@ is used by %@. Shortcut not changed.";
+
+/* Shortcut registration error */
+"Couldn’t register this shortcut. Shortcut not changed." = "Couldn’t register this shortcut. Shortcut not changed.";
+
+/* Accessibility label for an unavailable saved shortcut with a known conflict */
+"%@, used by %@" = "%@, used by %@";
+
+/* Accessibility label for an unregistered saved shortcut */
+"%@, unavailable" = "%@, unavailable";
+
+/* Name of a conflicting Clipnoir shortcut */
+"Clipnoir’s %@" = "Clipnoir’s %@";
+
+/* The fixed panel Settings shortcut */
+"Clipnoir’s Settings" = "Clipnoir’s Settings";
+
+/* Unknown owner of a taken shortcut */
+"another app" = "another app";
+
+/* System shortcut owner */
+"Spotlight" = "Spotlight";
+
+/* System shortcut owner */
+"Screenshot" = "Screenshot";
+
+/* System shortcut owner */
+"Mission Control" = "Mission Control";
+
+/* System shortcut owner */
+"Input Sources" = "Input Sources";
+
+/* System shortcut owner */
+"Dictation" = "Dictation";
+
+/* Toggle share mode menu item */
+"Share Mode" = "Share Mode";
+
+/* Toggle capture menu item */
+"Pause Capture" = "Pause Capture";
+
+/* Skip one clipboard change menu item */
+"Ignore Next Copy" = "Ignore Next Copy";
+
+/* Ask to remove unpinned history menu item */
+"Clear History…" = "Clear History…";
+
+/* Open the Settings window */
+"Settings…" = "Settings…";
+
+/* Reopen history failure alert */
+"History Unavailable…" = "History Unavailable…";
+
+/* Quit menu item */
+"menu.quit" = "Quit Clipnoir";
+
+/* Paused status item accessibility label */
+"Clipnoir, capture paused" = "Clipnoir, capture paused";
+
+/* Share mode status item accessibility label */
+"Clipnoir, share mode on" = "Clipnoir, share mode on";
+
+/* Version value when running an unbundled build */
+"Unavailable" = "Unavailable";
+
+/* Version and build from the app bundle */
+"%@ (%@)" = "%@ (%@)";

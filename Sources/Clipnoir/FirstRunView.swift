@@ -4,10 +4,10 @@ import SwiftUI
 
 enum FirstRunCopy {
     static var granted: String {
-        String(localized: "Clipnoir can paste for you", comment: "First-run Accessibility status when trusted")
+        L10n.text("Clipnoir can paste for you", comment: "First-run Accessibility status when trusted")
     }
     static var noticed: String {
-        String(localized: "Clipnoir opened. You’re all set.", comment: "First-run confirmation after the history shortcut worked")
+        L10n.text("Clipnoir opened. You’re all set.", comment: "First-run confirmation after the history shortcut worked")
     }
 }
 
@@ -21,6 +21,7 @@ struct FirstRunView: View {
     private var palette = SettingsPalette()
 
     private var step: FirstRunFlow.Step { session.flow.step }
+    private var isThai: Bool { L10n.current.language == .thai }
     private var openShortcut: ShortcutBinding? { session.shortcuts.active[.openPanel] }
     private var shareShortcut: ShortcutBinding? { session.shortcuts.active[.shareMode] }
 
@@ -78,18 +79,18 @@ struct FirstRunView: View {
 
     private var title: String {
         switch step {
-        case .welcome: String(localized: "Welcome to Clipnoir", comment: "First-run welcome heading")
-        case .accessibility: String(localized: "Let Clipnoir paste for you", comment: "First-run Accessibility heading")
-        case .ready: String(localized: "Ready", comment: "First-run final step heading")
+        case .welcome: L10n.text("Welcome to Clipnoir", comment: "First-run welcome heading")
+        case .accessibility: L10n.text("Let Clipnoir paste for you", comment: "First-run Accessibility heading")
+        case .ready: L10n.text("Ready", comment: "First-run final step heading")
         }
     }
 
     private var welcome: some View {
         VStack(spacing: 0) {
-            paragraph(String(localized: "Clipnoir keeps a history of what you copy on this Mac, with secrets hidden from people watching your screen.", comment: "First-run introduction"))
+            paragraph(L10n.text("Clipnoir keeps a history of what you copy on this Mac, with secrets hidden from people watching your screen.", comment: "First-run introduction"))
             menuIllustration.padding(.top, 24)
             if let openShortcut {
-                shortcutPrompt(String(localized: "Or open it with", comment: "First-run introduction to the active history shortcut"),
+                shortcutPrompt(L10n.text("Or open it with", comment: "First-run introduction to the active history shortcut"),
                                binding: openShortcut)
                     .padding(.top, 16)
             }
@@ -113,29 +114,29 @@ struct FirstRunView: View {
             .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(palette.border, lineWidth: 1) }
             Rectangle().fill(palette.muted).frame(width: 1, height: 16)
                 .padding(.trailing, 92)
-            paragraph(String(localized: "Find Clipnoir here", comment: "First-run label pointing to the icon in the illustrated menu bar"), size: 12)
+            paragraph(L10n.text("Find Clipnoir here", comment: "First-run label pointing to the icon in the illustrated menu bar"), size: 12)
                 .foregroundStyle(palette.muted)
                 .padding(.trailing, 56)
         }
         .padding(.horizontal, 24)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: "Find the Clipnoir icon in the menu bar.", comment: "VoiceOver description of the first-run menu bar illustration"))
+        .accessibilityLabel(L10n.text("Find the Clipnoir icon in the menu bar.", comment: "VoiceOver description of the first-run menu bar illustration"))
     }
 
     private func accessibilityStep(_ permission: FirstRunFlow.Permission) -> some View {
         VStack(spacing: 0) {
-            paragraph(String(localized: "Press Return or click an item to paste it into the app you’re using.", comment: "First-run auto-paste benefit"))
-            paragraph(String(localized: "Accessibility is used only to press ⌘V for you. Clipnoir does not read your screen or what you type.", comment: "First-run explanation of the scope of Accessibility access"), size: 12)
+            paragraph(L10n.text("Press Return or click an item to paste it into the app you’re using.", comment: "First-run auto-paste benefit"))
+            paragraph(L10n.text("Accessibility is used only to press ⌘V for you. Clipnoir does not read your screen or what you type.", comment: "First-run explanation of the scope of Accessibility access"), size: 12)
                 .foregroundStyle(palette.muted)
                 .padding(.top, 8)
             statusRow(permission == .granted ? FirstRunCopy.granted
-                      : String(localized: "Waiting for permission…", comment: "First-run Accessibility status while untrusted"),
+                      : L10n.text("Waiting for permission…", comment: "First-run Accessibility status while untrusted"),
                       checked: permission == .granted, bordered: true)
                 .padding(.top, 16)
             if permission == .troubleshooting {
                 troubleshooting.padding(.top, 16)
             } else if permission == .waiting {
-                paragraph(String(localized: "Without it, Return or a click only copies. Then press ⌘V to paste.", comment: "First-run copy-only explanation"), size: 12)
+                paragraph(L10n.text("Without it, Return or a click only copies. Then press ⌘V to paste.", comment: "First-run copy-only explanation"), size: 12)
                     .foregroundStyle(palette.muted)
                     .padding(.top, 8)
                 paragraph(settingsPath, size: 11)
@@ -149,11 +150,11 @@ struct FirstRunView: View {
         HStack(alignment: .top, spacing: 8) {
             SettingsWarningIcon().accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 8) {
-                paragraph(String(localized: "Turned it on, but auto-paste still isn’t available?", comment: "First-run stale Accessibility entry warning"), size: 12)
+                paragraph(L10n.text("Turned it on, but auto-paste still isn’t available?", comment: "First-run stale Accessibility entry warning"), size: 12)
                 VStack(alignment: .leading, spacing: 0) {
-                    instruction(1, String(localized: "In Privacy & Security → Accessibility, select Clipnoir.", comment: "First step to repair stale Accessibility permission"))
-                    instruction(2, String(localized: "Click −.", comment: "Remove the stale Clipnoir entry using the minus button"))
-                    instruction(3, String(localized: "Turn it on again, or add Clipnoir with +.", comment: "Grant Accessibility again, using the plus button if needed"))
+                    instruction(1, L10n.text("In Privacy & Security → Accessibility, select Clipnoir.", comment: "First step to repair stale Accessibility permission"))
+                    instruction(2, L10n.text("Click −.", comment: "Remove the stale Clipnoir entry using the minus button"))
+                    instruction(3, L10n.text("Turn it on again, or add Clipnoir with +.", comment: "Grant Accessibility again, using the plus button if needed"))
                 }
                 .padding(.leading, 8)
             }
@@ -165,19 +166,19 @@ struct FirstRunView: View {
 
     private func instruction(_ number: Int, _ message: String) -> some View {
         HStack(alignment: .top, spacing: 4) {
-            paragraph(String(localized: "\(number).", comment: "Ordinal prefix for a first-run troubleshooting instruction"), size: 12)
+            paragraph(L10n.text("\(number).", comment: "Ordinal prefix for a first-run troubleshooting instruction"), size: 12)
                 .accessibilityHidden(true)
             paragraph(message, size: 12)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: "Instruction \(number): \(message)", comment: "VoiceOver label for a numbered first-run troubleshooting instruction"))
+        .accessibilityLabel(L10n.text("Instruction \(number): \(message)", comment: "VoiceOver label for a numbered first-run troubleshooting instruction"))
     }
 
     private var settingsPath: String {
         let segments = [
-            String(localized: "System Settings", comment: "First-run Accessibility path, first segment"),
-            String(localized: "→ Privacy & Security", comment: "First-run Accessibility path, second segment with leading arrow"),
-            String(localized: "→ Accessibility", comment: "First-run Accessibility path, final segment with leading arrow")
+            L10n.text("System Settings", comment: "First-run Accessibility path, first segment"),
+            L10n.text("→ Privacy & Security", comment: "First-run Accessibility path, second segment with leading arrow"),
+            L10n.text("→ Accessibility", comment: "First-run Accessibility path, final segment with leading arrow")
         ]
         // Keep each arrow with its destination and wrap only between segments.
         return segments.map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }.joined(separator: " ")
@@ -188,19 +189,19 @@ struct FirstRunView: View {
             if noticed {
                 statusRow(FirstRunCopy.noticed, checked: true, bordered: false)
             } else if let openShortcut {
-                shortcutPrompt(String(localized: "Copy anything, then press", comment: "First-run Ready prompt followed by the active history shortcut"),
+                shortcutPrompt(L10n.text("Copy anything, then press", comment: "First-run Ready prompt followed by the active history shortcut"),
                                binding: openShortcut)
             } else {
-                paragraph(String(localized: "Copy anything, then open Clipnoir from the menu bar.", comment: "First-run Ready prompt when no history hotkey is registered"))
+                paragraph(L10n.text("Copy anything, then open Clipnoir from the menu bar.", comment: "First-run Ready prompt when no history hotkey is registered"))
             }
             shareLine.padding(.top, 24)
-            Toggle(String(localized: "Open Clipnoir at login", comment: "First-run launch at login checkbox"),
+            Toggle(L10n.text("Open Clipnoir at login", comment: "First-run launch at login checkbox"),
                    isOn: $session.flow.openAtLogin)
                 .toggleStyle(.checkbox)
                 .frame(minHeight: 24)
                 .padding(.top, 24)
             if copyOnly {
-                paragraph(String(localized: "Copy-only for now. Turn on auto-paste any time in Settings → General.", comment: "First-run Ready note when Accessibility was skipped or is unavailable"), size: 12)
+                paragraph(L10n.text("Copy-only for now. Turn on auto-paste any time in Settings → General.", comment: "First-run Ready note when Accessibility was skipped or is unavailable"), size: 12)
                     .foregroundStyle(palette.muted)
                     .padding(.top, 16)
             }
@@ -211,10 +212,10 @@ struct FirstRunView: View {
         HStack(spacing: 8) {
             menuGlyph(size: 16, color: Color(nsColor: .shareAmber))
             if let shareShortcut {
-                shortcutPrompt(String(localized: "Sharing your screen? Press", comment: "First-run prompt followed by the active share mode shortcut"),
+                shortcutPrompt(L10n.text("Sharing your screen? Press", comment: "First-run prompt followed by the active share mode shortcut"),
                                binding: shareShortcut, size: 12)
             } else {
-                paragraph(String(localized: "Share mode is available from the menu bar.", comment: "First-run share mode hint when no share mode hotkey is registered"), size: 12)
+                paragraph(L10n.text("Share mode is available from the menu bar.", comment: "First-run share mode hint when no share mode hotkey is registered"), size: 12)
             }
         }
     }
@@ -242,17 +243,18 @@ struct FirstRunView: View {
         HStack(spacing: 8) {
             Group {
                 if step != .welcome {
-                    Button(String(localized: "Back", comment: "First-run previous step")) { action(.back) }
+                    Button(L10n.text("Back", comment: "First-run previous step")) { action(.back) }
                 }
             }
-            .frame(width: 64, alignment: .leading)
-            Text(String(localized: "Step \(step.number) of 3", comment: "First-run progress through three steps"))
+            .frame(width: isThai ? 80 : 64, alignment: .leading)
+            Text(L10n.text("Step \(step.number) of 3", comment: "First-run progress through three steps"))
                 .font(.system(size: 11)).foregroundStyle(palette.muted)
                 .fixedSize()
+                .frame(minHeight: isThai ? 24 : nil)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 8) {
                 if needsPermission {
-                    Button(String(localized: "Not now", comment: "Skip Accessibility and use copy-only"),
+                    Button(L10n.text("Not now", comment: "Skip Accessibility and use copy-only"),
                            action: { action(.skip) })
                 }
                 Button(action: { action(.advance) }) {
@@ -276,12 +278,12 @@ struct FirstRunView: View {
 
     private var defaultTitle: String {
         if needsPermission {
-            return String(localized: "Open System Settings", comment: "Open the Accessibility privacy pane")
+            return L10n.text("Open System Settings", comment: "Open the Accessibility privacy pane")
         }
         if case .ready = step {
-            return String(localized: "Start using Clipnoir", comment: "Complete first run")
+            return L10n.text("Start using Clipnoir", comment: "Complete first run")
         }
-        return String(localized: "Continue", comment: "Advance to the next first-run step")
+        return L10n.text("Continue", comment: "Advance to the next first-run step")
     }
 
     private func shortcutPrompt(_ message: String, binding: ShortcutBinding, size: CGFloat = 13) -> some View {
@@ -298,7 +300,7 @@ struct FirstRunView: View {
     }
 
     private func paragraph(_ value: String, size: CGFloat = 13) -> some View {
-        Text(value).font(.system(size: size)).lineSpacing(8)
+        Text(value).font(.system(size: size)).lineSpacing(isThai ? 12 : 8)
             .fixedSize(horizontal: false, vertical: true).frame(minHeight: 24)
     }
 

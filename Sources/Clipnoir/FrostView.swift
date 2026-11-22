@@ -175,13 +175,14 @@ private struct FrostSurface: View {
             Text(maskLabel)
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(ink)
+                .frame(minHeight: thaiLineHeight)
             if let reveal {
-                if requiresAuthentication {
-                    Text("⌘Y to reveal (Touch ID)", comment: "Keyboard and authentication hint for a masked secret")
-                } else {
-                    Text("⌘Y to peek", comment: "Keyboard hint for a masked non-secret in share mode")
-                }
-                Text("Reveal one item for 5 seconds.", comment: "Reveal duration note")
+                Text(requiresAuthentication
+                    ? L10n.text("⌘Y to reveal (Touch ID)", comment: "Keyboard and authentication hint for a masked secret")
+                    : L10n.text("⌘Y to peek", comment: "Keyboard hint for a masked non-secret in share mode"))
+                    .frame(minHeight: thaiLineHeight)
+                Text(L10n.text("Reveal one item for 5 seconds.", comment: "Reveal duration note"))
+                    .frame(minHeight: thaiLineHeight)
                 HStack(spacing: 8) {
                     RevealPushButton(action: reveal)
                         .fixedSize()
@@ -190,7 +191,7 @@ private struct FrostSurface: View {
                                 RoundedRectangle(cornerRadius: 6).strokeBorder(ink, lineWidth: 1).allowsHitTesting(false)
                             }
                         }
-                    Text("⌘Y").font(.system(size: 11))
+                    Text(verbatim: "⌘Y").font(.system(size: 11))
                 }
             }
         }
@@ -200,11 +201,13 @@ private struct FrostSurface: View {
         .padding(24)
     }
 
+    private var thaiLineHeight: CGFloat? { L10n.current.language == .thai ? 24 : nil }
+
     @ViewBuilder private var decoys: some View {
         if inline {
             Color.clear
                 .overlay(alignment: .leading) {
-                    Text("xx xxxx xxx xxxxxx xxxx xxxxx xxxx xxxx")
+                    Text(verbatim: "xx xxxx xxx xxxxxx xxxx xxxxx xxxx xxxx")
                         .font(.system(size: 15, weight: .semibold))
                         .tracking(1)
                         .foregroundStyle(muted)
@@ -251,7 +254,7 @@ private struct RevealPushButton: NSViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator(action: action) }
     func makeNSView(context: Context) -> NSButton {
-        let button = NSButton(title: String(localized: "Reveal", comment: "Reveal the selected secret"),
+        let button = NSButton(title: L10n.text("frost.revealButton", comment: "Reveal the selected secret"),
                               target: context.coordinator, action: #selector(Coordinator.reveal))
         button.bezelStyle = .push
         button.controlSize = .regular
@@ -300,16 +303,5 @@ final class RevealHairline: NSView {
 }
 
 extension IndexEntry {
-    var secretMaskLabel: String {
-        switch kind {
-        case .text: String(localized: "•••• · \(charCount) characters", comment: "Masked text secret and its character count")
-        case .image: String(localized: "•••• · Image", comment: "Masked image secret")
-        case .file:
-            if let fileCount {
-                String(localized: "•••• · \(fileCount) files", comment: "Masked file secret and its file count")
-            } else {
-                String(localized: "•••• · Files", comment: "Masked legacy file secret with unavailable count")
-            }
-        }
-    }
+    var secretMaskLabel: String { L10n.current.mask(for: self) }
 }

@@ -7,9 +7,9 @@ enum SettingsTab: String, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .general: String(localized: "General", comment: "General settings tab and window title")
-        case .privacy: String(localized: "Privacy", comment: "Privacy settings tab and window title")
-        case .history: String(localized: "History & Data", comment: "History settings tab and window title")
+        case .general: L10n.text("General", comment: "General settings tab and window title")
+        case .privacy: L10n.text("Privacy", comment: "Privacy settings tab and window title")
+        case .history: L10n.text("History & Data", comment: "History settings tab and window title")
         }
     }
     var symbol: String {
@@ -26,8 +26,8 @@ enum PanelPosition: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .pointer: String(localized: "At pointer", comment: "Place the clipboard panel at the pointer")
-        case .center: String(localized: "Center of screen", comment: "Place the clipboard panel at screen center")
+        case .pointer: L10n.text("At pointer", comment: "Place the clipboard panel at the pointer")
+        case .center: L10n.text("Center of screen", comment: "Place the clipboard panel at screen center")
         }
     }
 }

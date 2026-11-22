@@ -17,6 +17,8 @@ trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$1" "$app/Contents/MacOS/Clipnoir"
+# Put translations in the main bundle for macOS per-app language selection.
+cp -R "$2/en.lproj" "$2/th.lproj" "$app/Contents/Resources/"
 cp design/logo/kit/menubar/clipnoir-menubar-18.png "$app/Contents/Resources/"
 cp design/logo/kit/menubar/clipnoir-menubar-18@2x.png "$app/Contents/Resources/"
 cp design/logo/kit/appicon/Clipnoir.icns "$app/Contents/Resources/"

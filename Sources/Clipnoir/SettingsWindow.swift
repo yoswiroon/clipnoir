@@ -127,7 +127,7 @@ final class SettingsSession {
             try await model.setItemLimit(limit)
             preferences.saveItemLimit(limit)
         } catch {
-            notice = String(localized: "Couldn’t change the history limit.", comment: "History limit could not be applied")
+            notice = L10n.text("Couldn’t change the history limit.", comment: "History limit could not be applied")
         }
         await refreshStorage()
     }
@@ -138,11 +138,11 @@ final class SettingsSession {
         defer { editingHistory = false }
         notice = nil
         showingSheet = true
-        let title = delete ? String(localized: "Delete everything?", comment: "Confirm irreversible history reset") : HistoryAlertCopy.clearTitle
+        let title = delete ? L10n.text("Delete everything?", comment: "Confirm irreversible history reset") : HistoryAlertCopy.clearTitle
         let message = delete
-            ? String(localized: "All items, including pins and the encryption key, will be removed. This cannot be undone.", comment: "Delete history and encryption key consequences")
+            ? L10n.text("All items, including pins and the encryption key, will be removed. This cannot be undone.", comment: "Delete history and encryption key consequences")
             : HistoryAlertCopy.clearMessage
-        let action = delete ? String(localized: "Delete everything", comment: "Confirm deleting all history") : HistoryAlertCopy.clearButton
+        let action = delete ? L10n.text("history.deleteAllButton", comment: "Confirm deleting all history") : HistoryAlertCopy.clearButton
         let result = await alerts.show(title: title, message: message, actions: [
             .init(choice: .confirm, title: action, destructive: true),
             .init(choice: .cancel, title: HistoryAlertCopy.cancelButton)
@@ -154,7 +154,7 @@ final class SettingsSession {
             if model.failure != nil { showFailure() }
         } else {
             do { try await model.clearUnpinned() }
-            catch { notice = String(localized: "Couldn’t clear the history.", comment: "Clear history failed") }
+            catch { notice = L10n.text("Couldn’t clear the history.", comment: "Clear history failed") }
         }
         await refreshStorage()
     }
@@ -176,8 +176,8 @@ final class SettingsSession {
         let report = SettingsDiagnostics.build(appVersion: version.version, build: version.build, macOS: ProcessInfo.processInfo.operatingSystemVersion,
             preferences: values, storage: stats, timings: timings(), state: model.historyState)
         notice = PasteEngine.copy(report)
-            ? String(localized: "Diagnostics copied.", comment: "Copy diagnostics success")
-            : String(localized: "Couldn’t copy diagnostics.", comment: "Copy diagnostics failed")
+            ? L10n.text("Diagnostics copied.", comment: "Copy diagnostics success")
+            : L10n.text("Couldn’t copy diagnostics.", comment: "Copy diagnostics failed")
     }
 }
 

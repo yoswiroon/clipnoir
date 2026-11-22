@@ -46,7 +46,7 @@ final class FirstRunWindowController: NSObject, NSWindowDelegate {
         window = panel
         super.init()
         window.delegate = self
-        window.title = String(localized: "Clipnoir", comment: "First-run window title")
+        window.title = L10n.text("Clipnoir", comment: "First-run window title")
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.titlebarSeparatorStyle = .none

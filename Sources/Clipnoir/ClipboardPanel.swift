@@ -14,9 +14,9 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         var message: String {
             switch self {
             case .pinLimit:
-                String(localized: "Can’t pin: pinned items would exceed 1 GB.", comment: "Footer notice for the pinned history size limit")
+                L10n.text("Can’t pin: pinned items would exceed 1 GB.", comment: "Footer notice for the pinned history size limit")
             case .confirmDelete:
-                String(localized: "Press ⌥⌫ again to delete this pinned item.", comment: "Footer notice before deleting a pinned history item")
+                L10n.text("Press ⌥⌫ again to delete this pinned item.", comment: "Footer notice before deleting a pinned history item")
             }
         }
     }
@@ -48,7 +48,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     private let headerLine = NSBox()
     private let footer = NSView(frame: NSRect(x: 16, y: 0, width: 688, height: 32))
     private let primaryHint = CenteredLabel(labelWithString: "")
-    private let pinHint = CenteredLabel(labelWithString: String(localized: "Pin", comment: "Pin key hint"))
+    private let pinHint = CenteredLabel(labelWithString: L10n.text("Pin", comment: "Pin key hint"))
     private let footerNotice = CenteredLabel(labelWithString: "")
     private var footerHints: [(key: CenteredLabel, action: CenteredLabel)] = []
     private var hintIsPinned = false
@@ -112,7 +112,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         self.defaults = defaults; self.showClipnoirSettings = showSettings
         super.init(contentRect: NSRect(x: 0, y: 0, width: 720, height: 460),
                    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        title = String(localized: "Clipnoir", comment: "Panel window title")
+        title = L10n.text("Clipnoir", comment: "Panel window title")
         level = .floating; hidesOnDeactivate = false; isReleasedWhenClosed = false
         acceptsMouseMovedEvents = true
         isOpaque = false; backgroundColor = .clear; hasShadow = true; sharingType = .none
@@ -123,8 +123,8 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         contentView = glass
         root.frame = NSRect(x: 0, y: 0, width: 720, height: 460)
         root.autoresizingMask = [.width, .height]
-        search.placeholderString = String(localized: "Search", comment: "History search placeholder")
-        search.setAccessibilityLabel(String(localized: "Search history", comment: "Search accessibility label"))
+        search.placeholderString = L10n.text("Search", comment: "History search placeholder")
+        search.setAccessibilityLabel(L10n.text("Search history", comment: "Search accessibility label"))
         search.delegate = self; search.sendsSearchStringImmediately = true
         search.drawsBackground = true
         search.backgroundColor = .textBackgroundColor
@@ -134,9 +134,9 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         search.layer?.borderColor = NSColor.separatorColor.cgColor
         root.addSubview(search)
         segments = NSSegmentedControl(labels: [
-            String(localized: "All", comment: "All items filter"), String(localized: "Text", comment: "Text filter"),
-            String(localized: "Images", comment: "Images filter"), String(localized: "Files", comment: "Files filter"),
-            String(localized: "Secrets", comment: "Secrets filter")], trackingMode: .selectOne, target: self, action: #selector(filterChanged))
+            L10n.text("All", comment: "All items filter"), L10n.text("Text", comment: "Text filter"),
+            L10n.text("Images", comment: "Images filter"), L10n.text("Files", comment: "Files filter"),
+            L10n.text("Secrets", comment: "Secrets filter")], trackingMode: .selectOne, target: self, action: #selector(filterChanged))
         segments.font = .systemFont(ofSize: 11)
         segments.segmentStyle = .rounded
         segments.selectedSegmentBezelColor = .controlBackgroundColor
@@ -157,7 +157,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         table.registerForDraggedTypes([Self.pinDragType])
         table.setDraggingSourceOperationMask(.move, forLocal: true)
         table.setDraggingSourceOperationMask([], forLocal: false)
-        table.setAccessibilityLabel(String(localized: "Clipboard history", comment: "History table accessibility label"))
+        table.setAccessibilityLabel(L10n.text("Clipboard history", comment: "History table accessibility label"))
         scroll.documentView = table; scroll.hasVerticalScroller = true; scroll.autohidesScrollers = true; scroll.drawsBackground = false
         root.addSubview(scroll)
         header.font = .systemFont(ofSize: 11); header.textColor = .secondaryLabelColor
@@ -170,10 +170,10 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         root.addSubview(header); root.addSubview(visibilityLabel); root.addSubview(previewRegion)
         empty.alignment = .center; empty.textColor = .secondaryLabelColor
         root.addSubview(empty)
-        let message = CenteredLabel(labelWithString: String(localized: "Grant Accessibility to paste automatically", comment: "Copy-only permission banner"))
+        let message = CenteredLabel(labelWithString: L10n.text("Grant Accessibility to paste automatically", comment: "Copy-only permission banner"))
         message.font = .systemFont(ofSize: 11); message.frame = NSRect(x: 12, y: 4, width: 480, height: 24)
         banner.addSubview(message)
-        let settings = NSButton(title: String(localized: "Open Settings", comment: "Open Accessibility settings button"), target: self, action: #selector(openSettings))
+        let settings = NSButton(title: L10n.text("Open Settings", comment: "Open Accessibility settings button"), target: self, action: #selector(openSettings))
         settings.bezelStyle = .rounded; settings.controlSize = .small
         settings.frame = NSRect(x: 588, y: 4, width: 120, height: 24); banner.addSubview(settings)
         let bannerLine = NSBox(frame: NSRect(x: 0, y: 0, width: 720, height: 1))
@@ -197,9 +197,9 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         root.addSubview(shareStrip)
         for (key, actionLabel) in [
             ("↩", primaryHint),
-            ("⌘↩", CenteredLabel(labelWithString: String(localized: "Copy", comment: "Copy key hint"))),
-            ("⌘Y", CenteredLabel(labelWithString: String(localized: "Reveal", comment: "Reveal key hint"))),
-            ("⇧↩", CenteredLabel(labelWithString: String(localized: "Plain text", comment: "Plain text key hint"))),
+            ("⌘↩", CenteredLabel(labelWithString: L10n.text("Copy", comment: "Copy key hint"))),
+            ("⌘Y", CenteredLabel(labelWithString: L10n.text("Reveal", comment: "Reveal key hint"))),
+            ("⇧↩", CenteredLabel(labelWithString: L10n.text("Plain text", comment: "Plain text key hint"))),
             ("⌥P", pinHint)
         ] {
             let keyLabel = CenteredLabel(labelWithString: key)
@@ -232,7 +232,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         layoutTrust = trust
         banner.isHidden = trust
         shareStrip.isHidden = !shareMode
-        primaryHint.stringValue = trust ? String(localized: "Paste", comment: "Paste key hint") : String(localized: "Copy", comment: "Copy-only Return hint")
+        primaryHint.stringValue = trust ? L10n.text("Paste", comment: "Paste key hint") : L10n.text("Copy", comment: "Copy-only Return hint")
         layoutFooterHints()
         let stripTop = root.bounds.maxY
         shareStrip.frame = NSRect(x: 0, y: stripTop - 28, width: 720, height: 28)
@@ -315,7 +315,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     }
     private func updateShareShortcutHint() {
         shareTurnOff.stringValue = shareShortcut.map { shortcut in
-            String(localized: "\(shortcut.display) Turn off", comment: "Share mode toggle shortcut on the share strip")
+            L10n.text("\(shortcut.display) Turn off", comment: "Share mode toggle shortcut on the share strip")
         } ?? ""
     }
     func prepareOffscreen() { contentView?.layoutSubtreeIfNeeded(); displayIfNeeded() }
@@ -423,10 +423,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         if resultsDirty {
             allIDs = Set(model.index.results().orderedItems.map(\.id))
             if shareMode {
-                let count = model.index.secretCount
-                let summary = AttributedString(localized: "Share mode · previews hidden · ^[\(count) secrets](inflect: true)",
-                                               comment: "Share strip and the total number of secrets")
-                shareSummary.stringValue = String(summary.characters)
+                shareSummary.stringValue = L10n.current.shareSummary(secretCount: model.index.secretCount)
             }
         }
         let oldPosition = old.flatMap { id in items.firstIndex { $0.id == id } }
@@ -468,16 +465,16 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         scroll.isHidden = items.isEmpty
         switch model.state {
         case .loading: empty.stringValue = ""
-        case .failed: empty.stringValue = String(localized: "History can’t be opened.", comment: "History loading failure")
+        case .failed: empty.stringValue = L10n.text("History can’t be opened.", comment: "History loading failure")
         case .ready:
             if allIDs.isEmpty {
-                var value = String(localized: "Start by copying something\nCopied text, images and files will appear here.", comment: "Empty history")
+                var value = L10n.text("Start by copying something\nCopied text, images and files will appear here.", comment: "Empty history")
                 if let openShortcut {
-                    value += "\n" + String(localized: "Open Clipnoir with \(openShortcut.display)", comment: "Empty history keyboard shortcut hint")
+                    value += "\n" + L10n.text("Open Clipnoir with \(openShortcut.display)", comment: "Empty history keyboard shortcut hint")
                 }
                 empty.stringValue = value
             } else {
-                empty.stringValue = String(localized: "No results\nTry another word, or press Esc to clear search.", comment: "No matching history")
+                empty.stringValue = L10n.text("No results\nTry another word, or press Esc to clear search.", comment: "No matching history")
             }
         }
         if !empty.isHidden, model.state == .ready {
@@ -508,7 +505,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     func tableView(_ tableView: NSTableView, isGroupRow row: Int) -> Bool { rows[row] == nil }
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         guard let entry = rows[row] else {
-            let label = CenteredLabel(labelWithString: row == 0 ? String(localized: "Pinned", comment: "Pinned section") : String(localized: "History", comment: "History section"))
+            let label = CenteredLabel(labelWithString: row == 0 ? L10n.text("Pinned", comment: "Pinned section") : L10n.text("History", comment: "History section"))
             label.font = .systemFont(ofSize: 11, weight: .semibold); label.textColor = .secondaryLabelColor
             let view = NSView(frame: NSRect(x: 0, y: 0, width: tableView.bounds.width, height: 24))
             label.frame = view.bounds.insetBy(dx: 8, dy: 0)
@@ -526,7 +523,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         let mask = maskLabel(for: entry)
         let value: String
         if mask != nil { value = "" }
-        else if entry.kind == .image { value = String(localized: "Image", comment: "Image row kind") + " " + entry.preview }
+        else if entry.kind == .image { value = L10n.text("Image", comment: "Image row kind") + " " + entry.preview }
         else { value = entry.preview }
         cell.showContent(id: entry.id, value: value, query: search.stringValue, mask: mask)
         cell.applySelection(tableView.isRowSelected(row))
@@ -601,19 +598,10 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         }
     }
     private func formattedSize(_ bytes: Int64) -> String {
-        switch PanelSizeUnit(byteCount: bytes) {
-        case .bytes: String(localized: "\(bytes.formatted()) B", comment: "Short byte size below one kilobyte")
-        case .formattedFileSize: ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
-        }
+        L10n.current.size(bytes)
     }
     private func relative(_ date: Date) -> String {
-        switch RelativeTime(date) {
-        case .now: String(localized: "now", comment: "Less than one minute ago")
-        case .minutes(let n): String(localized: "\(n) min", comment: "Minutes ago")
-        case .hours(let n): String(localized: "\(n) h", comment: "Hours ago")
-        case .days(let n): String(localized: "\(n) d", comment: "Days ago")
-        case .date(let date): date.formatted(date: .abbreviated, time: .omitted)
-        }
+        L10n.current.relative(RelativeTime(date))
     }
     func tableViewSelectionDidChange(_ notification: Notification) {
         if !reloadingRows { updatePreview() }
@@ -717,8 +705,8 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         let hintChanged = hintIsPinned != pinned || hintCanReveal != canReveal
         if hintIsPinned != pinned {
             hintIsPinned = pinned
-            pinHint.stringValue = pinned ? String(localized: "Unpin", comment: "Unpin key hint")
-                : String(localized: "Pin", comment: "Pin key hint")
+            pinHint.stringValue = pinned ? L10n.text("Unpin", comment: "Unpin key hint")
+                : L10n.text("Pin", comment: "Pin key hint")
         }
         hintCanReveal = canReveal
         if hintChanged { layoutFooterHints() }
@@ -772,10 +760,10 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         }
     }
     private func updateHeader(_ entry: IndexEntry) {
-        var parts = [entry.sourceApp.name ?? String(localized: "Unknown app", comment: "Missing source app name"), relative(entry.lastUsedAt)]
+        var parts = [entry.sourceApp.name ?? L10n.text("Unknown app", comment: "Missing source app name"), relative(entry.lastUsedAt)]
         if entry.kind == .file, !entry.isSecret, !shareMode {
             if let count = fileCounts[entry.id], count > 1 {
-                parts.append(String(localized: "\(count) files", comment: "File count in preview header"))
+                parts.append(L10n.text("\(count) files", comment: "File count in preview header"))
             } else if let size = fileSizes[entry.id] { parts.append(formattedSize(size)) }
         } else { parts.append(formattedSize(Int64(entry.byteSize))) }
         header.stringValue = parts.joined(separator: " · ")
@@ -862,7 +850,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             guard !Task.isCancelled, let self else { return }
             defer { if !Task.isCancelled { self.revealLoad = nil } }
             if secret, !revealWithoutAuth {
-                let reason = String(localized: "reveal a secret", comment: "Device owner authentication reason for revealing history")
+                let reason = L10n.text("reveal a secret", comment: "Device owner authentication reason for revealing history")
                 guard await authenticate(reason: reason) else { return }
             }
             guard !Task.isCancelled, activeEntry(id, secret: secret) != nil else { return }
@@ -888,7 +876,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             rowSummary = String(text.prefix(200)).split(whereSeparator: \.isWhitespace).joined(separator: " ")
         case .image:
             let dimensions = content.first { $0.type == "public.png" }.map { CapturePolicy.pixelSize($0.data) } ?? ""
-            rowSummary = String(localized: "Image", comment: "Image row kind") + " " + dimensions
+            rowSummary = L10n.text("Image", comment: "Image row kind") + " " + dimensions
         case .file:
             let data = content.first { $0.type == CapturePolicy.fileType }?.data
             let urls = data.flatMap { try? PastePlan.fileURLs($0) } ?? []
@@ -930,7 +918,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         guard let revealed else { return }
         let remaining = ContinuousClock.now.duration(to: revealed.deadline).components
         let seconds = max(1, Int(remaining.seconds) + (remaining.attoseconds > 0 ? 1 : 0))
-        visibilityLabel.stringValue = String(localized: "Visible · \(seconds) s", comment: "Seconds left before a secret is masked again")
+        visibilityLabel.stringValue = L10n.text("Visible · \(seconds) s", comment: "Seconds left before a secret is masked again")
         visibilityLabel.textColor = .labelColor
     }
     private func showVisibilityHairline(until deadline: ContinuousClock.Instant) {
@@ -1025,7 +1013,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             if entry.isSecret, SecretSettings(defaults: defaults).requireAuthToPasteSecrets {
                 refrost()
                 updatePreview()
-                let reason = String(localized: "paste a secret", comment: "Device owner authentication reason for pasting history")
+                let reason = L10n.text("paste a secret", comment: "Device owner authentication reason for pasting history")
                 guard await authenticate(reason: reason, requiresPasteTarget: !flags.contains(.command)) else { return }
             }
             guard !Task.isCancelled, activeEntry(id, secret: entry.isSecret) != nil else { return }
@@ -1130,7 +1118,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         field.allowsWritingTools = false
         field.isAutomaticTextCompletionEnabled = false
         field.cell?.isScrollable = true
-        let placeholder = String(localized: "Label", comment: "Inline history label placeholder")
+        let placeholder = L10n.text("Label", comment: "Inline history label placeholder")
         field.placeholderAttributedString = NSAttributedString(string: placeholder, attributes: [
             .foregroundColor: NSColor.placeholderTextColor, .font: font
         ])

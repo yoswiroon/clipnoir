@@ -7,6 +7,7 @@ export CLANG_MODULE_CACHE_PATH := $(CURDIR)/.build/clang-module-cache
 export SWIFTPM_MODULECACHE_OVERRIDE := $(CURDIR)/.build/swift-module-cache
 
 SWIFT_FLAGS = --disable-sandbox --cache-path .build/cache --config-path .build/config --security-path .build/security
+SWIFT_RESOURCES = Clipnoir_Clipnoir.bundle
 
 .PHONY: build test app install run bench dev clean cert-status
 build:
@@ -22,10 +23,10 @@ ifeq ($(UNIVERSAL),1)
 	swift build $(SWIFT_FLAGS) -c release --triple x86_64-apple-macosx26.0
 	mkdir -p build
 	lipo -create "$$(swift build $(SWIFT_FLAGS) -c release --triple arm64-apple-macosx26.0 --show-bin-path)/Clipnoir" "$$(swift build $(SWIFT_FLAGS) -c release --triple x86_64-apple-macosx26.0 --show-bin-path)/Clipnoir" -output build/Clipnoir-universal
-	BUNDLE_ID='$(BUNDLE_ID)' SIGN_IDENTITY='$(SIGN_IDENTITY)' scripts/bundle.sh build/Clipnoir-universal
+	BUNDLE_ID='$(BUNDLE_ID)' SIGN_IDENTITY='$(SIGN_IDENTITY)' scripts/bundle.sh build/Clipnoir-universal "$$(swift build $(SWIFT_FLAGS) -c release --triple arm64-apple-macosx26.0 --show-bin-path)/$(SWIFT_RESOURCES)"
 else
 	swift build $(SWIFT_FLAGS) -c release
-	BUNDLE_ID='$(BUNDLE_ID)' SIGN_IDENTITY='$(SIGN_IDENTITY)' scripts/bundle.sh .build/release/Clipnoir
+	BUNDLE_ID='$(BUNDLE_ID)' SIGN_IDENTITY='$(SIGN_IDENTITY)' scripts/bundle.sh .build/release/Clipnoir .build/release/$(SWIFT_RESOURCES)
 endif
 install: app
 	scripts/install.sh "$$INSTALL_DIR"

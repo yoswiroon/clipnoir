@@ -9,6 +9,9 @@ import QuartzCore
 struct ClipnoirApp {
     static func main() async {
         let command = DevCommands.parse(Array(CommandLine.arguments.dropFirst()))
+        if case .dataDirectory(_, let options) = command, let language = options.language {
+            L10n.useFixtureLanguage(language)
+        }
         await DevCommands.runHeadless(command)
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
@@ -169,9 +172,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }, showLoginNote: { [weak self] note in
                 guard let self else { return }
                 Task {
-                    _ = await historyAlerts.show(title: String(localized: "Open Clipnoir at login", comment: "First-run login item notice title"),
+                    _ = await historyAlerts.show(title: L10n.text("Open Clipnoir at login", comment: "First-run login item notice title"),
                         message: note, actions: [
-                            .init(choice: .confirm, title: String(localized: "OK", comment: "Dismiss the first-run login item notice"))
+                            .init(choice: .confirm, title: L10n.text("OK", comment: "Dismiss the first-run login item notice"))
                         ], defaultChoice: .confirm)
                 }
             })

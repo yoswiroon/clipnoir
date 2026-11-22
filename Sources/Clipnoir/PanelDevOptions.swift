@@ -42,6 +42,7 @@ struct PanelDevOptions: Equatable, Sendable {
     var query: String?
     var selection: Int?
     var appearance: String?
+    var language: L10n.Language?
     var forceUntrusted = false
     var revealWithoutAuth = false
     var shareMode = false
@@ -61,7 +62,7 @@ struct PanelDevOptions: Equatable, Sendable {
             case "--share-mode": result.shareMode = true
             case "--force-untrusted": result.forceUntrusted = true
             case "--reveal-without-auth": result.revealWithoutAuth = true
-            case "--panel-query", "--panel-select", "--appearance", "--key-fixture", "--settings-tab", "--first-run-state":
+            case "--panel-query", "--panel-select", "--appearance", "--language", "--key-fixture", "--settings-tab", "--first-run-state":
                 guard index < arguments.count, !arguments[index].hasPrefix("--") else { return nil }
                 let value = arguments[index]; index += 1
                 switch flag {
@@ -75,6 +76,9 @@ struct PanelDevOptions: Equatable, Sendable {
                 case "--first-run-state":
                     guard let state = FirstRunFixture(rawValue: value) else { return nil }
                     result.firstRunState = state
+                case "--language":
+                    guard let language = L10n.Language(rawValue: value) else { return nil }
+                    result.language = language
                 case "--panel-select":
                     guard !value.isEmpty, value.utf8.allSatisfy({ (48...57).contains($0) }), let n = Int(value) else { return nil }
                     result.selection = n
@@ -90,7 +94,8 @@ struct PanelDevOptions: Equatable, Sendable {
               result.show || (!result.shareMode && result.query == nil && result.selection == nil),
               result.showSettings || result.settingsTab == nil,
               result.showFirstRun || result.firstRunState == nil,
-              result.show || result.showSettings || result.showFirstRun || (result.appearance == nil && !result.forceUntrusted) else { return nil }
+              result.show || result.showSettings || result.showFirstRun ||
+                (result.appearance == nil && result.language == nil && !result.forceUntrusted) else { return nil }
         return result
     }
 }
