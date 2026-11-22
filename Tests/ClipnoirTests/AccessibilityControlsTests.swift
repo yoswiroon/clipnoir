@@ -12,6 +12,89 @@ import Testing
     #expect(header.stringValue == "Notes · 19 min")
 }
 
+@Test @MainActor func historyAlertsSizeTheirIconsAndOutlineTheCautionBadge() throws {
+    _ = NSApplication.shared
+    for caution in [false, true] {
+        let panel = HistoryAlertPanel(title: "Fixture", message: "Fixture",
+            actions: [.init(choice: .cancel, title: "Cancel")], defaultChoice: .cancel, caution: caution)
+        let surface = try #require(panel.contentView)
+        let icon = try #require(surface.subviews.compactMap { $0 as? NSImageView }.first)
+        let iconSize = NSSize(width: 48, height: 48)
+        #expect(icon.frame.size == iconSize)
+        #expect(icon.imageScaling == .scaleProportionallyUpOrDown)
+        #expect(icon.frame.midX == surface.bounds.midX)
+
+        let box = surface.subviews.compactMap { $0 as? NSBox }.first
+        if caution {
+            #expect(icon.image?.isTemplate == true)
+            #expect(icon.contentTintColor == .labelColor)
+            let outline = try #require(box)
+            let badge = try #require(outline.contentView?.subviews.compactMap { $0 as? NSImageView }.first)
+            let badgeFrame = badge.convert(badge.bounds, to: surface)
+            #expect(badgeFrame.size == NSSize(width: 24, height: 24))
+            #expect(badgeFrame.maxX == icon.frame.maxX + 4)
+            #expect(badgeFrame.minY == icon.frame.minY - 4)
+            #expect(outline.frame == badgeFrame.insetBy(dx: -2, dy: -2))
+            #expect(outline.fillColor == .textBackgroundColor)
+        } else {
+            #expect(box == nil)
+        }
+    }
+}
+
+@Test @MainActor func panelOmitsEmptySectionsAndKeepsVisibleSelectionIndexes() async throws {
+    _ = NSApplication.shared
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    try await SyntheticHistory.seed(directory)
+    let model = HistoryModel()
+    await model.load(directory: directory)
+    let panel = ClipboardPanel(model: model, forceUntrusted: true, checkNow: {})
+    let content = try #require(panel.contentView)
+    func find<View: NSView>(_ type: View.Type, in view: NSView) -> View? {
+        (view as? View) ?? view.subviews.lazy.compactMap { find(type, in: $0) }.first
+    }
+    let table = try #require(find(NSTableView.self, in: content))
+    func groupRows() -> [Int] {
+        (0..<table.numberOfRows).filter { panel.tableView(table, isGroupRow: $0) }
+    }
+
+    let firstHistory = model.index.results().pinned.count + 2
+    #expect(groupRows() == [0, firstHistory - 1])
+    #expect(table.selectedRow == firstHistory)
+    let up = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+        timestamp: 0, windowNumber: panel.windowNumber, context: nil, characters: "", charactersIgnoringModifiers: "",
+        isARepeat: false, keyCode: UInt16(kVK_UpArrow)))
+    panel.sendEvent(up)
+    #expect(table.selectedRow == firstHistory - 2)
+
+    panel.applyDevOptions(query: "zoom", selection: nil)
+    #expect(table.numberOfRows == 2)
+    #expect(groupRows() == [0])
+    #expect(table.selectedRow == 1)
+    #expect(!panel.tableView(table, shouldSelectRow: 0))
+    #expect(panel.tableView(table, shouldSelectRow: 1))
+    panel.applyDevOptions(query: nil, selection: 0)
+    #expect(table.selectedRow == 1)
+
+    panel.applyDevOptions(query: "planning", selection: 0)
+    #expect(table.numberOfRows == 1)
+    #expect(groupRows().isEmpty)
+    #expect(table.selectedRow == 0)
+
+    panel.applyDevOptions(query: "", selection: nil)
+    let segments = try #require(find(NSSegmentedControl.self, in: content))
+    segments.selectedSegment = TypeFilter.images.rawValue
+    segments.sendAction(segments.action, to: segments.target)
+    #expect(table.numberOfRows > 0)
+    #expect(groupRows().isEmpty)
+    #expect(table.selectedRow == 0)
+
+    panel.applyDevOptions(query: "no-fixture-result", selection: nil)
+    #expect(table.numberOfRows == 0)
+    #expect(table.selectedRow == -1)
+}
+
 @Test @MainActor func historyTableCellExposesOneLabelAndKeepsNativeRowSelection() throws {
     let table = NSTableView(frame: NSRect(x: 0, y: 0, width: 260, height: 100))
     let source = AccessibleHistoryTableSource()

@@ -80,6 +80,19 @@ struct L10n: Sendable {
         resolve("\(name), \(results) results", comment: "VoiceOver history filter and result count")
     }
 
+    func accessibilityFooterHint(_ action: String, key: String) -> String {
+        let shortcut: String
+        switch key {
+        case "↩": shortcut = resolve("Return", comment: "Spoken Return key")
+        case "⌘↩": shortcut = resolve("Command Return", comment: "Spoken Copy shortcut")
+        case "⌘Y": shortcut = resolve("Command Y", comment: "Spoken Reveal shortcut")
+        case "⇧↩": shortcut = resolve("Shift Return", comment: "Spoken Plain Text shortcut")
+        case "⌥P": shortcut = resolve("Option P", comment: "Spoken Pin or Unpin shortcut")
+        default: return action
+        }
+        return "\(action), \(shortcut)"
+    }
+
     func mask(for entry: IndexEntry) -> String {
         switch entry.kind {
         case .text:

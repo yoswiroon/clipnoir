@@ -257,7 +257,7 @@ Implemented with Carbon `RegisterEventHotKey` and a home-made recorder control.
 - Monochrome template icon with 3 states: **normal**, **share mode** (amber #F2A23A, full opacity), **paused** (template at 40 % opacity). Share mode wins over paused.
 - Glyph: the Clipnoir mark (a C whose stroke turns into dots). Assets in `design/logo/kit/menubar/`: vector PDF plus 18 px @1x (2-dot cut) and @2x (3-dot cut) PNGs. Never rotate or animate the glyph as a loop, because it would read as a loading spinner.
 - App icon: `design/logo/kit/appicon/Clipnoir.icns` (noir-amber), built with `iconutil` to the standard macOS grid so macOS 26 does not box it. Usage rules: `design/logo/kit/GUIDE.md`.
-- Click → menu: Open Clipnoir · Share mode ✓ · Pause capture ✓ · Ignore next copy ✓ · Clear history… · Settings… · Quit. When an update check has found a newer release, an "Update available: <version>…" item sits above Settings… and opens the release page.
+- Click → menu: Open Clipnoir · Share Mode ✓ · Pause Capture ✓ · Ignore Next Copy ✓ · Clear History… · Settings… · Quit Clipnoir. When an update check has found a newer release, an "Update Available: <version>…" item sits above Settings… and opens the release page.
 - Clicking the icon while the panel is open closes the panel (decided 2026-11-22), the same as clicking anywhere else outside it.
 - **⌥-click** → pause/resume. **⌥⇧-click** → ignore next copy.
 
@@ -272,7 +272,7 @@ Native toolbar tabs, also switched with ⌘1 / ⌘2 / ⌘3 (§12 Accessibility);
   - launch at login (`SMAppService`);
   - panel position (pointer / center);
   - auto-paste status (Accessibility granted or not, with "Open System Settings");
-  - check for updates automatically (the only network use, §12; set in first run, checked there by default) with the version.
+  - check for updates automatically (the only network use, §12; set in first run, checked there by default) with the version. When a newer release is found, the Version row gains a "View <version>…" button that opens the release page (decided 2026-11-23).
 - **Privacy:**
   - *Screen sharing:* hide windows from screen capture (on; inline warning when off), share mode explained with its shortcut, and the plain limit that capture hiding does not cover mirrored displays, AirPlay or projectors.
   - *Secrets:* keep copies from password managers (on; off = items with the concealed marker or from always-secret apps are not recorded, §6), pattern detection (on, with the list of what is detected), always-secret apps, unpinned-secret expiry **1 h · 8 h · 24 h (default) · 7 days · Never**, require Touch ID to paste secrets (off; "login password" on Macs without Touch ID).
@@ -293,13 +293,14 @@ Native toolbar tabs, also switched with ⌘1 / ⌘2 / ⌘3 (§12 Accessibility);
   - It never downloads or installs anything. A newer release shows in Settings › General and as a menu item (§10) linking to the release page.
 - **First run:** a small window in three steps (mock: `design/mocks/first-run.html`):
   1. **Welcome:** what Clipnoir does, where its menu bar icon is, ⇧⌘C.
-  2. **Accessibility:** why it is needed and its honest scope (only to press ⌘V; it does not read the screen or keystrokes). "Open System Settings" goes to the right pane, and the status flips to granted by itself (poll `AXIsProcessTrusted`). "Not now" skips to copy-only. If the switch is on but the app is still not trusted, show the fix: remove Clipnoir with − and turn it on again (§18).
+  2. **Accessibility:** why it is needed and its honest scope (only to press ⌘V; it does not read the screen or keystrokes). "Open System Settings" goes to the right pane, and the status flips to granted by itself (poll `AXIsProcessTrusted`). "Not Now" skips to copy-only. If the switch is on but the app is still not trusted, show the fix: remove Clipnoir with − and turn it on again (§18).
   3. **Ready:** "copy anything, then press ⇧⌘C" (the window notices the first panel open), share mode ⌃⇧⌘C, "Open at login" checked by default, "Check for updates automatically" checked by default (with a one-line note that it only asks GitHub for the latest version), and a copy-only note if step 2 was skipped.
   - **When it shows:** only on a launch that creates a new, empty store. If a store already exists (an update), first run is marked done silently.
   - **Once:** finishing or closing the window at any step marks it done, so it never comes back. Delete everything doesn't reset it.
   - **Shortcuts:** it always shows the shortcuts actually registered (for example the ⌥⇧⌘V fallback).
-- **Diagnostics:** "Copy diagnostics" gives versions, settings, counts, timings — **never clipboard content**. Logging uses `Logger` with private interpolation; content is never logged anywhere.
+- **Diagnostics:** "Copy Diagnostics" gives versions, settings, counts, timings — **never clipboard content**. Logging uses `Logger` with private interpolation; content is never logged anywhere.
 - **Localization:** English UI + full Thai (`en.lproj`, `th.lproj` via SwiftPM resources).
+- **Capitalization (English, decided 2026-11-23):** title-style for commands (menu items, push buttons, panel footer command hints, window and tab titles); sentence-style for everything else (headings, row, switch and checkbox labels, pop-up values, notes, alert text). DESIGN.md holds the copy tables.
 - **Accessibility:** full VoiceOver labels, and fully keyboard-operable. Decided 2026-11-22:
   - **Rows.** Each row is read as one element, in the same order as its visible text: the label if set, the content (first line, image or file name), the source app, the relative time, and then "pinned, ⌘N" for pins.
   - **Secrets.** A frosted secret is read as "Secret, N characters" plus its label and metadata. Its content is spoken **only while it is revealed** (the 5 s after ⌘Y and Touch ID).

@@ -143,7 +143,7 @@ final class SettingsSession {
         let message = delete
             ? L10n.text("All items, including pins and the encryption key, will be removed. This cannot be undone.", comment: "Delete history and encryption key consequences")
             : HistoryAlertCopy.clearMessage
-        let action = delete ? L10n.text("history.deleteAllButton", comment: "Confirm deleting all history") : HistoryAlertCopy.clearButton
+        let action = delete ? L10n.text("Delete Everything", comment: "Confirm deleting all history") : HistoryAlertCopy.clearButton
         let result = await alerts.show(title: title, message: message, actions: [
             .init(choice: .confirm, title: action, destructive: true),
             .init(choice: .cancel, title: HistoryAlertCopy.cancelButton)
@@ -358,9 +358,28 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
 private final class SettingsTabButton: NSButton {
     static let height: CGFloat = 48
 
+    override class var cellClass: AnyClass? {
+        get { SettingsTabButtonCell.self }
+        set {}
+    }
+
     // Keep the button level with the native glass pill and cover the item's side insets.
     override var alignmentRectInsets: NSEdgeInsets { NSEdgeInsets(top: 0, left: 2, bottom: 0, right: 2) }
     override var mouseDownCanMoveWindow: Bool { false }
+}
+
+@MainActor
+private final class SettingsTabButtonCell: NSButtonCell {
+    private let contentOffset: CGFloat = 2
+
+    // Widen the intrinsic image-to-title gap while keeping the native cell centered.
+    override func drawImage(_ image: NSImage, withFrame frame: NSRect, in controlView: NSView) {
+        super.drawImage(image, withFrame: frame.offsetBy(dx: 0, dy: controlView.isFlipped ? -contentOffset : contentOffset), in: controlView)
+    }
+
+    override func drawTitle(_ title: NSAttributedString, withFrame frame: NSRect, in controlView: NSView) -> NSRect {
+        super.drawTitle(title, withFrame: frame.offsetBy(dx: 0, dy: controlView.isFlipped ? contentOffset : -contentOffset), in: controlView)
+    }
 }
 
 @MainActor

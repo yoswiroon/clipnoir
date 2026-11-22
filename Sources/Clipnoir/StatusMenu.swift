@@ -94,7 +94,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         clear.isEnabled = !clearing && model.state == .ready && model.index.hasUnpinnedItems
         failure.isHidden = model.failure == nil
         if case .available(let version, _) = updates.state {
-            update.title = L10n.text("Update available: \(version)…", comment: "Status menu link to the available release")
+            update.title = L10n.text("Update Available: \(version)…", comment: "Status menu link to the available release")
             update.isHidden = false
         } else {
             update.isHidden = true

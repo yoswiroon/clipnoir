@@ -61,7 +61,7 @@
 "Reveal" = "ดู";
 
 /* Plain text key hint */
-"Plain text" = "ข้อความล้วน";
+"Plain Text" = "ข้อความล้วน";
 
 /* Paste key hint */
 "Paste" = "วาง";
@@ -213,14 +213,11 @@
 /* First-run progress through three steps */
 "Step %lld of 3" = "ขั้นที่ %lld จาก 3";
 
-/* Skip Accessibility and use copy-only */
-"Not now" = "ไว้ภายหลัง";
-
 /* Open the Accessibility privacy pane */
 "Open System Settings" = "เปิดการตั้งค่าระบบ";
 
 /* Complete first run */
-"Start using Clipnoir" = "เริ่มใช้ Clipnoir";
+"Start Using Clipnoir" = "เริ่มใช้ Clipnoir";
 
 /* Advance to the next first-run step */
 "Continue" = "ดำเนินการต่อ";
@@ -273,7 +270,7 @@
 /* Unreadable history explanation */
 "Something went wrong while reading the history file." = "เกิดข้อผิดพลาดขณะอ่านไฟล์ประวัติ";
 
-/* Dismiss history failure */
+/* Dismiss history failure or skip Accessibility */
 "Not Now" = "ไว้ภายหลัง";
 
 /* Quit from history failure alert */
@@ -370,7 +367,7 @@
 "Only asks GitHub for the latest version." = "ถาม GitHub แค่ว่ารุ่นล่าสุดคือรุ่นไหน";
 
 /* Status menu link to the available release */
-"Update available: %@…" = "มีอัปเดต: %@…";
+"Update Available: %@…" = "มีอัปเดต: %@…";
 
 /* Update check privacy note */
 "Checking for updates is Clipnoir’s only network use." = "การตรวจหาอัปเดตเป็นการใช้อินเทอร์เน็ตเพียงอย่างเดียวของ Clipnoir";
@@ -378,8 +375,8 @@
 /* Muted update check failure */
 "Couldn’t check for updates." = "ตรวจหาการอัปเดตไม่ได้";
 
-/* New version link to release notes */
-"Version %@ is available" = "มีเวอร์ชัน %@ ให้ใช้";
+/* Open the available release */
+"View %@…" = "ดูรุ่น %@…";
 
 /* Installed app version row */
 "Version" = "เวอร์ชัน";
@@ -447,9 +444,6 @@
 /* Clear unpinned history row */
 "Clear history" = "ล้างประวัติ";
 
-/* Show the clear history confirmation */
-"Clear history…" = "ล้างประวัติ…";
-
 /* Explain clearing unpinned history */
 "Removes unpinned items. Keeps your pins." = "ลบรายการที่ไม่ได้ปักหมุด เก็บรายการที่ปักหมุดไว้";
 
@@ -457,7 +451,7 @@
 "Diagnostics" = "ข้อมูลวินิจฉัย";
 
 /* Copy content-free diagnostics */
-"Copy diagnostics" = "คัดลอกข้อมูลวินิจฉัย";
+"Copy Diagnostics" = "คัดลอกข้อมูลวินิจฉัย";
 
 /* Content-free diagnostic report description */
 "Includes versions, settings, counts and timings. Never includes clipboard content." = "มีเฉพาะเวอร์ชัน การตั้งค่า จำนวนรายการ และเวลาทำงาน ไม่มีเนื้อหาคลิปบอร์ด";
@@ -466,7 +460,7 @@
 "Delete everything" = "ลบข้อมูลทั้งหมด";
 
 /* Show irreversible history deletion confirmation */
-"Delete everything…" = "ลบทั้งหมด…";
+"Delete Everything…" = "ลบทั้งหมด…";
 
 /* Scope of deleting everything */
 "Includes pins and the encryption key." = "รวมรายการที่ปักหมุดและคีย์เข้ารหัส";
@@ -496,10 +490,10 @@
 "No apps added.\nUse + to choose an app." = "ยังไม่ได้เพิ่มแอป\nกด + เพื่อเลือกแอป";
 
 /* App picker button accessibility label */
-"Add an always-secret app" = "เพิ่มแอปที่จะเก็บข้อมูลเป็นความลับเสมอ";
+"Add an Always-Secret App" = "เพิ่มแอปที่จะเก็บข้อมูลเป็นความลับเสมอ";
 
 /* Always-secret app remove button accessibility label */
-"Remove selected app" = "นำแอปที่เลือกออก";
+"Remove Selected App" = "นำแอปที่เลือกออก";
 
 /* Shortcut recording prompt */
 "Type a shortcut…" = "กดปุ่มลัดที่ต้องการ…";
@@ -541,7 +535,7 @@
 "All items, including pins and the encryption key, will be removed. This cannot be undone." = "รายการทั้งหมด รวมถึงรายการที่ปักหมุดและคีย์เข้ารหัสจะถูกลบ ไม่สามารถเลิกทำได้";
 
 /* Confirm deleting all history */
-"history.deleteAllButton" = "ลบทั้งหมด";
+"Delete Everything" = "ลบทั้งหมด";
 
 /* Clear history failed */
 "Couldn’t clear the history." = "ล้างประวัติไม่ได้";
@@ -609,7 +603,7 @@
 /* Skip one clipboard change menu item */
 "Ignore Next Copy" = "ข้ามการคัดลอกครั้งถัดไป";
 
-/* Ask to remove unpinned history menu item */
+/* Show the clear history confirmation */
 "Clear History…" = "ล้างประวัติ…";
 
 /* Open the Settings window */
@@ -632,6 +626,13 @@
 
 /* Version and build from the app bundle */
 "%@ (%@)" = "%@ (%@)";
+
+/* VoiceOver names for panel footer shortcuts */
+"Return" = "ปุ่ม Return";
+"Command Return" = "Command กับ Return";
+"Command Y" = "Command กับ Y";
+"Shift Return" = "Shift กับ Return";
+"Option P" = "Option กับ P";
 
 /* VoiceOver labels, values, and announcements */
 "Preview" = "พรีวิว";

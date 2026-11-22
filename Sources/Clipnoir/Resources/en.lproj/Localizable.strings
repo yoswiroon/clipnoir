@@ -47,7 +47,7 @@
 "Reveal" = "Reveal";
 
 /* Plain text key hint */
-"Plain text" = "Plain text";
+"Plain Text" = "Plain Text";
 
 /* Paste key hint */
 "Paste" = "Paste";
@@ -199,14 +199,11 @@
 /* First-run progress through three steps */
 "Step %lld of 3" = "Step %lld of 3";
 
-/* Skip Accessibility and use copy-only */
-"Not now" = "Not now";
-
 /* Open the Accessibility privacy pane */
 "Open System Settings" = "Open System Settings";
 
 /* Complete first run */
-"Start using Clipnoir" = "Start using Clipnoir";
+"Start Using Clipnoir" = "Start Using Clipnoir";
 
 /* Advance to the next first-run step */
 "Continue" = "Continue";
@@ -259,7 +256,7 @@
 /* Unreadable history explanation */
 "Something went wrong while reading the history file." = "Something went wrong while reading the history file.";
 
-/* Dismiss history failure */
+/* Dismiss history failure or skip Accessibility */
 "Not Now" = "Not Now";
 
 /* Quit from history failure alert */
@@ -356,7 +353,7 @@
 "Only asks GitHub for the latest version." = "Only asks GitHub for the latest version.";
 
 /* Status menu link to the available release */
-"Update available: %@…" = "Update available: %@…";
+"Update Available: %@…" = "Update Available: %@…";
 
 /* Update check privacy note */
 "Checking for updates is Clipnoir’s only network use." = "Checking for updates is Clipnoir’s only network use.";
@@ -364,8 +361,8 @@
 /* Muted update check failure */
 "Couldn’t check for updates." = "Couldn’t check for updates.";
 
-/* New version link to release notes */
-"Version %@ is available" = "Version %@ is available";
+/* Open the available release */
+"View %@…" = "View %@…";
 
 /* Installed app version row */
 "Version" = "Version";
@@ -433,9 +430,6 @@
 /* Clear unpinned history row */
 "Clear history" = "Clear history";
 
-/* Show the clear history confirmation */
-"Clear history…" = "Clear history…";
-
 /* Explain clearing unpinned history */
 "Removes unpinned items. Keeps your pins." = "Removes unpinned items. Keeps your pins.";
 
@@ -443,7 +437,7 @@
 "Diagnostics" = "Diagnostics";
 
 /* Copy content-free diagnostics */
-"Copy diagnostics" = "Copy diagnostics";
+"Copy Diagnostics" = "Copy Diagnostics";
 
 /* Content-free diagnostic report description */
 "Includes versions, settings, counts and timings. Never includes clipboard content." = "Includes versions, settings, counts and timings. Never includes clipboard content.";
@@ -452,7 +446,7 @@
 "Delete everything" = "Delete everything";
 
 /* Show irreversible history deletion confirmation */
-"Delete everything…" = "Delete everything…";
+"Delete Everything…" = "Delete Everything…";
 
 /* Scope of deleting everything */
 "Includes pins and the encryption key." = "Includes pins and the encryption key.";
@@ -482,10 +476,10 @@
 "No apps added.\nUse + to choose an app." = "No apps added.\nUse + to choose an app.";
 
 /* App picker button accessibility label */
-"Add an always-secret app" = "Add an always-secret app";
+"Add an Always-Secret App" = "Add an Always-Secret App";
 
 /* Always-secret app remove button accessibility label */
-"Remove selected app" = "Remove selected app";
+"Remove Selected App" = "Remove Selected App";
 
 /* Shortcut recording prompt */
 "Type a shortcut…" = "Type a shortcut…";
@@ -527,7 +521,7 @@
 "All items, including pins and the encryption key, will be removed. This cannot be undone." = "All items, including pins and the encryption key, will be removed. This cannot be undone.";
 
 /* Confirm deleting all history */
-"history.deleteAllButton" = "Delete everything";
+"Delete Everything" = "Delete Everything";
 
 /* Clear history failed */
 "Couldn’t clear the history." = "Couldn’t clear the history.";
@@ -595,7 +589,7 @@
 /* Skip one clipboard change menu item */
 "Ignore Next Copy" = "Ignore Next Copy";
 
-/* Ask to remove unpinned history menu item */
+/* Show the clear history confirmation */
 "Clear History…" = "Clear History…";
 
 /* Open the Settings window */
@@ -618,6 +612,13 @@
 
 /* Version and build from the app bundle */
 "%@ (%@)" = "%@ (%@)";
+
+/* VoiceOver names for panel footer shortcuts */
+"Return" = "Return";
+"Command Return" = "Command Return";
+"Command Y" = "Command Y";
+"Shift Return" = "Shift Return";
+"Option P" = "Option P";
 
 /* VoiceOver labels, values, and announcements */
 "Preview" = "Preview";

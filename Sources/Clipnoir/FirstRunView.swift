@@ -267,12 +267,12 @@ struct FirstRunView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 8) {
                 if needsPermission {
-                    Button(L10n.text("Not now", comment: "Skip Accessibility and use copy-only"),
+                    Button(L10n.text("Not Now", comment: "Skip Accessibility and use copy-only"),
                            action: { action(.skip) })
                 }
                 Button(action: { action(.advance) }) {
                     Text(defaultTitle)
-                        .frame(minWidth: step.number == 2 ? 144 : nil)
+                        .frame(minWidth: needsPermission ? 144 : nil)
                 }
                 .keyboardShortcut(.defaultAction)
             }
@@ -294,7 +294,7 @@ struct FirstRunView: View {
             return L10n.text("Open System Settings", comment: "Open the Accessibility privacy pane")
         }
         if case .ready = step {
-            return L10n.text("Start using Clipnoir", comment: "Complete first run")
+            return L10n.text("Start Using Clipnoir", comment: "Complete first run")
         }
         return L10n.text("Continue", comment: "Advance to the next first-run step")
     }

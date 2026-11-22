@@ -87,8 +87,21 @@ func localizationFormatsKeepTheirArgumentTypes(language: L10n.Language) throws {
     let version = "9.9.9"
     #expect(english.strings["Only asks GitHub for the latest version."] == "Only asks GitHub for the latest version.")
     #expect(thai.strings["Only asks GitHub for the latest version."] == "ถาม GitHub แค่ว่ารุ่นล่าสุดคือรุ่นไหน")
-    #expect(L10n(.english).resolve("Update available: \(version)…", comment: "") == "Update available: 9.9.9…")
-    #expect(L10n(.thai).resolve("Update available: \(version)…", comment: "") == "มีอัปเดต: 9.9.9…")
+    #expect(L10n(.english).resolve("Update Available: \(version)…", comment: "") == "Update Available: 9.9.9…")
+    #expect(L10n(.thai).resolve("Update Available: \(version)…", comment: "") == "มีอัปเดต: 9.9.9…")
+    #expect(L10n(.english).resolve("View \(version)…", comment: "") == "View 9.9.9…")
+    #expect(L10n(.thai).resolve("View \(version)…", comment: "") == "ดูรุ่น 9.9.9…")
+}
+
+@Test func footerHintsSpeakCommandsAndTheirKeys() {
+    let english = L10n(.english)
+    let thai = L10n(.thai)
+    #expect(english.accessibilityFooterHint(english.resolve("Plain Text", comment: ""), key: "⇧↩") == "Plain Text, Shift Return")
+    #expect(english.accessibilityFooterHint("Paste", key: "↩") == "Paste, Return")
+    #expect(english.accessibilityFooterHint("Copy", key: "⌘↩") == "Copy, Command Return")
+    #expect(english.accessibilityFooterHint("Reveal", key: "⌘Y") == "Reveal, Command Y")
+    #expect(english.accessibilityFooterHint("Unpin", key: "⌥P") == "Unpin, Option P")
+    #expect(thai.accessibilityFooterHint(thai.resolve("Plain Text", comment: ""), key: "⇧↩") == "ข้อความล้วน, Shift กับ Return")
 }
 
 @Test func accessibilityCountsUseBothLocalizations() {

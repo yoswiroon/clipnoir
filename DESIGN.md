@@ -206,14 +206,14 @@ components:
     typography: "{typography.callout}"
     rounded: "{rounded.tab}"
     width: "104pt"
-    height: "56pt"
-    padding: "4pt 12pt"
+    height: "48pt"
+    padding: "0 12pt"
   toolbar-tab-current:
     textColor: "{colors.system-accent-light}"
     typography: "{typography.callout}"
     rounded: "{rounded.tab}"
     width: "104pt"
-    height: "56pt"
+    height: "48pt"
   form-section-title:
     textColor: "{colors.neutral-9}"
     typography: "{typography.section-title}"
@@ -383,7 +383,7 @@ A cool, nearly colorless neutral ramp with two signal colors that never trade jo
 - **System Accent** (light `system-accent-light`, dark `system-accent-dark`): the user's system accent color (`NSColor.controlAccentColor` / the native selection material). The mock values are system blue stand-ins; the app must follow the user's accent setting, not hard-code blue. Used for the filled selection of the current row, the highlighted menu item, and the focus ring of the search field. In Settings it marks the native forms of selection and focus: the current toolbar tab (icon and label in accent on a 12 % accent fill), a switch that is on, a checked checkbox, the default button of a sheet or of the first-run window, the recording shortcut field, and the keyboard focus ring (3 pt, accent at 50 %, 2 pt offset). Text on it is `neutral-0` in light and `neutral-10` in dark.
 
 ### Tertiary
-- **Destructive** (light `destructive-light`, dark `destructive-dark`): the text of a destructive button (Clear history, Delete everything) and nothing else. The values stand in for `systemRed` and are chosen to pass AA contrast on paper; the app uses the native destructive button role, not a hard-coded red.
+- **Destructive** (light `destructive-light`, dark `destructive-dark`): the text of a destructive button (Clear History, Delete Everything) and nothing else. The values stand in for `systemRed` and are chosen to pass AA contrast on paper; the app uses the native destructive button role, not a hard-coded red.
 
 ### Secondary
 - **Share Amber** (`share-amber`): share mode and nothing else. It fills the 28 pt share strip at the top of the panel and tints the menu bar icon while share mode is on. Where share mode is named in onboarding, the 16 pt menu-bar glyph appears tinted amber beside it: that is the menu bar icon's share-mode state shown in place, an application of the One Job Rule, not a new mark. Text on amber is always `neutral-10`.
@@ -435,12 +435,16 @@ A cool, nearly colorless neutral ramp with two signal colors that never trade jo
 
 **Settings control terms.** Thai control copy uses these terms: Panel position ตำแหน่งหน้าต่าง (At pointer ที่ตัวชี้ / Center of screen กลางหน้าจอ); an empty shortcut ยังไม่ได้ตั้งค่า (Not set); a recording shortcut กดปุ่มลัดที่ต้องการ… (Type a shortcut…).
 
+### Copy
+
+- Use title-style capitalization for English menu commands, push buttons, panel footer command hints, window titles and Settings tab names. Capitalize each word except articles, coordinating conjunctions and prepositions of four letters or fewer. Always capitalize the first and last words.
+- Use sentence-style capitalization for English section and first-run headings, row labels, switches, checkboxes, pop-up and recorder values, notes, help text, alert titles and messages, empty states and the share strip.
 
 ## Layout
 
 A fixed-size floating panel (720 × 460 pt), not a resizable window. Two columns: a 304 pt list column and a flexible preview column, divided by a 1 pt `line` separator.
 
-- **List column** (8 pt inset): a 32 pt search field focused on open, an 8 pt gap, a 24 pt five-way segmented filter (All / Text / Images / Files / Secrets), an 8 pt gap, then the scrolling rows: Pinned section first, then History. Section headers are 24 pt.
+- **List column** (8 pt inset): a 32 pt search field focused on open, an 8 pt gap, a 24 pt five-way segmented filter (All / Text / Images / Files / Secrets), an 8 pt gap, then the scrolling rows: Pinned section first, then History. Section headers are 24 pt and appear only when their section has visible rows.
 - **Rows** are 32 pt with 8 pt horizontal padding and 8 pt gaps: 16 pt app icon, optional semibold label, content truncated with an ellipsis, relative time at the trailing edge. Every row shows the app icon and relative time; the full app name and size appear only in the preview header.
 - **Preview column**: a 40 pt header line (`app · time · size`, secondary type, 16 pt sides) over content with 24 pt padding.
 - **Footer**: 32 pt, 16 pt sides and 16 pt gaps, key hints with the key in ink semibold and the action in muted.
@@ -452,7 +456,7 @@ A fixed-size floating panel (720 × 460 pt), not a resizable window. Two columns
 A standard titled window, 592 pt wide and fixed; its height fits the current tab's content. It has standard traffic lights, its title follows the selected tab, it is excluded from screen capture like every Clipnoir window, and changes apply at once (there is no Save button).
 
 - **Chrome**: a 32 pt title bar (title in Section Title type, centred) over a 64 pt toolbar (4 pt top, 8 pt bottom), both on glass with a 24 pt blur and a 1 pt `line` bottom border.
-- **Toolbar tabs**: three tabs (General · Privacy · History & Data / ทั่วไป · ความเป็นส่วนตัว · ประวัติและข้อมูล), centred with 8 pt gaps, each at least 104 × 56 pt: a 24 pt drawn icon over a 12 pt label.
+- **Toolbar tabs** are centred with 8 pt gaps (General · Privacy · History & Data / ทั่วไป · ความเป็นส่วนตัว · ประวัติและข้อมูล). Each is at least 104 pt wide and 48 pt tall, with a 20 pt symbol 3–4 pt above a 12 pt label.
 - **Body**: `base` fill, 16 pt top and 24 pt side and bottom insets. Form sections sit 16 pt apart; each has a 13 pt semibold header inset 8 pt with an 8 pt gap above its group box.
 - **Form rows**: at least 40 pt tall, 16 pt sides, 16 pt between label and control, 1 pt `line` separators; shortcut and storage rows use 8 pt vertical padding. Notes sit under their row at 16 pt sides with 8 pt below.
 - **Sheets** attach 104 pt from the window top, under the toolbar, centred; the whole window behind them, toolbar included, stays visible and dims under black at 12 % and becomes inert.
@@ -496,7 +500,7 @@ The first-run window takes the panel radius (16 pt), its title bar following the
 
 ### Buttons
 - **Shape:** native push button (6 pt radius), 24 pt tall (28 pt in the first-run footer), 8 pt sides.
-- **Style:** native `NSButton` in the small/regular control size; the mock only approximates it. Used in the permission banner ("Open Settings"), empty states, Settings rows (Open System Settings, Show in Finder, Copy diagnostics, Clear history…, Delete everything…) and the first-run footer.
+- **Style:** native push button in the small/regular control size. Used in the permission banner (Open Settings), empty states, Settings rows (Open System Settings, Show in Finder, Copy Diagnostics, Clear History…, Delete Everything…, `View <version>…`) and the first-run footer.
 - **Default (sheets and the first-run window):** filled with the system accent, text in the selection ink.
 - **Destructive:** paper with destructive-red text; never a red fill. Destructive buttons appear only in confirmation sheets and as the row buttons that open them.
 - **Focus:** the system focus ring.
@@ -527,16 +531,16 @@ The frost replaces content for secrets and, in share mode, for every text previe
 
 ### Preview Header and Footer
 - **Preview header:** 40 pt, secondary muted type, `App · time · size` on one line.
-- **Footer:** 32 pt, key hints (`↩ Paste`, `⌘↩ Copy`, `⌘Y Reveal`, `⌥P Pin`) with the key in ink semibold.
+- **Footer** is 32 pt tall. The key is in ink semibold (`↩ Paste`, `⌘↩ Copy`, `⇧↩ Plain Text`, `⌘Y Reveal`, `⌥P Pin` or `⌥P Unpin`). VoiceOver reads the command followed by its keys, for example “Plain Text, Shift Return”.
 
 ### Menu Bar Item and Menu
 - **Icon:** monochrome template image with three states: normal; share mode (amber tint, full opacity); paused (40 % opacity). Share mode wins over paused. The glyph is the Clipnoir mark's menu-bar cut (`design/logo/kit/menubar/`, rules in `design/logo/kit/GUIDE.md`); never rotate or animate it as a loop.
-- **Menu:** Native `NSMenu` with Open Clipnoir (⇧⌘C), Share mode (⌃⇧⌘C), Pause capture, Ignore next copy, Clear history…, Settings… (⌘,), and Quit. Share mode, Pause capture and Ignore next copy show a checkmark when active. An available release adds a link above Settings…. Highlight is the system accent.
+- **Menu:** Native `NSMenu` with Open Clipnoir (⇧⌘C), Share Mode (⌃⇧⌘C), Pause Capture, Ignore Next Copy, Clear History…, Settings… (⌘,), and Quit Clipnoir. Share Mode, Pause Capture and Ignore Next Copy show a checkmark when active. An available release adds a command above Settings…. Highlight is the system accent.
 
 | Element | English | Thai |
 |---|---|---|
 | Ignore toggle | Ignore Next Copy | ข้ามการคัดลอกครั้งถัดไป |
-| Available release | Update available: &lt;version&gt;… | มีอัปเดต: &lt;version&gt;… |
+| Available release | Update Available: &lt;version&gt;… | มีอัปเดต: &lt;version&gt;… |
 
 ### App Icons in Rows
 16 pt app icons from the source app (`NSWorkspace` icon for the bundle). The colored rounded squares in the mocks are placeholders, not assets.
@@ -563,8 +567,10 @@ Native toolbar-style tabs. Default: icon and label in muted, no fill. Current: i
 | Element | English | Thai |
 |---|---|---|
 | General › Updates toggle | Check for updates automatically | ตรวจหาการอัปเดตอัตโนมัติ |
+| General › Version button when an update is available | View &lt;version&gt;… | ดูรุ่น &lt;version&gt;… |
 | Privacy › Secrets toggle (on by default) | Keep copies from password managers | เก็บรายการจากโปรแกรมจัดการรหัสผ่าน |
 | Privacy › Secrets note (shown when off) | Copies marked by password managers and copies from always-secret apps are not recorded. | รายการที่โปรแกรมจัดการรหัสผ่านทำเครื่องหมายไว้ และรายการจากแอปลับ จะไม่ถูกบันทึก |
+| History & Data › Manage data buttons | Clear History… · Copy Diagnostics · Delete Everything… | ล้างประวัติ… · คัดลอกข้อมูลวินิจฉัย · ลบทั้งหมด… |
 
 ### Shortcut Recorder (signature)
 A 192 × 32 pt field built on the push-button shape (6 pt radius, 1 pt `line`), recessed on `base` at rest; one recorder per shortcut row, the message line under it.
@@ -579,14 +585,14 @@ A drawn 16 pt warning icon and Callout text in ink, 8 pt apart, under the row it
 ### Sheets and Alerts
 - **Placement:** attached under the toolbar, 104 pt from the window top; the window stays visible, dimmed and inert.
 - **Shape:** 464 pt wide, 24 pt padding, `paper`, 16 pt radius, the Alert shadow plus a 1 pt edge; content centred.
-- **Icon:** a centred 48 pt app-icon tile (12 pt radius), 16 pt above the title. The irreversible confirm (Delete everything) uses a 48 pt drawn caution triangle in ink with a 24 pt app-icon badge (6 pt radius, 2 pt paper outline) at its lower trailing corner. The mock's lettered tile is a placeholder for the real app icon.
+- **Icon:** a centred 48 pt app-icon tile (12 pt radius), 16 pt above the title. Delete everything? uses a 48 pt caution triangle in ink with a 24 pt app-icon badge (6 pt radius, 2 pt paper outline) extending 4 pt past the lower and trailing edges. The mock's lettered tile is a placeholder for the real app icon.
 - **Type:** Alert Title (17 pt semibold) with 8 pt below, Body copy (13 pt) with 24 pt below.
-- **Buttons:** equal width, spanning the sheet, 8 pt apart, the default on the trailing side. In a destructive confirm (Clear history, Delete everything) the destructive action is leading and Cancel is the default and holds focus; Return triggers the default and Esc cancels. Focus stays inside the sheet.
+- **Buttons** have equal widths and span the sheet with an 8 pt gap. Clear History or Delete Everything is leading and Cancel is trailing with default focus. Return triggers the default action and Esc cancels. Focus stays inside the sheet.
 
 ### First-run Window
 Three calm steps (Welcome, Accessibility, Ready) in one fixed 504 × 528 pt window; layout in Layout → First-run Window. Only the body content between the step title and the footer changes from step to step.
 
-- **Footer:** Back is a bordered push button (`paper`, 1 pt `line`, control shadow) leading in its 64 pt column, absent on step 1. The step label "Step N of 3" / "ขั้นที่ N จาก 3" follows it, left-aligned, in Secondary type in muted, never wrapping. The secondary button then the default trail; every footer button is 28 pt and never wraps. "Open System Settings" (and the "Continue" that replaces it once granted) is at least 160 pt wide. Step 1 has Continue only; step 2 has Not now and Open System Settings; step 3 has Start using Clipnoir, which closes the window.
+- **Footer:** Back is a bordered push button (`paper`, 1 pt `line`, control shadow) leading in its 64 pt column, absent on step 1. The step label "Step N of 3" / "ขั้นที่ N จาก 3" follows it, left-aligned, in Secondary type in muted, never wrapping. The secondary and default buttons align to the trailing edge. Every footer button is 28 pt tall and stays on one line. Open System Settings is at least 160 pt wide. Continue uses its natural width on step 1 and after permission is granted on step 2. Step 2 shows Not Now and Open System Settings while permission is pending. Start Using Clipnoir closes the window from step 3.
 - **Step 1, menu-bar illustration:** a 40 pt strip in `paper` with a 1 pt `line` border and the 6 pt button radius, inset 24 pt from the body sides: two generic 16 pt status icons in muted, the Clipnoir menu-bar glyph at 24 pt in ink, and a 12 pt tabular clock. Below it, 16 pt down, a muted Callout "Find Clipnoir here" / "เปิด Clipnoir ได้ที่นี่", right-aligned, joined to the glyph by a 1 pt × 16 pt muted leader line. Then the prompt "Or open it with" / "หรือเปิดด้วยปุ่มลัด" and ⇧⌘C as keycaps, 8 pt apart.
 - **Keycaps:** exactly as in the Shortcut Recorder: `paper`, 1 pt `line`, 4 pt radius, control shadow, 24 pt tall and at least 20 pt wide, 2 pt apart, Body type in ink.
 - **Step 3:** "Copy anything, then press" / "คัดลอกสิ่งที่ต้องการ แล้วกด" with ⇧⌘C keycaps; 24 pt below, the share-mode line: the 16 pt menu-bar glyph tinted share-amber (the menu bar icon's share-mode state, under the One Job Rule; not a new mark), Callout text in ink, and ⌃⇧⌘C keycaps, 8 pt apart; 24 pt below, "Open Clipnoir at login" / "เปิด Clipnoir เมื่อเข้าสู่ระบบ" as a native checkbox, checked by default (accent when checked).
@@ -598,7 +604,7 @@ The first-run window's signature interaction: a live status row that turns to gr
 - **Row:** at least 40 pt, an 8 pt inset on every side between 1 pt `line` hairlines above and below, 16 pt below the scope sentence; a 16 pt icon and Body text in ink, 8 pt apart, centred. The 8 pt inset is deliberate: the hairlines carry the separation, so it is not cramped padding. It is a polite live region (`role="status"`, `aria-live="polite"`).
 - **Waiting:** a static drawn 16 pt clock in muted and "Waiting for permission…" / "กำลังรอการอนุญาต…".
 - **Granted:** a drawn check in ink and "Clipnoir can paste for you" / "Clipnoir วางให้คุณได้แล้ว". The check draws in 180 ms on the strong ease-out (`cubic-bezier(0.16, 1, 0.3, 1)`, as the defrost wipe). Under Reduce Motion it appears at once: an instant swap with no fade. No confetti, no colour.
-- **Granted state:** only the status row changes (and the footer: Not now goes, the default becomes Continue); the copy-only line and the settings path are removed.
+- **Granted state:** the status row shows the check and the footer shows Continue. The copy-only line and settings path disappear.
 - **Troubleshooting:** shown when the switch is on but the app is still not trusted (SPEC §12, §18). The status row stays waiting; the copy-only line and the settings path give way to an Inline Warning (drawn icon, ink, no hue), left-aligned, with the question "Turned it on, but auto-paste still isn’t available?" / "เปิดสวิตช์แล้ว แต่ยังวางอัตโนมัติไม่ได้ใช่ไหม" and an ordered list (24 pt indent, 8 pt above) whose first item carries the settings path: 1. "In Privacy & Security → Accessibility, select Clipnoir." / "ในความเป็นส่วนตัวและความปลอดภัย → การช่วยการเข้าถึง เลือก Clipnoir" 2. "Click −." / "คลิก −" 3. "Turn it on again, or add Clipnoir with +." / "เปิดอีกครั้ง หรือเพิ่ม Clipnoir ด้วย +".
 
 **The Still Clock Rule.** Waiting is a static clock, never a spinner: a rotating arc next to the arc-shaped Clipnoir glyph would read as the mark animating as a loop, which the logo rules forbid.
@@ -626,7 +632,7 @@ The first-run window's signature interaction: a live status row that turns to gr
 | Update privacy note | Only asks GitHub for the latest version. | ถาม GitHub แค่ว่ารุ่นล่าสุดคือรุ่นไหน |
 | Noticed | Clipnoir opened. You’re all set. | เปิด Clipnoir แล้ว พร้อมใช้งาน |
 | Step label | Step N of 3 | ขั้นที่ N จาก 3 |
-| Buttons | Back · Continue · Not now · Open System Settings · Start using Clipnoir | ย้อนกลับ · ดำเนินการต่อ · ไว้ภายหลัง · เปิดการตั้งค่าระบบ · เริ่มใช้ Clipnoir |
+| Buttons | Back · Continue · Not Now · Open System Settings · Start Using Clipnoir | ย้อนกลับ · ดำเนินการต่อ · ไว้ภายหลัง · เปิดการตั้งค่าระบบ · เริ่มใช้ Clipnoir |
 
 ## Do's and Don'ts
 

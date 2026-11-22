@@ -114,16 +114,33 @@ final class HistoryAlertPanel: NSPanel {
         if caution {
             let triangle = NSImageView(image: NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
                 ?? NSImage())
+            triangle.imageScaling = .scaleProportionallyUpOrDown
             triangle.contentTintColor = .labelColor
             triangle.setAccessibilityElement(false)
             triangle.frame = iconRect
             surface.addSubview(triangle)
-            appIcon.frame = NSRect(x: iconRect.maxX - 20, y: iconRect.minY - 4, width: 24, height: 24)
-        } else { appIcon.frame = iconRect }
+
+            let badgeSize: CGFloat = 24
+            let outline: CGFloat = 2
+            let badgeRect = NSRect(x: iconRect.maxX + 4 - badgeSize, y: iconRect.minY - 4, width: badgeSize, height: badgeSize)
+            let badge = NSBox(frame: badgeRect.insetBy(dx: -outline, dy: -outline))
+            badge.boxType = .custom
+            badge.borderWidth = 0
+            badge.contentViewMargins = .zero
+            badge.fillColor = .textBackgroundColor
+            badge.cornerRadius = 6 + outline
+            badge.setAccessibilityElement(false)
+            appIcon.frame = NSRect(x: outline, y: outline, width: badgeSize, height: badgeSize)
+            badge.addSubview(appIcon)
+            surface.addSubview(badge)
+        } else {
+            appIcon.frame = iconRect
+            surface.addSubview(appIcon)
+        }
         heading.frame.origin = NSPoint(x: padding, y: iconRect.minY - 16 - heading.frame.height)
         heading.setAccessibilityRole(.headingRole)
         body.frame.origin = NSPoint(x: padding, y: heading.frame.minY - 8 - body.frame.height)
-        for view in [appIcon, heading, body] { surface.addSubview(view) }
+        for view in [heading, body] { surface.addSubview(view) }
         contentView = surface
 
         let spacing: CGFloat = 8

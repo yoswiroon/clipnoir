@@ -254,12 +254,15 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             ("↩", primaryHint),
             ("⌘↩", CenteredLabel(labelWithString: L10n.text("Copy", comment: "Copy key hint"))),
             ("⌘Y", CenteredLabel(labelWithString: L10n.text("Reveal", comment: "Reveal key hint"))),
-            ("⇧↩", CenteredLabel(labelWithString: L10n.text("Plain text", comment: "Plain text key hint"))),
+            ("⇧↩", CenteredLabel(labelWithString: L10n.text("Plain Text", comment: "Plain text key hint"))),
             ("⌥P", pinHint)
         ] {
             let keyLabel = CenteredLabel(labelWithString: key)
             keyLabel.font = .systemFont(ofSize: 11, weight: .semibold); keyLabel.textColor = .labelColor
             actionLabel.font = .systemFont(ofSize: 11); actionLabel.textColor = .secondaryLabelColor
+            (actionLabel.cell as? CenteredLabelCell)?.spokenValue = { [weak actionLabel] in
+                actionLabel.map { L10n.current.accessibilityFooterHint($0.stringValue, key: key) }
+            }
             keycaps.addSubview(keyLabel)
             footer.addSubview(actionLabel)
             footerHints.append((key: keyLabel, action: actionLabel))
@@ -547,14 +550,19 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         }
         resultsDirty = false; lastQuery = search.stringValue; lastFilter = filter
         items = results.orderedItems
-        let heading = results.pinned.isEmpty ? nil : results.pinned.count + 1
-        let geometryChanged = rows.count != items.count + (heading == nil ? 0 : 2) || historyHeadingRow != heading
+        let hasPinnedHeading = !results.pinned.isEmpty
+        let heading = hasPinnedHeading && !results.history.isEmpty ? results.pinned.count + 1 : nil
+        var nextRows = items.map(Optional.some)
+        if hasPinnedHeading { nextRows.insert(nil, at: 0) }
+        if let heading { nextRows.insert(nil, at: heading) }
+        let hadPinnedHeading = !rows.isEmpty && rows[0] == nil
+        let geometryChanged = rows.count != nextRows.count || hadPinnedHeading != hasPinnedHeading || historyHeadingRow != heading
         historyHeadingRow = heading
-        rows = results.pinned.isEmpty ? items.map(Optional.some) : [nil] + results.pinned.map(Optional.some) + [nil] + results.history.map(Optional.some)
+        rows = nextRows
         if filter == .all, search.stringValue.isEmpty, !results.history.isEmpty {
             initialRow = heading.map { $0 + 1 } ?? 0
         } else {
-            initialRow = items.isEmpty ? nil : (heading == nil ? 0 : 1)
+            initialRow = items.isEmpty ? nil : (hasPinnedHeading ? 1 : 0)
         }
         let fallback = oldPosition.flatMap { position in
             items.isEmpty ? nil : items[min(position, items.count - 1)].id
@@ -739,11 +747,14 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     }
     func applyDevOptions(query: String?, selection: Int?) {
         if let query { search.stringValue = query; reload(preserve: false) }
-        if let selection, items.indices.contains(selection),
-           let row = rows.firstIndex(where: { $0?.id == items[selection].id }) {
+        if let selection, let row = rowForItem(at: selection) {
             table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
             table.scrollRowToVisible(row)
         }
+    }
+    private func rowForItem(at index: Int) -> Int? {
+        guard items.indices.contains(index) else { return nil }
+        return rows.firstIndex { $0?.id == items[index].id }
     }
     private func formattedSize(_ bytes: Int64) -> String {
         L10n.current.size(bytes)
@@ -1398,7 +1409,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             default: break
             }
             if flags == .command, let n = [kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4, kVK_ANSI_5, kVK_ANSI_6, kVK_ANSI_7, kVK_ANSI_8, kVK_ANSI_9].firstIndex(of: key) {
-                if items.indices.contains(n), let row = rows.firstIndex(where: { $0?.id == items[n].id }) {
+                if let row = rowForItem(at: n) {
                     let previous = table.selectedRow
                     table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
                     if previous != row { announceSelection() }

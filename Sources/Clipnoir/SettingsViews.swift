@@ -94,17 +94,17 @@ struct SettingsBody: View {
                 switchRow(L10n.text("Check for updates automatically", comment: "Opt in to automatic update checks"),
                           isOn: $preferences.checkForUpdates)
                 note(L10n.text("Checking for updates is Clipnoir’s only network use.", comment: "Update check privacy note"))
-                switch session.updates.state {
-                case .idle: EmptyView()
-                case .failed:
+                if case .failed = session.updates.state {
                     note(L10n.text("Couldn’t check for updates.", comment: "Muted update check failure"))
-                case .available(let version, let url):
-                    Link(L10n.text("Version \(version) is available", comment: "New version link to release notes"), destination: url)
-                        .font(.system(size: 12)).frame(minHeight: 24).padding(.horizontal, 16).padding(.bottom, 8)
                 }
                 rule
                 row(L10n.text("Version", comment: "Installed app version row")) {
                     Text(session.version.display).font(.system(size: 12)).foregroundStyle(palette.muted).frame(minHeight: 24)
+                    if case .available(let version, let url) = session.updates.state {
+                        let title = L10n.text("View \(version)…", comment: "Open the available release")
+                        Button(title) { NSWorkspace.shared.open(url) }
+                            .accessibilityLabel(title)
+                    }
                 }
             }
         }
@@ -194,7 +194,7 @@ struct SettingsBody: View {
             }
             section(L10n.text("Manage data", comment: "History operations and diagnostics section")) {
                 row(L10n.text("Clear history", comment: "Clear unpinned history row")) {
-                    Button(L10n.text("Clear history…", comment: "Show the clear history confirmation")) {
+                    Button(L10n.text("Clear History…", comment: "Show the clear history confirmation")) {
                         Task { await session.confirmHistoryChange(delete: false) }
                     }
                     .disabled(!session.canClear || session.editingHistory)
@@ -202,14 +202,14 @@ struct SettingsBody: View {
                 note(L10n.text("Removes unpinned items. Keeps your pins.", comment: "Explain clearing unpinned history"))
                 rule
                 row(L10n.text("Diagnostics", comment: "Diagnostics row name")) {
-                    Button(L10n.text("Copy diagnostics", comment: "Copy content-free diagnostics")) {
+                    Button(L10n.text("Copy Diagnostics", comment: "Copy content-free diagnostics")) {
                         Task { await session.copyDiagnostics() }
                     }
                 }
                 note(L10n.text("Includes versions, settings, counts and timings. Never includes clipboard content.", comment: "Content-free diagnostic report description"))
                 rule
                 row(L10n.text("Delete everything", comment: "Delete all history row")) {
-                    SettingsDestructiveButton(title: L10n.text("Delete everything…", comment: "Show irreversible history deletion confirmation")) {
+                    SettingsDestructiveButton(title: L10n.text("Delete Everything…", comment: "Show irreversible history deletion confirmation")) {
                         Task { await session.confirmHistoryChange(delete: true) }
                     }
                     .disabled(!session.historyReady || session.editingHistory)
@@ -298,11 +298,11 @@ struct SettingsBody: View {
                 }
                 rule
                 HStack(spacing: 0) {
-                    appTool("plus", name: L10n.text("Add an always-secret app", comment: "App picker button accessibility label")) {
+                    appTool("plus", name: L10n.text("Add an Always-Secret App", comment: "App picker button accessibility label")) {
                         Task { if let app = await session.selectApp() { selectedApp = app } }
                     }
                     Rectangle().fill(palette.line).frame(width: 1, height: 28)
-                    appTool("minus", name: L10n.text("Remove selected app", comment: "Always-secret app remove button accessibility label")) {
+                    appTool("minus", name: L10n.text("Remove Selected App", comment: "Always-secret app remove button accessibility label")) {
                         if let selectedApp { session.preferences.alwaysSecretApps.remove(selectedApp) }
                         selectedApp = nil
                     }
