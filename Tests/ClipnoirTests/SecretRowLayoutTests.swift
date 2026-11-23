@@ -3,8 +3,9 @@ import ClipnoirCore
 import Testing
 @testable import Clipnoir
 
-@Test @MainActor func inlineFrostFitsBetweenTheLabelAndTime() throws {
-    let row = HistoryRow(frame: NSRect(x: 0, y: 0, width: 288, height: 32))
+@Test(arguments: [CGFloat(24), CGFloat(28)])
+@MainActor func inlineFrostFitsBetweenTheLabelAndTime(rowHeight: CGFloat) throws {
+    let row = HistoryRow(frame: NSRect(x: 0, y: 0, width: 288, height: rowHeight))
     let tableArea = NSView(frame: row.frame)
     row.translatesAutoresizingMaskIntoConstraints = false
     tableArea.addSubview(row)
@@ -12,7 +13,7 @@ import Testing
         row.leadingAnchor.constraint(equalTo: tableArea.leadingAnchor),
         row.bottomAnchor.constraint(equalTo: tableArea.bottomAnchor),
         row.widthAnchor.constraint(equalToConstant: 288),
-        row.heightAnchor.constraint(equalToConstant: 32)
+        row.heightAnchor.constraint(equalToConstant: rowHeight)
     ])
     row.timeLabel.stringValue = "31 min"
     let fixtures: [(ClipKind, String?)] = [
@@ -38,7 +39,7 @@ import Testing
         let frostHost = try #require(frost.subviews.first)
         #expect(frost.clipsToBounds)
         #expect(frostHost.frame == frost.bounds)
-        #expect(box.height == 24)
+        #expect(box.height == rowHeight - 4)
         #expect(box.midY == row.bounds.midY)
         let time = row.timeLabel.alignmentRect(forFrame: row.timeLabel.frame)
         #expect(box.maxX == time.minX - 8)
@@ -58,7 +59,7 @@ import Testing
 }
 
 @Test @MainActor func revealedRowHairlineFollowsTheRowAndClearsOnRefrost() throws {
-    let row = HistoryRow(frame: NSRect(x: 0, y: 0, width: 288, height: 32))
+    let row = HistoryRow(frame: NSRect(x: 0, y: 0, width: 288, height: 28))
     row.timeLabel.stringValue = "now"
     row.showContent(id: ItemID(), value: "", query: "", mask: "•••• · 9 characters")
     row.applySelection(true)
@@ -66,7 +67,7 @@ import Testing
                deadline: ContinuousClock.now + .seconds(RevealHairline.duration))
 
     let hairline = try #require(row.subviews.compactMap { $0 as? RevealHairline }.first)
-    #expect(hairline.frame == NSRect(x: 3, y: row.isFlipped ? 27 : 3, width: 282, height: 2))
+    #expect(hairline.frame == NSRect(x: 3, y: row.isFlipped ? 23 : 3, width: 282, height: 2))
     let layer = try #require(hairline.layer?.sublayers?.first)
     #expect((layer.animation(forKey: "drain") == nil) == NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
 

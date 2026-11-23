@@ -228,19 +228,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
         SettingsDefaults.applyCaptureProtection(session.preferences.defaults, to: window, captureVisible: session.captureVisible)
         updateHeight()
         if !positioned { window.center(); positioned = true }
-        activate()
-        if let sheet = window.attachedSheet {
-            window.orderFrontRegardless()
-            sheet.makeKeyAndOrderFront(nil)
-        } else {
-            window.level = .normal
-            window.makeKeyAndOrderFront(nil)
-            if !window.isKeyWindow || !window.isVisible {
-                window.level = .floating
-                window.orderFrontRegardless()
-                window.makeKeyAndOrderFront(nil)
-            }
-        }
+        window.presentUtilityWindow(activate: activate)
         if statusTask == nil {
             statusTask = Task { [weak self] in
                 while !Task.isCancelled {
@@ -260,9 +248,6 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
     }
 
     func windowDidChangeScreen(_ notification: Notification) { updateHeight() }
-    func windowDidResignKey(_ notification: Notification) {
-        if window.attachedSheet == nil { window.level = .normal }
-    }
 
     func window(_ window: NSWindow, willPositionSheet sheet: NSWindow, using rect: NSRect) -> NSRect {
         guard sheet is HistoryAlertPanel else { return rect }
@@ -351,6 +336,18 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
             ?? (sender as? NSToolbarItem)?.itemIdentifier.rawValue
             ?? (sender as? NSMenuItem)?.representedObject as? String
         if let identifier, let tab = SettingsTab(rawValue: identifier) { session.tab = tab }
+    }
+}
+
+extension NSWindow {
+    @MainActor
+    func presentUtilityWindow(activate: () -> Void = { NSApp.activate() }) {
+        activate()
+        level = .normal
+        if isMiniaturized { deminiaturize(nil) }
+        // A key nonactivating panel can still sit behind the foreground app.
+        orderFrontRegardless()
+        (attachedSheet ?? self).makeKey()
     }
 }
 

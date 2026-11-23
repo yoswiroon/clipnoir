@@ -77,13 +77,7 @@ final class FirstRunWindowController: NSObject, NSWindowDelegate {
         } else {
             window.center()
         }
-        NSApp.activate()
-        window.makeKeyAndOrderFront(nil)
-        if !window.isKeyWindow || !window.isVisible {
-            window.level = .floating
-            window.orderFrontRegardless()
-            window.makeKeyAndOrderFront(nil)
-        }
+        window.presentUtilityWindow()
         updatePolling()
     }
 
@@ -196,7 +190,6 @@ final class FirstRunWindowController: NSObject, NSWindowDelegate {
     }
 
     func windowDidResignKey(_ notification: Notification) {
-        window.level = .normal
         session.flow.leftWindow()
     }
 

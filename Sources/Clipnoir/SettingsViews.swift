@@ -16,6 +16,11 @@ struct SettingsPalette: DynamicProperty {
     var switchOff: Color { ClipnoirPalette.switchOff.color(in: scheme) }
 }
 
+private enum SettingsForm {
+    static let inset: CGFloat = 12
+    static let minimumRowHeight: CGFloat = 36
+}
+
 struct SettingsBody: View {
     @Bindable var session: SettingsSession
     @State private var detectsExpanded = false
@@ -27,29 +32,33 @@ struct SettingsBody: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                switch session.tab {
-                case .general: general
-                case .privacy: privacy
-                case .history: history
+            form
+                .id(session.tab)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { [tab = session.tab] height in
+                    session.onBodyHeight?(tab, height)
                 }
-            }
-            .padding(.top, 16)
-            .padding([.horizontal, .bottom], 24)
-            .frame(width: 592)
-            .id(session.tab)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { [tab = session.tab] height in
-                session.onBodyHeight?(tab, height)
-            }
         }
         .scrollBounceBehavior(.basedOnSize)
         .frame(width: 592)
         .frame(maxHeight: session.bodyLimit)
         .background(palette.base)
         .foregroundStyle(palette.ink)
-        .font(.system(size: 13))
         .disabled(session.showingSheet)
         .overlay { if session.showingSheet { Color.black.opacity(0.12).allowsHitTesting(false) } }
+    }
+
+    private var form: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            switch session.tab {
+            case .general: general
+            case .privacy: privacy
+            case .history: history
+            }
+        }
+        .padding(.top, 16)
+        .padding([.horizontal, .bottom], 24)
+        .frame(width: 592)
+        .font(.system(size: 13))
     }
 
     private var general: some View {
@@ -115,7 +124,7 @@ struct SettingsBody: View {
                           isOn: $preferences.hideFromCapture)
                 if !preferences.hideFromCapture {
                     warning(L10n.text("Clipnoir windows may appear in screenshots and screen shares.", comment: "Capture exclusion is disabled"))
-                        .padding(.horizontal, 16).padding(.bottom, 8)
+                        .padding(.horizontal, SettingsForm.inset).padding(.bottom, 8)
                 }
                 rule
                 row(ShortcutAction.shareMode.title) {
@@ -128,7 +137,7 @@ struct SettingsBody: View {
                     .frame(minHeight: 24)
                 }
                 note(L10n.text("Hides content in history and previews.\nLabels and times stay visible. Press ⌘Y to peek at one item.", comment: "Explanation and limitations of share mode"))
-                rule.padding(.horizontal, 16).padding(.top, 8)
+                rule.padding(.horizontal, SettingsForm.inset).padding(.top, 8)
                 note(L10n.text("Capture hiding does not cover mirrored displays, AirPlay or projectors. Use share mode there.", comment: "Display mirroring is not protected by window capture exclusion"))
                     .padding(.top, 8)
                 note(L10n.text("Protection may change after a macOS update.", comment: "Capture exclusion depends on macOS behavior"), size: 11)
@@ -186,7 +195,7 @@ struct SettingsBody: View {
                         .padding(.top, 8)
                 }
                 .padding(.vertical, 8)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, SettingsForm.inset)
             }
             section(L10n.text("Manage data", comment: "History operations and diagnostics section")) {
                 row(L10n.text("Clear history", comment: "Clear unpinned history row")) {
@@ -256,7 +265,7 @@ struct SettingsBody: View {
             }
         }
         .font(.system(size: 12)).foregroundStyle(palette.muted)
-        .padding(.horizontal, 16).padding(.bottom, 8)
+        .padding(.horizontal, SettingsForm.inset).padding(.bottom, 8)
     }
 
     private var appList: some View {
@@ -311,7 +320,7 @@ struct SettingsBody: View {
             .clipShape(RoundedRectangle(cornerRadius: 4))
             .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(palette.border, lineWidth: 1).allowsHitTesting(false) }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, SettingsForm.inset)
         .padding(.vertical, 8)
     }
 
@@ -330,8 +339,10 @@ struct SettingsBody: View {
         let value = shortcuts.active[action] ?? shortcuts.saved(action)
         let conflict = recording ? nil : shortcuts.warning(for: action)
         return HStack(alignment: .top, spacing: 16) {
-            Text(action.title).frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
-            VStack(alignment: .leading, spacing: 4) {
+            Text(action.title)
+                .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 0) {
                 ZStack {
                     ZStack(alignment: .trailing) {
                         Group {
@@ -339,7 +350,7 @@ struct SettingsBody: View {
                                 Text(L10n.text("Type a shortcut…", comment: "Shortcut recording prompt"))
                                     .font(.system(size: 12)).foregroundStyle(palette.muted)
                             } else if let value {
-                                SettingsKeycaps(keys: value.keycaps).accessibilityHidden(true)
+                                SettingsKeycaps(keys: value.keycaps, compact: true).accessibilityHidden(true)
                             } else {
                                 Text(Self.notSet).font(.system(size: 12)).foregroundStyle(palette.muted)
                             }
@@ -347,7 +358,7 @@ struct SettingsBody: View {
                         .frame(maxWidth: .infinity)
                         if conflict != nil { SettingsWarningIcon().padding(.trailing, 8).accessibilityHidden(true) }
                     }
-                    .frame(width: 192, height: 32)
+                    .frame(width: 192, height: 24)
                     .background(recording ? palette.paper : palette.base, in: RoundedRectangle(cornerRadius: 6))
                     .overlay {
                         RoundedRectangle(cornerRadius: 6).strokeBorder(conflict == nil ? palette.border : palette.ink, lineWidth: 1)
@@ -367,8 +378,9 @@ struct SettingsBody: View {
             }
             .frame(width: 192)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.horizontal, SettingsForm.inset)
+        .padding(.vertical, 2)
+        .frame(minHeight: SettingsForm.minimumRowHeight)
     }
 
     private static var notSet: String { L10n.text("Not set", comment: "Shortcut not configured") }
@@ -400,9 +412,9 @@ struct SettingsBody: View {
                 .accessibilityHidden(hideAccessibilityTitle)
             control()
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, SettingsForm.inset)
         .padding(.vertical, 4)
-        .frame(minHeight: 40)
+        .frame(minHeight: SettingsForm.minimumRowHeight)
     }
 
     private func switchRow(_ title: String, isOn: Binding<Bool>) -> some View {
@@ -419,7 +431,7 @@ struct SettingsBody: View {
     }
 
     private func note(_ text: String, size: CGFloat = 12) -> some View {
-        noteText(text, size: size).padding(.horizontal, 16).padding(.bottom, 8)
+        noteText(text, size: size).padding(.horizontal, SettingsForm.inset).padding(.bottom, 8)
     }
     private func noteText(_ text: String, size: CGFloat = 12) -> some View {
         Text(text).font(.system(size: size)).foregroundStyle(palette.muted).lineSpacing(noteLineSpacing)
@@ -599,14 +611,20 @@ private final class ShortcutRecorderCell: NSButtonCell {
 
 struct SettingsKeycaps: View {
     let keys: [String]
+    let compact: Bool
     private var palette = SettingsPalette()
 
-    init(keys: [String]) { self.keys = keys }
+    init(keys: [String], compact: Bool = false) {
+        self.keys = keys
+        self.compact = compact
+    }
 
     var body: some View {
         HStack(spacing: 2) {
             ForEach(Array(keys.enumerated()), id: \.offset) { _, key in
-                Text(key).padding(.horizontal, 4).frame(minWidth: 20, minHeight: 24)
+                Text(key).font(.system(size: compact ? 11 : 13))
+                    .padding(.horizontal, compact ? 3 : 4)
+                    .frame(minWidth: compact ? 16 : 20, minHeight: compact ? 18 : 24)
                     .background(palette.paper, in: RoundedRectangle(cornerRadius: 4))
                     .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(palette.border, lineWidth: 1) }
                     .shadow(color: .black.opacity(0.12), radius: 1, y: 1)
@@ -639,21 +657,24 @@ private struct SettingsSwitchRow: View {
         HStack(spacing: 16) {
             Text(title).frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
+                .contentShape(Rectangle())
+                .onTapGesture { isOn.toggle() }
+                .accessibilityHidden(true)
             Capsule()
                 .fill(isOn ? Color.accentColor : palette.switchOff)
                 .overlay { Capsule().strokeBorder(isOn ? Color.accentColor : palette.border, lineWidth: 1) }
                 .overlay(alignment: isOn ? .trailing : .leading) {
-                    Circle().fill(.white).frame(width: 16, height: 16).shadow(color: .black.opacity(0.18), radius: 1, y: 1)
+                    Circle().fill(.white).frame(width: 12, height: 12).shadow(color: .black.opacity(0.18), radius: 1, y: 1)
                         .padding(.horizontal, 2)
                 }
-                .frame(width: 32, height: 20)
+                .frame(width: 36, height: 16)
+                .accessibilityHidden(true)
                 .animation(DisplayAccessibility.shared.reduceMotion ? nil : .easeOut(duration: 0.15), value: isOn)
+                .overlay { SettingsSwitchInput(title: title, isOn: $isOn) }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, SettingsForm.inset)
         .padding(.vertical, 4)
-        .frame(minHeight: 40)
-        .accessibilityHidden(true)
-        .overlay { SettingsSwitchInput(title: title, isOn: $isOn) }
+        .frame(minHeight: SettingsForm.minimumRowHeight)
     }
 }
 

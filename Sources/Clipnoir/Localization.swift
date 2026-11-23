@@ -87,6 +87,7 @@ struct L10n: Sendable {
         case "⌘↩": shortcut = resolve("Command Return", comment: "Spoken Copy shortcut")
         case "⌘Y": shortcut = resolve("Command Y", comment: "Spoken Reveal shortcut")
         case "⇧↩": shortcut = resolve("Shift Return", comment: "Spoken Plain Text shortcut")
+        case "⌥S": shortcut = resolve("Option S", comment: "Spoken Mark Secret or Unmark Secret shortcut")
         case "⌥P": shortcut = resolve("Option P", comment: "Spoken Pin or Unpin shortcut")
         default: return action
         }

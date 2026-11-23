@@ -44,8 +44,64 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             }
         }
     }
+    private enum ItemAction: Int, CaseIterable {
+        case paste, copy, plainText, pin, secret, rename, reveal, delete
+
+        var shortcut: (keyCode: Int, equivalent: String, modifiers: NSEvent.ModifierFlags) {
+            switch self {
+            case .paste: (kVK_Return, "\r", [])
+            case .copy: (kVK_Return, "\r", .command)
+            case .plainText: (kVK_Return, "\r", .shift)
+            case .pin: (kVK_ANSI_P, "p", .option)
+            case .secret: (kVK_ANSI_S, "s", .option)
+            case .rename: (kVK_ANSI_R, "r", .option)
+            case .reveal: (kVK_ANSI_Y, "y", .command)
+            case .delete: (kVK_Delete, "\u{08}", .option)
+            }
+        }
+
+        init?(keyCode: Int, flags: NSEvent.ModifierFlags) {
+            let key = keyCode == kVK_ANSI_KeypadEnter ? kVK_Return : keyCode
+            guard let action = Self.allCases.first(where: {
+                $0.shortcut.keyCode == key && $0.shortcut.modifiers == flags
+            }) else { return nil }
+            self = action
+        }
+
+        func title(pinned: Bool, secret: Bool, trusted: Bool) -> String {
+            switch self {
+            case .paste where trusted: L10n.text("Paste", comment: "Paste the selected item")
+            case .paste, .copy: L10n.text("Copy", comment: "Copy the selected item")
+            case .plainText: L10n.text("Paste as Plain Text", comment: "Paste the selected item as plain text")
+            case .pin where pinned: L10n.text("Unpin", comment: "Unpin the selected item")
+            case .pin: L10n.text("Pin", comment: "Pin the selected item")
+            case .secret where secret: L10n.text("Unmark Secret", comment: "Remove secret protection from the selected item")
+            case .secret: L10n.text("Mark Secret", comment: "Make the selected item a secret")
+            case .rename: L10n.text("Rename…", comment: "Edit the selected item's label")
+            case .reveal: L10n.text("Reveal", comment: "Reveal the masked item")
+            case .delete: L10n.text("Delete", comment: "Delete the selected item")
+            }
+        }
+
+        var isPaste: Bool { self == .paste || self == .copy || self == .plainText }
+    }
+
     private static let pinDragType = NSPasteboard.PasteboardType("io.github.yoswiroon.clipnoir.pin-reorder")
     private static let cornerRadius: CGFloat = 16
+    static let defaultSize = NSSize(width: 720, height: 600)
+    private static let minimumSize = NSSize(width: 720, height: 460)
+    private static let sizeKey = "clipboardPanelSize"
+    private var preferredSize: NSSize {
+        let size = NSSizeFromString(defaults.string(forKey: Self.sizeKey) ?? "")
+        guard size.width.isFinite, size.height.isFinite,
+              size.width >= Self.minimumSize.width, size.height >= Self.minimumSize.height else { return Self.defaultSize }
+        return size
+    }
+    private var visibleScreenFrame: NSRect?
+    private var resizeDrag: (edges: NSCursor.FrameResizePosition, pointer: NSPoint, frame: NSRect)?
+    private var pasteTarget: pid_t?
+    private weak var activeItemMenu: HistoryItemMenu?
+    private var menuChoice: ItemAction?
     private let model: HistoryModel
     private let checkNow: () -> Void
     private let forceUntrusted: Bool
@@ -75,12 +131,15 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     private var shouldRefreshShadow = true
     private let columnLine = NSBox()
     private let headerLine = NSBox()
-    private let footer = NSView(frame: NSRect(x: 16, y: 0, width: 688, height: 32))
+    private let footer = NSView()
+    private let footerLine = NSBox()
     private let primaryHint = CenteredLabel(labelWithString: "")
     private let pinHint = CenteredLabel(labelWithString: L10n.text("Pin", comment: "Pin key hint"))
+    private let secretHint = CenteredLabel(labelWithString: ItemAction.secret.title(pinned: false, secret: false, trusted: false))
     private let footerNotice = CenteredLabel(labelWithString: "")
     private var footerHints: [(key: CenteredLabel, action: CenteredLabel)] = []
     private var hintIsPinned = false
+    private var hintIsSecret = false
     private var hintCanReveal = false
     private var notice: Notice?
     private var noticeTimer: Task<Void, Never>?
@@ -145,7 +204,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         self.shareShortcut = shareShortcut
         self.defaults = defaults; self.showClipnoirSettings = showSettings
         self.captureVisible = captureVisible
-        super.init(contentRect: NSRect(x: 0, y: 0, width: 720, height: 460),
+        super.init(contentRect: NSRect(origin: .zero, size: Self.defaultSize),
                    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         title = L10n.text("Clipnoir", comment: "Panel window title")
         level = .floating; hidesOnDeactivate = false; isReleasedWhenClosed = false
@@ -153,7 +212,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         isOpaque = false; backgroundColor = .clear; hasShadow = true
         SettingsDefaults.applyCaptureProtection(defaults, to: self, captureVisible: captureVisible)
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        let surface = NSView(frame: NSRect(x: 0, y: 0, width: 720, height: 460))
+        let surface = PanelResizeSurface(frame: NSRect(origin: .zero, size: Self.defaultSize))
         // Glass rounds its material. Clip its content as well, including the full-width
         // permission banner and share strip, so the window shadow sees rounded alpha.
         surface.wantsLayer = true
@@ -189,7 +248,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         for i in 0..<5 { segments.setWidth(57.6, forSegment: i) }
         root.addSubview(segments)
         table.addTableColumn(NSTableColumn(identifier: .init("content")))
-        table.headerView = nil; table.rowHeight = 32; table.intercellSpacing = .zero
+        table.headerView = nil; table.rowHeight = 28; table.intercellSpacing = .zero
         table.style = .plain; table.backgroundColor = .clear
         table.floatsGroupRows = false
         table.gridStyleMask = []
@@ -228,8 +287,12 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         banner.addSubview(message)
         let settings = NSButton(title: L10n.text("Open Settings", comment: "Open Accessibility settings button"), target: self, action: #selector(openSettings))
         settings.bezelStyle = .rounded; settings.controlSize = .small
-        settings.frame = NSRect(x: 588, y: 4, width: 120, height: 24); banner.addSubview(settings)
-        let bannerLine = NSBox(frame: NSRect(x: 0, y: 0, width: 720, height: 1))
+        settings.frame = NSRect(x: Self.defaultSize.width - 132, y: 4, width: 120, height: 24)
+        banner.frame.size.width = Self.defaultSize.width
+        settings.autoresizingMask = [.minXMargin]
+        banner.addSubview(settings)
+        let bannerLine = NSBox(frame: NSRect(x: 0, y: 0, width: banner.bounds.width, height: 1))
+        bannerLine.autoresizingMask = [.width]
         bannerLine.boxType = .custom; bannerLine.borderWidth = 0
         bannerLine.contentViewMargins = .zero
         bannerLine.fillColor = .separatorColor
@@ -239,8 +302,6 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         shareStrip.layer?.backgroundColor = NSColor.shareAmber.cgColor
         updateShareShortcutHint()
         shareTurnOff.alignment = .right
-        shareTurnOff.frame = NSRect(x: 544, y: 0, width: 160, height: 28)
-        shareSummary.frame = NSRect(x: 16, y: 0, width: 512, height: 28)
         for label in [shareSummary, shareTurnOff] {
             label.font = .systemFont(ofSize: 12, weight: .semibold)
             label.textColor = ClipnoirPalette.neutral10.nsColor
@@ -249,13 +310,15 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         }
         root.addSubview(shareStrip)
         let keycaps = FooterKeycapsView(frame: footer.bounds)
+        keycaps.autoresizingMask = [.width, .height]
         footer.addSubview(keycaps)
         for (key, actionLabel) in [
             ("↩", primaryHint),
             ("⌘↩", CenteredLabel(labelWithString: L10n.text("Copy", comment: "Copy key hint"))),
             ("⌘Y", CenteredLabel(labelWithString: L10n.text("Reveal", comment: "Reveal key hint"))),
             ("⇧↩", CenteredLabel(labelWithString: L10n.text("Plain Text", comment: "Plain text key hint"))),
-            ("⌥P", pinHint)
+            ("⌥P", pinHint),
+            ("⌥S", secretHint)
         ] {
             let keyLabel = CenteredLabel(labelWithString: key)
             keyLabel.font = .systemFont(ofSize: 11, weight: .semibold); keyLabel.textColor = .labelColor
@@ -271,12 +334,10 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         footerNotice.font = .systemFont(ofSize: 11)
         footerNotice.textColor = .labelColor
         footerNotice.lineBreakMode = .byTruncatingTail
-        footerNotice.frame = NSRect(x: 16, y: 0, width: 688, height: 32)
         footerNotice.isHidden = true
         root.addSubview(footerNotice)
         columnLine.boxType = .separator; headerLine.boxType = .separator
         root.addSubview(columnLine); root.addSubview(headerLine)
-        let footerLine = NSBox(frame: NSRect(x: 0, y: 32, width: 720, height: 1))
         footerLine.boxType = .separator; root.addSubview(footerLine)
         model.onChange = { [weak self] in
             self?.historyChanged()
@@ -286,27 +347,36 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 
     private func layoutPanel(force: Bool = false) {
         let trust = trusted
-        guard force || layoutTrust != trust else { return }
+        let size = contentView?.bounds.size ?? root.bounds.size
+        if root.frame.size != size { root.frame.size = size }
+        let width = size.width
+        guard force || layoutTrust != trust || footerLine.frame.width != width
+            || shareStrip.frame.maxY != root.bounds.height else { return }
         layoutTrust = trust
         banner.isHidden = trust
         shareStrip.isHidden = !shareMode
         primaryHint.stringValue = trust ? L10n.text("Paste", comment: "Paste key hint") : L10n.text("Copy", comment: "Copy-only Return hint")
+        footer.frame = NSRect(x: 16, y: 0, width: width - 32, height: 32)
+        footerNotice.frame = footer.frame
+        footerLine.frame = NSRect(x: 0, y: 32, width: width, height: 1)
         layoutFooterHints()
         let stripTop = root.bounds.maxY
-        shareStrip.frame = NSRect(x: 0, y: stripTop - 28, width: 720, height: 28)
+        shareStrip.frame = NSRect(x: 0, y: stripTop - 28, width: width, height: 28)
+        shareTurnOff.frame = NSRect(x: width - 176, y: 0, width: 160, height: 28)
+        shareSummary.frame = NSRect(x: 16, y: 0, width: width - 208, height: 28)
         let bannerTop = shareMode ? shareStrip.frame.minY : stripTop
-        banner.frame = NSRect(x: 0, y: bannerTop - 32, width: 720, height: 32)
+        banner.frame = NSRect(x: 0, y: bannerTop - 32, width: width, height: 32)
         let top = trust ? bannerTop : banner.frame.minY
         columnLine.frame = NSRect(x: 304, y: 32, width: 1, height: top - 32)
-        headerLine.frame = NSRect(x: 305, y: top - 40, width: 415, height: 1)
+        headerLine.frame = NSRect(x: 305, y: top - 40, width: max(0, width - 305), height: 1)
         search.frame = NSRect(x: 8, y: top - 40, width: 288, height: 32)
         segments.frame = NSRect(x: 8, y: top - 72, width: 288, height: 24)
         scroll.frame = NSRect(x: 8, y: 40, width: 288, height: top - 120)
         table.tableColumns.first?.width = scroll.contentSize.width
-        header.frame = NSRect(x: 320, y: top - 32, width: 384, height: 24)
-        visibilityLabel.frame = NSRect(x: 616, y: top - 32, width: 88, height: 24)
-        previewRegion.frame = NSRect(x: 305, y: 33, width: 415, height: top - 74)
-        preview.frame = NSRect(x: 24, y: 23, width: 367, height: top - 120)
+        header.frame = NSRect(x: 320, y: top - 32, width: previewHeaderWidth, height: 24)
+        visibilityLabel.frame = NSRect(x: width - 104, y: top - 32, width: 88, height: 24)
+        previewRegion.frame = NSRect(x: 305, y: 33, width: max(0, width - 305), height: top - 74)
+        preview.frame = NSRect(x: 24, y: 23, width: max(0, width - 353), height: top - 120)
         let emptyHeight = max(24, empty.frame.height)
         empty.frame = NSRect(x: 36, y: scroll.frame.midY - emptyHeight / 2, width: 232, height: emptyHeight)
     }
@@ -422,27 +492,38 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         SettingsDefaults.applyCaptureProtection(defaults, to: self, captureVisible: captureVisible)
         if !search.stringValue.isEmpty { search.stringValue = "" }
         if filter != .all { filter = .all; segments.selectedSegment = 0 }
+        let placementStart = CACurrentMediaTime()
+        let cursor = NSEvent.mouseLocation
+        lastPointerScreenLocation = cursor
+        pasteTarget = NSWorkspace.shared.frontmostApplication?.processIdentifier
+        visibleScreenFrame = (NSScreen.screens.first { $0.frame.contains(cursor) } ?? NSScreen.main)?.visibleFrame
+        if let visible = visibleScreenFrame {
+            let preferred = preferredSize
+            let size = NSSize(width: min(preferred.width, visible.width), height: min(preferred.height, visible.height))
+            let anchor = SettingsDefaults.position(defaults) == .center
+                ? NSPoint(x: (visible.midX - size.width / 2).rounded(), y: (visible.midY - size.height / 2).rounded())
+                : NSPoint(x: cursor.x, y: cursor.y - size.height)
+            let origin = NSPoint(x: max(visible.minX, min(anchor.x, visible.maxX - size.width)),
+                                 y: max(visible.minY, min(anchor.y, visible.maxY - size.height)))
+            let placement = NSRect(origin: origin, size: size)
+            if frame.size != size {
+                setFrame(placement, display: false, animate: false)
+                shouldRefreshShadow = true
+            }
+            else if frame.origin != origin { setFrameOrigin(origin) }
+        }
+        let placementEnd = CACurrentMediaTime()
         layoutPanel()
         let layoutEnd = CACurrentMediaTime()
         reload(preserve: false)
         let resultsEnd = CACurrentMediaTime()
-        let cursor = NSEvent.mouseLocation
-        lastPointerScreenLocation = cursor
-        if let visible = (NSScreen.screens.first { $0.frame.contains(cursor) } ?? NSScreen.main)?.visibleFrame {
-            let origin = SettingsDefaults.position(defaults) == .center
-                ? NSPoint(x: (visible.midX - frame.width / 2).rounded(), y: (visible.midY - frame.height / 2).rounded())
-                : NSPoint(x: max(visible.minX, min(cursor.x, visible.maxX - 720)),
-                          y: max(visible.minY, min(cursor.y - 460, visible.maxY - 460)))
-            if frame.origin != origin { setFrameOrigin(origin) }
-        }
-        let placementEnd = CACurrentMediaTime()
         makeKeyAndOrderFront(nil)
         let ordered = CACurrentMediaTime()
         if firstResponder !== search.currentEditor() { makeFirstResponder(search) }
-        let sample = PanelPresentation(id: presentationID, startedAt: start, layoutMS: (layoutEnd - start) * 1_000,
+        let sample = PanelPresentation(id: presentationID, startedAt: start, layoutMS: (placementStart - start + layoutEnd - placementEnd) * 1_000,
                                   resultsMS: (resultsEnd - layoutEnd) * 1_000,
-                                  placementMS: (placementEnd - resultsEnd) * 1_000, orderedAt: ordered,
-                                  shownAt: CACurrentMediaTime(), orderMS: (ordered - placementEnd) * 1_000,
+                                  placementMS: (placementEnd - placementStart) * 1_000, orderedAt: ordered,
+                                  shownAt: CACurrentMediaTime(), orderMS: (ordered - resultsEnd) * 1_000,
                                   fullReloads: fullReloads, heightQueries: heightQueries, rowViews: rowViews)
         refreshShadowAfterDrawing()
         logger.info("panel_layout_ms=\(sample.layoutMS, privacy: .public) panel_results_ms=\(sample.resultsMS, privacy: .public) panel_placement_ms=\(sample.placementMS, privacy: .public) panel_order_ms=\(sample.orderMS, privacy: .public) panel_focus_ms=\(sample.focusMS, privacy: .public) panel_full_reloads=\(sample.fullReloads, privacy: .public) panel_height_queries=\(sample.heightQueries, privacy: .public) panel_row_views=\(sample.rowViews, privacy: .public)")
@@ -478,7 +559,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     }
     override func resignKey() {
         super.resignKey()
-        if authContext == nil { orderOut(nil) }
+        if authContext == nil, activeItemMenu == nil { orderOut(nil) }
     }
     func dismissAuthentication() -> Bool {
         guard authContext != nil else { return false }
@@ -490,7 +571,10 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         super.close()
     }
     override func orderOut(_ sender: Any?) {
+        activeItemMenu?.cancelTracking()
+        menuChoice = nil
         opening = false
+        resizeDrag = nil
         cancelPaste()
         cancelRevealLoad()
         authContext?.invalidate()
@@ -524,7 +608,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         if !changed {
             if !preserve, let first = initialRow {
                 if table.selectedRow != first { table.selectRowIndexes(IndexSet(integer: first), byExtendingSelection: false) }
-                scrollList(to: .zero)
+                scrollList(showing: first, from: .zero)
             }
             if !opening || shareMode { updatePreview() }
             return
@@ -581,7 +665,8 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         if let row { table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false) }
         else { table.deselectAll(nil) }
         reloadingRows = false
-        scrollList(to: position)
+        if let row, !preserve { scrollList(showing: row, from: position) }
+        else { scrollList(to: position) }
         empty.isHidden = !items.isEmpty
         scroll.isHidden = items.isEmpty
         switch model.state {
@@ -614,6 +699,18 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         }
         updatePreview()
     }
+    private func scrollList(showing row: Int, from position: NSPoint) {
+        let rect = table.rect(ofRow: row)
+        let height = scroll.contentView.bounds.height
+        var y = min(rect.minY, max(position.y, rect.maxY - height))
+        if y != position.y {
+            let topRow = table.row(at: NSPoint(x: table.bounds.midX, y: y))
+            if topRow >= 0, table.rect(ofRow: topRow).minY < y {
+                y = table.rect(ofRow: min(topRow + 1, row)).minY
+            }
+        }
+        scrollList(to: NSPoint(x: position.x, y: y))
+    }
     private func scrollList(to position: NSPoint) {
         if scroll.contentView.bounds.origin != position {
             scroll.contentView.scroll(to: position)
@@ -623,7 +720,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
         if opening { heightQueries += 1 }
-        return rows[row] == nil ? 24 : 32
+        return rows[row]?.isPinned == false ? 28 : 24
     }
     func tableView(_ tableView: NSTableView, shouldSelectRow row: Int) -> Bool { rows[row] != nil }
     func tableView(_ tableView: NSTableView, isGroupRow row: Int) -> Bool { rows[row] == nil }
@@ -644,6 +741,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         cell.identifier = identifier
         let id = entry.id
         cell.spokenLabel = { [weak self] in self?.rowAccessibilityLabel(at: row, expectedID: id) }
+        cell.showMenu = { [weak self] in self?.showItemMenuFromAccessibility(for: id) ?? false }
         cell.sourceIcon = appIcon(entry.sourceApp.bundleID)
         cell.setLabel(entry.label)
         cell.timeLabel.stringValue = relative(entry.lastUsedAt)
@@ -657,7 +755,15 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         return cell
     }
     func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
-        rows[row] == nil ? HistorySectionRow() : HistorySelectionRow()
+        guard rows[row] != nil else { return HistorySectionRow() }
+        let view = HistorySelectionRow()
+        view.showMenu = { [weak self, weak view] in
+            guard let self, let view else { return false }
+            let row = table.row(for: view)
+            guard rows.indices.contains(row), let current = rows[row]?.id else { return false }
+            return showItemMenuFromAccessibility(for: current)
+        }
+        return view
     }
     private func sectionTitle(_ row: Int) -> String {
         row == 0 ? L10n.text("Pinned", comment: "Pinned section") : L10n.text("History", comment: "History section")
@@ -865,13 +971,18 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         }
         let pinned = entry?.isPinned == true
         let canReveal = entry.map { shareMode || $0.isSecret } ?? false
-        let hintChanged = hintIsPinned != pinned || hintCanReveal != canReveal
+        let secret = entry?.isSecret == true
+        let hintChanged = hintIsPinned != pinned || hintCanReveal != canReveal || hintIsSecret != secret
         if hintIsPinned != pinned {
             hintIsPinned = pinned
             pinHint.stringValue = pinned ? L10n.text("Unpin", comment: "Unpin key hint")
                 : L10n.text("Pin", comment: "Pin key hint")
         }
         hintCanReveal = canReveal
+        if hintIsSecret != secret {
+            hintIsSecret = secret
+            secretHint.stringValue = ItemAction.secret.title(pinned: pinned, secret: secret, trusted: trusted)
+        }
         if hintChanged { layoutFooterHints() }
         guard let entry else {
             header.stringValue = ""; selectedID = nil
@@ -927,7 +1038,10 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         header.stringValue = headerParts(entry, time: relative(entry.lastUsedAt)).joined(separator: " · ")
         let visible = revealed?.id == entry.id
         visibilityLabel.isHidden = !visible
-        header.frame.size.width = visible ? 288 : 384
+        header.frame.size.width = previewHeaderWidth
+    }
+    private var previewHeaderWidth: CGFloat {
+        max(0, root.bounds.width - 336 - (visibilityLabel.isHidden ? 0 : 96))
     }
     private func headerParts(_ entry: IndexEntry, time: String) -> [String] {
         var parts = [entry.sourceApp.name ?? L10n.text("Unknown app", comment: "Missing source app name"), time]
@@ -1135,6 +1249,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
                 title.font = .systemFont(ofSize: 17, weight: .semibold)
                 title.lineBreakMode = .byTruncatingTail
                 title.frame = NSRect(x: 0, y: body.maxY - 28, width: body.width, height: 28)
+                title.autoresizingMask = [.width, .minYMargin]
                 preview.addSubview(title)
                 body.size.height -= 36
             }
@@ -1147,12 +1262,15 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             let paragraph = NSMutableParagraphStyle(); paragraph.minimumLineHeight = 28; paragraph.maximumLineHeight = 28
             view.defaultParagraphStyle = paragraph; view.string = String(text.prefix(100_000))
             let scroller = NSScrollView(frame: body); scroller.drawsBackground = false; scroller.hasVerticalScroller = true; scroller.autohidesScrollers = true
+            scroller.autoresizingMask = [.width, .height]
             scroller.documentView = view; view.isVerticallyResizable = true
+            view.autoresizingMask = [.width]
             view.textContainer?.widthTracksTextView = true
             preview.addSubview(scroller)
             preview.textView = view
         case .image:
             let view = NSImageView(frame: preview.bounds.insetBy(dx: 0, dy: 28))
+            view.autoresizingMask = [.width, .height]
             view.imageScaling = .scaleProportionallyUpOrDown
             view.image = content.first { $0.type == "public.png" }.flatMap { NSImage(data: $0.data) }
             preview.addSubview(view)
@@ -1160,6 +1278,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             if !shareMode { preview.summary = L10n.current.accessibilityImage(dimensions: dimensions) }
             let caption = NSTextField(labelWithString: dimensions); caption.textColor = .secondaryLabelColor
             caption.alignment = .center; caption.frame = NSRect(x: 0, y: 0, width: preview.bounds.width, height: 24)
+            caption.autoresizingMask = [.width]
             preview.addSubview(caption)
         case .file:
             guard let rep = content.first(where: { $0.type == CapturePolicy.fileType }), let urls = try? PastePlan.fileURLs(rep.data) else { return }
@@ -1170,11 +1289,14 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
                 fileSizes[entry.id] = size
                 updateHeader(entry)
             }
-            preview.addSubview(FilePreview.make(urls: urls, bounds: preview.bounds, singleFileSize: size, sizeString: formattedSize))
+            let scroller = FilePreview.make(urls: urls, bounds: preview.bounds, singleFileSize: size, sizeString: formattedSize)
+            scroller.autoresizingMask = [.width, .height]
+            preview.addSubview(scroller)
         }
     }
     @objc private func clicked() {
         guard !suppressDragClick, labelEdit == nil,
+              NSApp.currentEvent?.modifierFlags.contains(.control) != true,
               rows.indices.contains(table.clickedRow), rows[table.clickedRow] != nil else { return }
         let flags: NSEvent.ModifierFlags = NSApp.currentEvent?.modifierFlags.contains(.command) == true ? [.command] : []
         useSelected(flags: flags, start: CACurrentMediaTime())
@@ -1222,7 +1344,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             let plan = try PastePlan(kind: entry.kind, representations: content,
                                      mode: flags.contains(.shift) ? .plainText : .normal, isSecret: entry.isSecret)
             let autoPaste = !flags.contains(.command) && trusted
-            guard PasteEngine.use(plan, autoPaste: autoPaste, start: start, benchmark: pasteBenchmark,
+            guard PasteEngine.use(plan, autoPaste: autoPaste, start: start, target: pasteTarget, benchmark: pasteBenchmark,
                                   closePanel: { orderOut(nil) }) else {
                 NSSound.beep(); logger.error("paste error=writeFailed")
                 showNotice(.pasteFailed)
@@ -1359,6 +1481,152 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         }
         return true
     }
+    private func canPerform(_ action: ItemAction) -> Bool {
+        guard !changingHistory, labelEdit == nil, authContext == nil, let entry = selected,
+              let current = activeEntry(entry.id, secret: entry.isSecret) else { return false }
+        if action.isPaste { return pasteRequest == nil }
+        if action == .reveal {
+            return revealLoad == nil && pasteRequest == nil && maskLabel(for: current) != nil
+        }
+        return true
+    }
+
+    private func performItemAction(_ action: ItemAction, isRepeat: Bool = false) {
+        if action != .delete { clearNotice() }
+        guard canPerform(action), !isRepeat || action.isPaste, let entry = selected else { return }
+        switch action {
+        case .paste, .copy, .plainText:
+            useSelected(flags: action.shortcut.modifiers, start: CACurrentMediaTime())
+        case .pin:
+            changeHistory(for: entry.id) { try await $0.togglePin(entry.id) }
+        case .secret:
+            togglingSecretID = entry.id
+            changeHistory(for: entry.id) { try await $0.toggleSecret(entry.id) }
+        case .rename: beginLabelEdit()
+        case .reveal: revealSelected()
+        case .delete: deleteSelected()
+        }
+    }
+
+    private func showItemMenuFromAccessibility(for id: ItemID) -> Bool {
+        guard isVisible, activeItemMenu == nil else { return false }
+        // Return the accessibility action before AppKit starts its menu tracking loop.
+        Task { [weak self] in _ = self?.showItemMenu(for: id) }
+        return true
+    }
+
+    private func showItemMenu(for id: ItemID, at point: NSPoint? = nil) -> Bool {
+        guard isVisible, activeItemMenu == nil, authContext == nil else { return false }
+        if labelEdit != nil { endLabelEdit(focusSearch: true) }
+        guard let row = rows.firstIndex(where: { $0?.id == id }), let entry = rows[row] else { return false }
+        lastPointerScreenLocation = NSEvent.mouseLocation
+        table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
+        if point == nil { scrollList(showing: row, from: scroll.contentView.bounds.origin) }
+
+        let menu = HistoryItemMenu()
+        menu.autoenablesItems = false
+        for action in ItemAction.allCases {
+            if action == .reveal, maskLabel(for: entry) == nil || revealIsActive(for: id) { continue }
+            if action == .pin || action == .delete { menu.addItem(.separator()) }
+            let shortcut = action.shortcut
+            let item = NSMenuItem(title: action.title(pinned: entry.isPinned, secret: entry.isSecret, trusted: trusted),
+                                  action: #selector(chooseItemAction(_:)), keyEquivalent: shortcut.equivalent)
+            item.target = self
+            item.tag = action.rawValue
+            item.keyEquivalentModifierMask = shortcut.modifiers
+            item.allowsAutomaticKeyEquivalentLocalization = false
+            item.isEnabled = canPerform(action)
+            menu.addItem(item)
+        }
+        activeItemMenu = menu
+        menuChoice = nil
+        let rect = table.rect(ofRow: row)
+        menu.popUp(positioning: nil, at: point ?? NSPoint(x: rect.minX + 8, y: rect.maxY), in: table)
+        activeItemMenu = nil
+        lastPointerScreenLocation = NSEvent.mouseLocation
+        if !isKeyWindow, isVisible {
+            if NSWorkspace.shared.frontmostApplication?.processIdentifier == pasteTarget { makeKey() }
+            else { orderOut(nil) }
+        }
+        if selectedID == id, let menuChoice { performItemAction(menuChoice) }
+        menuChoice = nil
+        return true
+    }
+
+    @objc private func chooseItemAction(_ item: NSMenuItem) {
+        guard activeItemMenu != nil else { return }
+        // Return and Space can choose the highlighted item through normal menu navigation.
+        // A modified shortcut sent through native tracking still uses the physical key code.
+        if let event = NSApp.currentEvent, event.type == .keyDown,
+           !event.modifierFlags.contains(.control),
+           !event.modifierFlags.intersection([.command, .shift, .option]).isEmpty {
+            _ = handleItemMenuKey(event)
+            return
+        }
+        menuChoice = ItemAction(rawValue: item.tag)
+    }
+
+    private func handleItemMenuKey(_ event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
+        guard !flags.isEmpty, let action = ItemAction(keyCode: Int(event.keyCode), flags: flags) else { return false }
+        if !event.isARepeat, canPerform(action) {
+            menuChoice = action
+            activeItemMenu?.cancelTracking()
+        }
+        return true
+    }
+
+    private func handleResizeEvent(_ event: NSEvent) -> Bool {
+        guard let visible = visibleScreenFrame, let surface = contentView as? PanelResizeSurface else { return false }
+        if event.type == .leftMouseDown,
+           let edges = surface.resizeEdges(at: surface.convert(event.locationInWindow, from: nil)) {
+            resizeDrag = (edges, NSEvent.mouseLocation, frame)
+            return true
+        }
+        guard let drag = resizeDrag else { return false }
+        if event.type == .leftMouseUp {
+            resizeDrag = nil
+            if frame.size != drag.frame.size {
+                let previous = preferredSize
+                let remembered = NSSize(width: frame.width == drag.frame.width ? previous.width : frame.width,
+                                        height: frame.height == drag.frame.height ? previous.height : frame.height)
+                defaults.set(NSStringFromSize(remembered), forKey: Self.sizeKey)
+                updatePreview()
+                invalidateShadow()
+            }
+            lastPointerScreenLocation = NSEvent.mouseLocation
+            return true
+        }
+        guard event.type == .leftMouseDragged else { return false }
+        let pointer = NSEvent.mouseLocation
+        let dx = pointer.x - drag.pointer.x, dy = pointer.y - drag.pointer.y
+        let minWidth = min(Self.minimumSize.width, visible.width)
+        let minHeight = min(Self.minimumSize.height, visible.height)
+        var next = drag.frame
+        switch drag.edges {
+        case .left, .topLeft, .bottomLeft:
+            next.origin.x = max(visible.minX, min(drag.frame.minX + dx, drag.frame.maxX - minWidth))
+            next.size.width = drag.frame.maxX - next.minX
+        case .right, .topRight, .bottomRight:
+            next.size.width = max(minWidth, min(drag.frame.width + dx, visible.maxX - drag.frame.minX))
+        default: break
+        }
+        switch drag.edges {
+        case .bottom, .bottomLeft, .bottomRight:
+            next.origin.y = max(visible.minY, min(drag.frame.minY + dy, drag.frame.maxY - minHeight))
+            next.size.height = drag.frame.maxY - next.minY
+        case .top, .topLeft, .topRight:
+            next.size.height = max(minHeight, min(drag.frame.height + dy, visible.maxY - drag.frame.minY))
+        default: break
+        }
+        if next != frame {
+            setFrame(next, display: false, animate: false)
+            layoutPanel()
+            displayIfNeeded()
+        }
+        return true
+    }
+
     override func sendEvent(_ event: NSEvent) {
         if authContext != nil {
             if event.type == .keyDown, Int(event.keyCode) == kVK_Escape { orderOut(nil) }
@@ -1368,6 +1636,18 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
            event.modifierFlags.intersection([.command, .shift, .option, .control]) == .command {
             if !event.isARepeat { orderOut(nil); showClipnoirSettings() }
             return
+        }
+        if activeItemMenu != nil {
+            if event.type != .keyDown || !handleItemMenuKey(event) { super.sendEvent(event) }
+            return
+        }
+        if handleResizeEvent(event) { return }
+        if event.type == .rightMouseDown || (event.type == .leftMouseDown && event.modifierFlags.contains(.control)) {
+            let point = table.convert(event.locationInWindow, from: nil)
+            if table.visibleRect.contains(point) {
+                let row = table.row(at: point)
+                if rows.indices.contains(row), let id = rows[row]?.id, showItemMenu(for: id, at: point) { return }
+            }
         }
         if event.type == .mouseMoved { followPointer() }
         if event.type == .scrollWheel { lastPointerScreenLocation = NSEvent.mouseLocation }
@@ -1379,29 +1659,12 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         if event.type == .keyDown {
             let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
             let key = Int(event.keyCode)
-            if flags == .option, key == kVK_Delete {
-                if !event.isARepeat { deleteSelected() }
+            if let action = ItemAction(keyCode: key, flags: flags) {
+                performItemAction(action, isRepeat: event.isARepeat)
                 return
             }
             clearNotice()
             switch (flags, key) {
-            case (.option, kVK_ANSI_P):
-                if !event.isARepeat, let id = selected?.id {
-                    changeHistory(for: id) { try await $0.togglePin(id) }
-                }
-                return
-            case (.option, kVK_ANSI_S):
-                if !event.isARepeat, !changingHistory, let id = selected?.id {
-                    togglingSecretID = id
-                    changeHistory(for: id) { try await $0.toggleSecret(id) }
-                }
-                return
-            case (.command, kVK_ANSI_Y):
-                if !event.isARepeat { revealSelected() }
-                return
-            case (.option, kVK_ANSI_R):
-                if !event.isARepeat { beginLabelEdit() }
-                return
             case ([.option, .command], kVK_UpArrow):
                 moveSelectedPin(by: -1); return
             case ([.option, .command], kVK_DownArrow):
@@ -1452,6 +1715,51 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             makeFirstResponder(search)
         }
         super.sendEvent(event)
+    }
+}
+
+@MainActor
+private final class HistoryItemMenu: NSMenu {
+    // These equivalents are printed next to the commands. The panel owns shortcut dispatch.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool { false }
+}
+
+@MainActor
+private final class PanelResizeSurface: NSView {
+    private static let grip: CGFloat = 4
+    // The corner hit regions extend into the opaque part of the rounded surface.
+    private static let cornerGrip: CGFloat = 12
+
+    private var resizeRegions: [(NSCursor.FrameResizePosition, NSRect)] {
+        let grip = Self.grip, corner = Self.cornerGrip
+        let right = bounds.maxX - corner, top = bounds.maxY - corner
+        let width = bounds.width - 2 * corner, height = bounds.height - 2 * corner
+        return [
+            (.bottomLeft, NSRect(x: 0, y: 0, width: corner, height: corner)),
+            (.bottomRight, NSRect(x: right, y: 0, width: corner, height: corner)),
+            (.topLeft, NSRect(x: 0, y: top, width: corner, height: corner)),
+            (.topRight, NSRect(x: right, y: top, width: corner, height: corner)),
+            (.left, NSRect(x: 0, y: corner, width: grip, height: height)),
+            (.right, NSRect(x: bounds.maxX - grip, y: corner, width: grip, height: height)),
+            (.bottom, NSRect(x: corner, y: 0, width: width, height: grip)),
+            (.top, NSRect(x: corner, y: bounds.maxY - grip, width: width, height: grip))
+        ]
+    }
+
+    func resizeEdges(at point: NSPoint) -> NSCursor.FrameResizePosition? {
+        resizeRegions.first { $0.1.contains(point) }?.0
+    }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        for (edges, rect) in resizeRegions {
+            addCursorRect(rect, cursor: .frameResize(position: edges, directions: .all))
+        }
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        window?.invalidateCursorRects(for: self)
     }
 }
 

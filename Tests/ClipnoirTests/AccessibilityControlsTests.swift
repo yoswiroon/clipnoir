@@ -46,7 +46,7 @@ import Testing
     _ = NSApplication.shared
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: directory) }
-    try await SyntheticHistory.seed(directory)
+    try await SyntheticHistory.seed(directory, extraPins: 18)
     let model = HistoryModel()
     await model.load(directory: directory)
     let panel = ClipboardPanel(model: model, forceUntrusted: true, checkNow: {})
@@ -62,6 +62,18 @@ import Testing
     let firstHistory = model.index.results().pinned.count + 2
     #expect(groupRows() == [0, firstHistory - 1])
     #expect(table.selectedRow == firstHistory)
+    let scroll = try #require(table.enclosingScrollView)
+    let viewport = table.visibleRect
+    let topRow = table.row(at: NSPoint(x: viewport.midX, y: viewport.minY))
+    try #require(topRow > 0)
+    #expect(viewport.minY == table.rect(ofRow: topRow).minY)
+    #expect(table.rect(ofRow: topRow - 1).minY + viewport.height < table.rect(ofRow: firstHistory).maxY)
+    #expect(viewport.contains(table.rect(ofRow: firstHistory)))
+    #expect(table.rect(ofRow: firstHistory - 2).height == 24)
+    #expect(table.rect(ofRow: firstHistory).height == 28)
+    let item = try #require(table.accessibilityCell(forColumn: 0, row: firstHistory) as? NSObject)
+    let actions = item.perform(NSSelectorFromString("accessibilityActionNames"))?.takeUnretainedValue() as? [String]
+    #expect(actions?.contains(NSAccessibility.Action.showMenu.rawValue) == true)
     let up = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
         timestamp: 0, windowNumber: panel.windowNumber, context: nil, characters: "", charactersIgnoringModifiers: "",
         isARepeat: false, keyCode: UInt16(kVK_UpArrow)))
@@ -81,6 +93,7 @@ import Testing
     #expect(table.numberOfRows == 1)
     #expect(groupRows().isEmpty)
     #expect(table.selectedRow == 0)
+    #expect(scroll.contentView.bounds.minY == 0)
 
     panel.applyDevOptions(query: "", selection: nil)
     let segments = try #require(find(NSSegmentedControl.self, in: content))
@@ -304,6 +317,10 @@ import Testing
     }
     let switchCells = controls(in: host, roles: ["AXCheckBox", "AXSwitch"])
     #expect(Set(switchCells.map { name(of: $0) }) == Set(switches))
+    for cell in switchCells {
+        let button = try #require(cell.controlView as? NSButton)
+        #expect(button.bounds.size == NSSize(width: 36, height: 16))
+    }
     let popupCells = controls(in: host, roles: ["AXPopUpButton", "AXMenuButton"])
     #expect(popupCells.map { name(of: $0) } == [popup])
 
@@ -312,8 +329,6 @@ import Testing
         let cell = try #require(switchCells.first { name(of: $0) == updateName } as? NSButtonCell)
         #expect(appKitAttribute(.subrole, of: cell) as? String == NSAccessibility.Subrole.switch.rawValue)
         #expect((appKitAttribute(.value, of: cell) as? NSNumber)?.boolValue == false)
-        let button = try #require(cell.controlView as? NSButton)
-        #expect(button.bounds.width > 400 && button.bounds.height >= 40)
         #expect(cell.accessibilityPerformPress())
         #expect(session.preferences.checkForUpdates)
         #expect((appKitAttribute(.value, of: cell) as? NSNumber)?.boolValue == true)

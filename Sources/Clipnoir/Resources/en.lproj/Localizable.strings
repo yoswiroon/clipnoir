@@ -644,3 +644,13 @@
 "Couldn’t reveal this item." = "Couldn’t reveal this item.";
 "Couldn’t use this item." = "Couldn’t use this item.";
 "Couldn’t change this item." = "Couldn’t change this item.";
+
+/* Panel item actions */
+"Paste as Plain Text" = "Paste as Plain Text";
+"Mark Secret" = "Mark Secret";
+"Unmark Secret" = "Unmark Secret";
+"Rename…" = "Rename…";
+"Delete" = "Delete";
+
+/* Spoken secret toggle shortcut */
+"Option S" = "Option S";

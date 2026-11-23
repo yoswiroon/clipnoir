@@ -28,7 +28,7 @@ final class BareBenchmarkPanel: NSPanel {
 
     init(defaults: UserDefaults) {
         self.defaults = defaults
-        let initialFrame = NSRect(x: 0, y: 0, width: 720, height: 460)
+        let initialFrame = NSRect(origin: .zero, size: ClipboardPanel.defaultSize)
         // Match the clipboard panel's window configuration for the macOS reference.
         super.init(contentRect: initialFrame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         title = L10n.text("Clipnoir", comment: "Panel window title")

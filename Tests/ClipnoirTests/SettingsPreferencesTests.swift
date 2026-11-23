@@ -201,3 +201,48 @@ private struct ShortcutTestRegistrar: ShortcutRegistrar {
     await model.add(fixture, generation: model.captureGeneration)
     #expect(await model.storageStats()?.items == 1)
 }
+
+@Test @MainActor func utilityWindowAlwaysRaisesAtNormalLevel() {
+    _ = NSApplication.shared
+    let window = WindowOrderingSpy()
+    window.level = .floating
+    for _ in 0..<2 {
+        window.steps.removeAll()
+        window.presentUtilityWindow(activate: {})
+        #expect(window.steps == [.raise(.normal), .makeKey])
+        #expect(window.level == .normal)
+    }
+}
+
+@Test @MainActor func utilityWindowRestoresTheParentAndKeepsTheSheetKey() {
+    _ = NSApplication.shared
+    let parent = WindowOrderingSpy()
+    let sheet = WindowOrderingSpy()
+    parent.minimized = true
+    parent.attached = sheet
+    parent.presentUtilityWindow(activate: {})
+    #expect(parent.steps == [.restore, .raise(.normal)])
+    #expect(parent.level == .normal)
+    #expect(sheet.steps == [.makeKey])
+}
+
+@MainActor
+private final class WindowOrderingSpy: NSWindow {
+    enum Step: Equatable {
+        case restore
+        case raise(NSWindow.Level)
+        case makeKey
+    }
+    var steps: [Step] = []
+    var minimized = false
+    var attached: NSWindow?
+
+    override var isKeyWindow: Bool { true }
+    override var isVisible: Bool { true }
+    override var isMiniaturized: Bool { minimized }
+    override var attachedSheet: NSWindow? { attached }
+
+    override func deminiaturize(_ sender: Any?) { steps.append(.restore); minimized = false }
+    override func orderFrontRegardless() { steps.append(.raise(level)) }
+    override func makeKey() { steps.append(.makeKey) }
+}

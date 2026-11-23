@@ -658,3 +658,13 @@
 "Couldn’t reveal this item." = "แสดงรายการนี้ไม่ได้";
 "Couldn’t use this item." = "ใช้รายการนี้ไม่ได้";
 "Couldn’t change this item." = "เปลี่ยนรายการนี้ไม่ได้";
+
+/* Panel item actions */
+"Paste as Plain Text" = "วางเป็นข้อความล้วน";
+"Mark Secret" = "ทำเป็นความลับ";
+"Unmark Secret" = "เลิกเป็นความลับ";
+"Rename…" = "ตั้งชื่อ…";
+"Delete" = "ลบ";
+
+/* Spoken secret toggle shortcut */
+"Option S" = "Option กับ S";

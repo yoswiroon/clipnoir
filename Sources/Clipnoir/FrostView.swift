@@ -162,7 +162,7 @@ private struct FrostSurface: View {
                     Text(maskLabel)
                         .font(.system(size: FrostView.maskFontSize, weight: .semibold))
                         .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
+                        .fixedSize()
                         .padding(.horizontal, FrostView.maskInset)
                         .foregroundStyle(ink)
                         .accessibilityHidden(true)

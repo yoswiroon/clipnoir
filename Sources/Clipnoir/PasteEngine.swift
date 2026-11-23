@@ -45,7 +45,7 @@ enum PasteEngine {
         item.setData(Data(), forType: .init(CaptureMarkers.origin))
         return board.writeObjects([item])
     }
-    static func use(_ plan: PastePlan, autoPaste: Bool, start: CFTimeInterval,
+    static func use(_ plan: PastePlan, autoPaste: Bool, start: CFTimeInterval, target: pid_t? = nil,
                     benchmark: (target: pid_t, finished: (BenchmarkTiming) -> Void)? = nil, closePanel: () -> Void) -> Bool {
         let writeStartedAt = benchmark.map { _ in CACurrentMediaTime() }
         let board = NSPasteboard.general
@@ -67,7 +67,7 @@ enum PasteEngine {
         cancelCleanup()
         closePanel()
         let postStartedAt = benchmark.map { _ in CACurrentMediaTime() }
-        let result = autoPaste ? post(start: start, target: benchmark?.target) : nil
+        let result = autoPaste ? post(start: start, target: benchmark?.target ?? target) : nil
         let posted = result?.posted == true
         if let benchmark, let writeStartedAt, let writeEndedAt, let postStartedAt,
            let result, posted, let eventsStartedAt = result.eventsStartedAt {

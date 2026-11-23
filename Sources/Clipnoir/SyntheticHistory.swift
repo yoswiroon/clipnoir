@@ -94,7 +94,7 @@ enum SyntheticHistory {
                 byteSize: 32, charCount: 32, preview: "Synthetic history item \(n)", searchText: "Synthetic history item \(n)")
         }
     }
-    static func seed(_ directory: URL, count: Int? = nil) async throws {
+    static func seed(_ directory: URL, count: Int? = nil, extraPins: Int = 0) async throws {
         // Refuse existing stores so this dev command cannot overwrite history.
         guard !FileManager.default.fileExists(atPath: directory.appendingPathComponent("clipnoir.sqlite").path) else {
             throw HistoryStoreError.invalidItem
@@ -178,6 +178,16 @@ enum SyntheticHistory {
             let snapshot = PasteboardSnapshot(changeCount: 9 + index, representations: [], fileURLs: paths.map { URL(fileURLWithPath: $0) },
                 sourceApp: SourceApp(bundleID: "com.apple.finder", name: "Finder"), createdAt: date)
             if case .record(let item) = CapturePolicy.decide(snapshot, state: CaptureState()).decision { _ = try await store.add(item, now: date) }
+        }
+        let now = Date()
+        for n in 0..<extraPins {
+            let text = "Synthetic pin \(n + 1) · สรุปประชุม"
+            let date = now.addingTimeInterval(-Double(n + 1) * 60)
+            let item = NewItem(kind: .text, sourceApp: SourceApp(bundleID: "com.apple.Notes", name: "Notes"),
+                representations: [.init(type: CapturePolicy.plainType, data: Data(text.utf8))],
+                preview: text, searchText: text, charCount: text.count, createdAt: date)
+            let added = try await store.add(item, now: now)
+            _ = try await store.setPinned(added.entry.id, true, now: now)
         }
         try await store.close()
     }

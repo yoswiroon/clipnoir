@@ -50,7 +50,7 @@ typography:
     fontFamily: "SF Pro (system font), system Thai face"
     fontSize: "12pt"
     fontWeight: 600
-    lineHeight: "28pt"
+    lineHeight: "24pt"
   callout:
     fontFamily: "SF Pro (system font), system Thai face"
     fontSize: "12pt"
@@ -86,7 +86,7 @@ rounded:
   tab: "8pt"
   group: "8pt"
   search: "10pt"
-  switch: "10pt"
+  switch: "8pt"
   app-tile: "12pt"
   panel: "16pt"
 spacing:
@@ -100,7 +100,7 @@ components:
     backgroundColor: "{colors.glass-light}"
     rounded: "{rounded.panel}"
     width: "720pt"
-    height: "460pt"
+    height: "600pt"
   list-column:
     width: "304pt"
     padding: "8pt"
@@ -119,13 +119,13 @@ components:
   row:
     textColor: "{colors.neutral-9}"
     rounded: "{rounded.row}"
-    height: "32pt"
+    height: "24pt pinned, 28pt history"
     padding: "0 8pt"
   row-selected:
     backgroundColor: "{colors.system-accent-light}"
     textColor: "{colors.neutral-0}"
     rounded: "{rounded.row}"
-    height: "32pt"
+    height: "24pt pinned, 28pt history"
   section-header:
     textColor: "{colors.neutral-7}"
     typography: "{typography.mask-label}"
@@ -136,7 +136,7 @@ components:
     textColor: "{colors.neutral-9}"
     typography: "{typography.mask-label}"
     rounded: "{rounded.frost}"
-    height: "24pt"
+    height: "20pt pinned, 24pt history"
     padding: "0 4pt"
   preview-header:
     textColor: "{colors.neutral-7}"
@@ -225,22 +225,22 @@ components:
   form-row:
     textColor: "{colors.neutral-9}"
     typography: "{typography.body}"
-    height: "40pt"
-    padding: "4pt 16pt"
+    height: "36pt minimum"
+    padding: "4pt 12pt"
   form-note:
     textColor: "{colors.neutral-7}"
     typography: "{typography.callout}"
-    padding: "0 16pt 8pt"
+    padding: "0 12pt 8pt"
   switch:
     backgroundColor: "{colors.neutral-5}"
     rounded: "{rounded.switch}"
-    width: "32pt"
-    height: "20pt"
+    width: "36pt"
+    height: "16pt"
   switch-on:
     backgroundColor: "{colors.system-accent-light}"
     rounded: "{rounded.switch}"
-    width: "32pt"
-    height: "20pt"
+    width: "36pt"
+    height: "16pt"
   popup-button:
     backgroundColor: "{colors.neutral-0}"
     textColor: "{colors.neutral-9}"
@@ -254,13 +254,13 @@ components:
     typography: "{typography.callout}"
     rounded: "{rounded.button}"
     width: "192pt"
-    height: "32pt"
+    height: "24pt"
   shortcut-recorder-recording:
     backgroundColor: "{colors.neutral-0}"
     textColor: "{colors.neutral-7}"
     rounded: "{rounded.button}"
     width: "192pt"
-    height: "32pt"
+    height: "24pt"
   keycap:
     backgroundColor: "{colors.neutral-0}"
     textColor: "{colors.neutral-9}"
@@ -363,7 +363,7 @@ components:
 
 Secrets sit behind frosted glass: you can tell something is there, you cannot read it. Clipnoir is a macOS 26 Liquid Glass panel built on system materials, and it should read as part of macOS rather than as a web page or a dark "hacker" tool. Everything ordinary is the system: SF Pro, the system Thai face, the system accent, native controls, native selection. The one invented material is the frost, a white veil (graphite in dark) with a 1 pt light edge laid over blurred decoy glyphs. It is never laid over the real text, so nothing secret is ever rendered beneath it.
 
-Density is that of a native utility: 32 pt rows, 11 to 13 pt type, an 8 pt module with 4 pt steps inside controls. Most visits last a few seconds and are keyboard only, so the panel shows exactly enough per row to recognise an item (app icon, label or first line, relative time) and moves everything else (full app name, size) into the preview header.
+The panel uses 24 pt pinned rows and 28 pt history rows with 11 to 13 pt type, on an 8 pt module with 4 pt steps inside controls. Most visits last a few seconds and are keyboard only, so the panel shows exactly enough per row to recognise an item (app icon, label or first line, relative time) and moves everything else (full app name, size) into the preview header.
 
 Color is almost absent. One 11-step cool neutral ramp serves both appearances; the system accent means selection and focus; amber means share mode. Nothing else carries hue except app icons and the destructive red, which appears only as the text of a destructive button.
 
@@ -371,7 +371,7 @@ Color is almost absent. One 11-step cool neutral ramp serves both appearances; t
 - System materials, system fonts, native controls; the frost is the only custom surface.
 - Frost over decoy glyphs, never over real content.
 - Two signal colors with one job each: accent for selection and focus, amber for share mode; destructive red only on destructive button text.
-- 8 pt module; rows 32 pt, footer 32 pt, share strip 28 pt, left column 304 pt; Settings window 592 pt, form rows 40 pt; first-run window 504 × 528 pt.
+- On the 8 pt module, the footer is 32 pt, the share strip is 28 pt, and the left column is 304 pt. Settings is 592 pt wide with form rows at least 36 pt tall. The first-run window is 504 × 528 pt.
 - The ⌘Y defrost wipe is the signature motion; the shortcut recorder is the Settings window's signature interaction; the live permission status is the first-run window's.
 - Thai is a first-class script: line heights are set so tone marks and vowels never clip.
 
@@ -429,7 +429,7 @@ A cool, nearly colorless neutral ramp with two signal colors that never trade jo
 - **Code** (SF Mono, 12 pt): URLs, SQL and other code-like snippets in rows and preview.
 
 ### Named Rules
-**The Thai Clearance Rule.** Text lines are never shorter than 24 pt, and single-line rows use a 28 pt line inside the 32 pt row, so Thai above- and below-base marks are never clipped. Truncate horizontally with an ellipsis, never vertically.
+**The Thai Clearance Rule.** Text needs at least 24 pt of vertical clearance for Thai marks above and below the base. Both 24 pt pinned rows and 28 pt History rows use a 24 pt text line. The inline mask chip uses a centered 11 pt label on its natural single line. Truncate row text horizontally with an ellipsis.
 
 **The Units Speak The Language Rule.** Relative times and sizes are localized as units, not translated words around English abbreviations: `3 h` / `3 ชม.`, `20 min` / `20 นาที`, `126 B` / `126 ไบต์`.
 
@@ -442,10 +442,10 @@ A cool, nearly colorless neutral ramp with two signal colors that never trade jo
 
 ## Layout
 
-A fixed-size floating panel (720 × 460 pt), not a resizable window. Two columns: a 304 pt list column and a flexible preview column, divided by a 1 pt `line` separator.
+The floating panel opens at 720 × 600 pt by default and resizes from every edge and corner. Its minimum is 720 × 460 pt. The 304 pt list column and flexible preview are divided by a 1 pt `line` separator.
 
 - **List column** (8 pt inset): a 32 pt search field focused on open, an 8 pt gap, a 24 pt five-way segmented filter (All / Text / Images / Files / Secrets), an 8 pt gap, then the scrolling rows: Pinned section first, then History. Section headers are 24 pt and appear only when their section has visible rows.
-- **Rows** are 32 pt with 8 pt horizontal padding and 8 pt gaps: 16 pt app icon, optional semibold label, content truncated with an ellipsis, relative time at the trailing edge. Every row shows the app icon and relative time; the full app name and size appear only in the preview header.
+- **Rows** are 24 pt in Pinned and 28 pt in History, with 8 pt horizontal padding and 8 pt gaps. Each row shows a 16 pt app icon, an optional semibold label, content truncated with an ellipsis, and a relative time at the trailing edge. Every row shows the app icon and relative time; the full app name and size appear only in the preview header.
 - **Preview column**: a 40 pt header line (`app · time · size`, secondary type, 16 pt sides) over content with 24 pt padding.
 - **Footer**: 32 pt, 16 pt sides and 16 pt gaps, key hints with the key in ink semibold and the action in muted.
 - **Share strip**: 28 pt amber, 16 pt sides, full width across the top of the panel, stating what is hidden with counts on the left and the toggle shortcut on the right.
@@ -458,7 +458,7 @@ A standard titled window, 592 pt wide and fixed; its height fits the current tab
 - **Chrome**: a 32 pt title bar (title in Section Title type, centred) over a 64 pt toolbar (4 pt top, 8 pt bottom), both on glass with a 24 pt blur and a 1 pt `line` bottom border.
 - **Toolbar tabs** are centred with 8 pt gaps (General · Privacy · History & Data / ทั่วไป · ความเป็นส่วนตัว · ประวัติและข้อมูล). Each is at least 104 pt wide and 48 pt tall, with a 20 pt symbol 3–4 pt above a 12 pt label.
 - **Body**: `base` fill, 16 pt top and 24 pt side and bottom insets. Form sections sit 16 pt apart; each has a 13 pt semibold header inset 8 pt with an 8 pt gap above its group box.
-- **Form rows**: at least 40 pt tall, 16 pt sides, 16 pt between label and control, 1 pt `line` separators; shortcut and storage rows use 8 pt vertical padding. Notes sit under their row at 16 pt sides with 8 pt below.
+- **Form rows** are at least 36 pt tall, with 12 pt at the sides, 16 pt between label and control, and 1 pt `line` separators. The storage row uses 8 pt vertical padding. Notes sit under their row with 8 pt below.
 - **Sheets** attach 104 pt from the window top, under the toolbar, centred; the whole window behind them, toolbar included, stays visible and dims under black at 12 % and becomes inert.
 
 ### First-run Window
@@ -492,7 +492,7 @@ Depth comes from system materials, not a custom shadow scale. The panel, the men
 
 Concentric, softly rounded native geometry: the panel at 16 pt, the search field at 10 pt, rows and the menu at 8 pt, the segmented track at 7 pt with a 5 pt thumb, buttons at 6 pt, frost and menu items at 4 pt, search-match marks at 2 pt. Inner radii shrink as elements nest. Borders are 1 pt hairlines; the frost carries a 1 pt light top edge.
 
-Settings follows the same geometry: the window and its sheets at 16 pt (the panel radius), the 48 pt app-icon tile at 12 pt, the switch as a 10 pt-radius capsule, toolbar tabs and group boxes at 8 pt, push and pop-up buttons, the recorder field and the 24 pt app-icon badge at 6 pt, keycaps and the app list at 4 pt (the list's top corners on the box, bottom corners on its +/− bar).
+Settings follows the same geometry: the window and its sheets at 16 pt (the panel radius), the 48 pt app-icon tile at 12 pt, the switch as an 8 pt-radius capsule, toolbar tabs and group boxes at 8 pt, push and pop-up buttons, the recorder field and the 24 pt app-icon badge at 6 pt, keycaps and the app list at 4 pt (the list's top corners on the box, bottom corners on its +/− bar).
 
 The first-run window takes the panel radius (16 pt), its title bar following the top corners; its push buttons and the step 1 menu-bar illustration use the 6 pt button radius, its keycaps 4 pt.
 
@@ -514,12 +514,12 @@ The first-run window takes the panel radius (16 pt), its title bar following the
 - **Style:** native segmented control, 24 pt, five equal segments, secondary type; the current segment is semibold on paper with the native thumb shadow.
 
 ### List Row
-- **Default:** 32 pt, transparent, 8 pt radius; app icon, optional semibold label (max ~55 % of the row), content, relative time.
+- **Default** rows are 24 pt in Pinned and 28 pt in History, with a transparent fill and 8 pt radius. They show the app icon, optional semibold label (max ~55 % of the row), content, and relative time.
 - **Selected:** filled native selection in the system accent, text and icons switch to the selection ink. There is no separate hover state. Selection follows the keyboard, and it also follows the pointer when the mouse actually moves: the row under the pointer becomes the selected row. The preview therefore always shows what Return or a click will paste.
 
 ### Frost (signature)
 The frost replaces content for secrets and, in share mode, for every text preview.
-- **Inline frost (in a row):** 24 pt tall, 4 pt radius, decoy glyphs (15 pt semibold, 1 pt tracking, 2.5 pt blur, faded out at the trailing edge) under the veil and 1 pt frost edge, with the mask label `•••• · N characters` on top in ink.
+- **Inline frost** is 20 pt tall in Pinned and 24 pt in History, with 2 pt clear above and below the chip and a 4 pt radius. Decoy glyphs (15 pt semibold, 1 pt tracking, 2.5 pt blur, faded out at the trailing edge) sit under the veil and 1 pt frost edge. The mask label `•••• · N characters` is centered vertically in ink.
 - **Pane frost (in the preview):** the whole preview area, decoys at 17 pt with a 14 pt blur at 40 % opacity, the veil mixed 78 % toward paper, and the mask label plus a short callout centered.
 - **Decoys are synthetic glyphs**, never the secret's text, so the secret is not present under the blur.
 
@@ -531,7 +531,7 @@ The frost replaces content for secrets and, in share mode, for every text previe
 
 ### Preview Header and Footer
 - **Preview header:** 40 pt, secondary muted type, `App · time · size` on one line.
-- **Footer** is 32 pt tall. The key is in ink semibold (`↩ Paste`, `⌘↩ Copy`, `⇧↩ Plain Text`, `⌘Y Reveal`, `⌥P Pin` or `⌥P Unpin`). VoiceOver reads the command followed by its keys, for example “Plain Text, Shift Return”.
+- **Footer** is 32 pt tall. The key is in ink semibold (`↩ Paste`, `⌘↩ Copy`, `⇧↩ Plain Text`, `⌘Y Reveal`, `⌥P Pin` or `⌥P Unpin`, then `⌥S Mark Secret` or `⌥S Unmark Secret`). VoiceOver reads the command followed by its keys, for example “Plain Text, Shift Return”.
 
 ### Menu Bar Item and Menu
 - **Icon:** monochrome template image with three states: normal; share mode (amber tint, full opacity); paused (40 % opacity). Share mode wins over paused. The glyph is the Clipnoir mark's menu-bar cut (`design/logo/kit/menubar/`, rules in `design/logo/kit/GUIDE.md`); never rotate or animate it as a loop.
@@ -551,11 +551,11 @@ Native toolbar-style tabs. Default: icon and label in muted, no fill. Current: i
 ### Grouped Form
 - **Section header:** Section Title type (13 pt semibold) in ink, inset 8 pt.
 - **Group box:** `paper`, 1 pt `line` border, 8 pt radius, 4 pt vertical inset.
-- **Row:** at least 40 pt, 16 pt sides, label on the leading side, control on the trailing side, hairline separators between rows.
+- **Row** height is at least 36 pt, with 12 pt at the sides. Labels sit on the leading side and controls on the trailing side. Hairlines separate the rows.
 - **Note:** Callout type in muted on a 24 pt line, under the row it explains; the Thai Clearance Rule applies, and long Thai wraps rather than truncates.
 
 ### Settings Controls
-- **Switch:** 32 × 20 pt capsule (10 pt radius), 16 pt white knob with a soft shadow; off fills `neutral-5`, on fills the accent. The knob slides in 150 ms ease-out; no transition under Reduce Motion.
+- **Switch** uses a 36 × 16 pt capsule (8 pt radius) and a 12 pt white knob with a soft shadow. The drawing and the native input overlay share the 36 × 16 pt frame. Off fills `neutral-5` and on fills the accent. The knob slides in 150 ms ease-out and moves immediately under Reduce Motion.
 - **Pop-up button:** 28 pt, 6 pt radius, paper with a 1 pt `line` border and the control shadow, Callout text, at most 192 pt wide, a drawn up/down chevron pair (16 pt, muted) 8 pt from the trailing edge.
 - **Push button:** as in Buttons (6 pt radius).
 - **Disclosure:** a muted summary line with a drawn 16 pt chevron that rotates 90° when open (150 ms ease-out, none under Reduce Motion); used for "what is detected".
@@ -573,14 +573,14 @@ Native toolbar-style tabs. Default: icon and label in muted, no fill. Current: i
 | History & Data › Manage data buttons | Clear History… · Copy Diagnostics · Delete Everything… | ล้างประวัติ… · คัดลอกข้อมูลวินิจฉัย · ลบทั้งหมด… |
 
 ### Shortcut Recorder (signature)
-A 192 × 32 pt field built on the push-button shape (6 pt radius, 1 pt `line`), recessed on `base` at rest; one recorder per shortcut row, the message line under it.
-- **Saved:** the combination as keycaps: each `paper`, 1 pt `line`, 4 pt radius, control shadow, 24 pt tall and at least 20 pt wide, 2 pt apart, Body type in ink.
+A 192 × 24 pt field sits in a 36 pt shortcut row. The field uses the push-button shape (6 pt radius and 1 pt `line`) and sits recessed on `base` at rest. The input area is 192 × 32 pt, with the message below the recorder.
+- **Saved** combinations appear as keycaps with `paper`, a 1 pt `line` border, a 4 pt radius, and the control shadow. Chips are 18 pt tall and at least 16 pt wide, with 2 pt gaps and 11 pt glyphs in ink.
 - **Not set:** Callout text in muted: Not set / ยังไม่ได้ตั้งค่า.
 - **Recording:** `paper` fill, the accent focus ring (3 pt, accent at 30 %, 1 pt offset) and the prompt Type a shortcut… / กดปุ่มลัดที่ต้องการ…. Only one recorder records at a time; Esc, or leaving the field, cancels and restores the saved value.
 - **Conflict:** the field returns to the saved value with an ink border and a drawn warning icon (16 pt) at its trailing edge; the message line shows the same icon and an ink Callout message that names the owner and ends with "Shortcut not changed" (⌘Space is used by Spotlight. Shortcut not changed. / Spotlight ใช้ ⌘Space อยู่แล้ว จึงไม่ได้เปลี่ยนปุ่มลัด). A conflicting shortcut is never accepted.
 
 ### Inline Warning
-A drawn 16 pt warning icon and Callout text in ink, 8 pt apart, under the row it qualifies (16 pt sides, 8 pt below). No colour. Used when capture hiding is turned off, for shortcut conflicts, and in the first-run troubleshooting state (left-aligned, 16 pt below the status row, with an ordered list).
+A drawn 16 pt warning icon and Callout text in ink, 8 pt apart, under the row it qualifies (12 pt sides and 8 pt below in Settings). No colour. Used when capture hiding is turned off, for shortcut conflicts, and in the first-run troubleshooting state (left-aligned, 16 pt below the status row, with an ordered list).
 
 ### Sheets and Alerts
 - **Placement:** attached under the toolbar, 104 pt from the window top; the window stays visible, dimmed and inert.
@@ -594,7 +594,7 @@ Three calm steps (Welcome, Accessibility, Ready) in one fixed 504 × 528 pt wind
 
 - **Footer:** Back is a bordered push button (`paper`, 1 pt `line`, control shadow) leading in its 64 pt column, absent on step 1. The step label "Step N of 3" / "ขั้นที่ N จาก 3" follows it, left-aligned, in Secondary type in muted, never wrapping. The secondary and default buttons align to the trailing edge. Every footer button is 28 pt tall and stays on one line. Open System Settings is at least 160 pt wide. Continue uses its natural width on step 1 and after permission is granted on step 2. Step 2 shows Not Now and Open System Settings while permission is pending. Start Using Clipnoir closes the window from step 3.
 - **Step 1, menu-bar illustration:** a 40 pt strip in `paper` with a 1 pt `line` border and the 6 pt button radius, inset 24 pt from the body sides: two generic 16 pt status icons in muted, the Clipnoir menu-bar glyph at 24 pt in ink, and a 12 pt tabular clock. Below it, 16 pt down, a muted Callout "Find Clipnoir here" / "เปิด Clipnoir ได้ที่นี่", right-aligned, joined to the glyph by a 1 pt × 16 pt muted leader line. Then the prompt "Or open it with" / "หรือเปิดด้วยปุ่มลัด" and ⇧⌘C as keycaps, 8 pt apart.
-- **Keycaps:** exactly as in the Shortcut Recorder: `paper`, 1 pt `line`, 4 pt radius, control shadow, 24 pt tall and at least 20 pt wide, 2 pt apart, Body type in ink.
+- **Keycaps** in first run use the full-size treatment with `paper`, 1 pt `line`, 4 pt radius, control shadow, 24 pt tall and at least 20 pt wide, 2 pt apart, Body type in ink.
 - **Step 3:** "Copy anything, then press" / "คัดลอกสิ่งที่ต้องการ แล้วกด" with ⇧⌘C keycaps; 24 pt below, the share-mode line: the 16 pt menu-bar glyph tinted share-amber (the menu bar icon's share-mode state, under the One Job Rule; not a new mark), Callout text in ink, and ⌃⇧⌘C keycaps, 8 pt apart; 24 pt below, "Open Clipnoir at login" / "เปิด Clipnoir เมื่อเข้าสู่ระบบ" as a native checkbox, checked by default (accent when checked).
 - **Update consent (step 3):** A native checkbox, checked by default, 8 pt below the login option. A single muted Secondary line below it explains what the check sends. When step 2 was skipped, a muted Callout note follows 16 pt below the update note: "Copy-only for now. Turn on auto-paste any time in Settings → General." / "ตอนนี้คัดลอกได้เท่านั้น เปิดวางอัตโนมัติได้ทุกเมื่อที่ การตั้งค่า → ทั่วไป".
 - **Noticed (step 3):** when the window notices the first panel open, the ⇧⌘C prompt line is replaced by the ink check and "Clipnoir opened. You’re all set." / "เปิด Clipnoir แล้ว พร้อมใช้งาน" on a single 24 pt line with no hairlines, drawn with the same 180 ms check motion. The share line and both checkboxes stay.
@@ -640,7 +640,7 @@ The first-run window's signature interaction: a live status row that turns to gr
 - **Do** use system fonts, system materials and native controls; the frost is the only custom surface.
 - **Do** keep the accent for selection and focus, and amber for share mode, nothing else.
 - **Do** lay frost over synthetic decoy glyphs and always state the length: `•••• · N characters` / `•••• · N ตัว`.
-- **Do** keep every size and gap on the 8 pt module (4 pt inside controls): rows 32 pt, footer 32 pt, share strip 28 pt, left column 304 pt.
+- **Do** follow the panel metrics for dense rows and the 8 pt module elsewhere. The footer is 32 pt, the share strip is 28 pt, and the left column is 304 pt.
 - **Do** show app icon and relative time on every row; keep the full app name and size for the preview header.
 - **Do** give Thai text at least a 24 pt line and truncate horizontally only.
 - **Do** honor Reduce Transparency (solid veil, no decoys), Increase Contrast (solid surfaces, ink outlines) and Reduce Motion (crossfade, static hairline).

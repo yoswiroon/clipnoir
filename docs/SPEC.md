@@ -184,13 +184,17 @@ Makefile             # build, app, run, test, install, uninstall, release
 
 ## 8. Panel UI
 
-- Floating **non-activating `NSPanel`** (target app stays frontmost so paste lands there), ~**720 × 460**, two panes:
-  - **Left:** list — Pinned section on top, then history (most recent first).
+- Floating **non-activating `NSPanel`** (target app stays frontmost so paste lands there), two panes:
+  - **Left:** list — Pinned section on top, then history (most recent first). Pinned rows are **24 pt** and History rows **28 pt**, so more fit (decided 2026-11-23; before, all rows were 32 pt).
   - **Right:** preview of the selected item (text, image, file info; masked for secrets/share mode).
+- **Size (decided 2026-11-23):** the user can resize the panel by dragging its edges, and the size is remembered across launches. Default **720 × 600**, minimum **720 × 460**, at most the visible area of the screen it opens on. The left column keeps its width; extra width goes to the preview. If the remembered size doesn't fit a smaller screen, that open is clamped to the screen and the remembered size stays.
 - Opens at the **mouse cursor** by default (kept fully on-screen); option: center of screen.
 - Search field is focused on open; typing filters immediately (substring, case-insensitive, works with Thai). Matches against preview/search text, labels and app names.
   - Matching is by code point on case-folded, NFC-normalised text, so a Thai query matches while it is still being typed ("ที" finds "ที่"). It stays diacritic-sensitive ("cafe" does not find "café"). Keys are built once per item, so a query over 500 items takes a few milliseconds.
 - **Selection when the panel opens:** the first History item, which is the most recent copy, as in the approved mock. If History is empty, the first pin is selected instead. While a search or filter is active, the first visible result is selected. Pins stay one keystroke away with ⌘1…
+  - **The selected row is always scrolled into view** when the panel opens and after a search or filter change (decided 2026-11-23). With many pins, the first pins may scroll out of view; they stay reachable by scrolling and with ⌘1–9.
+- **Item actions menu (decided 2026-11-23):** right-click or control-click on a row selects it and opens a context menu listing every action on that item with its shortcut: Paste (Copy when Accessibility isn't granted), Copy, Paste as Plain Text, Pin / Unpin, Mark Secret / Unmark Secret, Rename…, Reveal (only when the item is masked), Delete. Each item is enabled exactly when its key would work on that item, and does the same thing as the key. Delete follows the ⌥⌫ rule: a pinned item needs it twice within 2 s.
+- **Footer hints** also show **⌥S Mark Secret**, or **Unmark Secret** when the selected item is already a secret (decided 2026-11-23), so the secret toggle can be found without the menu.
 - **Mouse (decided 2026-11-18):** the selection follows the pointer, as in Spotlight, so mouse users see the preview before they click.
   - It moves only when the mouse actually moves. It stays put when the panel opens under a still pointer, or when the list scrolls under one.
   - The preview follows the selection. A click pastes and a ⌘-click copies, as before.
@@ -220,6 +224,7 @@ All shortcuts use **physical key codes**, so they work with the Thai keyboard la
 | ⌥⌫ | delete item |
 | Esc | clear search; if empty, close |
 | ⌘, | Settings |
+| right-click / ⌃click | item actions menu |
 
 ### Global hotkeys (all customizable)
 | Default | Action |
@@ -266,6 +271,8 @@ Implemented with Carbon `RegisterEventHotKey` and a home-made recorder control.
 ## 11. Settings (SwiftUI, 3 tabs)
 
 Native toolbar tabs, also switched with ⌘1 / ⌘2 / ⌘3 (§12 Accessibility); changes apply immediately (no Save); the window title follows the tab; the window is excluded from capture like every Clipnoir window (§7). Mock: `design/mocks/settings.html`.
+
+Opening Settings, from the menu or with ⌘, in the panel, always brings the window to the front, above other apps' windows. This holds when it is already open behind them, and when a confirmation sheet is attached (fixed 2026-11-23).
 
 - **General:**
   - global shortcuts (§8);
@@ -400,7 +407,7 @@ For screenshots with `--data-dir <fixture-path>`, pass `--capture-visible` to ma
 | **M1 — core** | capture, encrypted storage (from day one), panel, search, filters, paste/copy/plain-text, menu bar, launch at login. Until M4, "Grant Accessibility…" and "Open at Login ✓" are temporary menu items (decided 2026-11-18) | daily-usable on dev hotkey |
 | **M2 — organize** | pins (section, reorder), labels, delete/clear | pins & labels usable daily |
 | **M3 — secrets & share** | secret sources & rules, masking, reveal, clipboard hygiene, expiry, layer 1 + share mode | switch hotkey to ⇧⌘C, retire Maccy |
-| **M4 — polish** | Settings, first-run window (§12), perf targets, accessibility, Thai localization, then a **polish pass** as the last step, after Thai (decided 2026-11-19). The pass covers: every state of panel, menu, alerts, Settings and first run checked against the mocks from real screenshots, in light/dark and EN/TH; Reduce Transparency, Increase Contrast and Reduce Motion; VoiceOver and keyboard-only use; the backlog items; daily-use friction the user noted; and an `impeccable` critique and audit of real screenshots | all §13 targets met; polish pass done — **done 2026-11-23** (critique 31/40 and audit 16/20; their findings fixed in M4-4c-2/-3; Ignore Next Copy, ⌥⇧-click and launch at login are left to the user's daily use) |
+| **M4 — polish** | Settings, first-run window (§12), perf targets, accessibility, Thai localization, then a **polish pass** as the last step, after Thai (decided 2026-11-19). The pass covers: every state of panel, menu, alerts, Settings and first run checked against the mocks from real screenshots, in light/dark and EN/TH; Reduce Transparency, Increase Contrast and Reduce Motion; VoiceOver and keyboard-only use; the backlog items; daily-use friction the user noted; and an `impeccable` critique and audit of real screenshots | all §13 targets met; polish pass done — **done 2026-11-23** (critique 31/40 and audit 16/20; their findings fixed in M4-4c-2/-3; Ignore Next Copy, ⌥⇧-click and launch at login are left to the user's daily use). A daily-use round followed the same day (M4-5): the item actions menu and ⌥S hint, a resizable panel with denser rows, compact Settings, and Settings always coming to the front. All §13 targets still pass at the new 720 × 600 default |
 | **M5 — release** | release script, README EN/TH, SECURITY/CONTRIBUTING/CHANGELOG, GitHub Actions, manual trademark check (EUIPO, WIPO, Thai DIP) | v1.0.0 public |
 
 ### Later (v1.1+)

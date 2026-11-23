@@ -20,6 +20,8 @@ final class HistoryRow: NSTableCellView {
     private var editingLabel = false
     private weak var accessibilityEditor: NSTextField?
     var spokenLabel: (() -> String?)?
+    var showMenu: (() -> Bool)?
+    override func accessibilityPerformShowMenu() -> Bool { showMenu?() ?? false }
     var sourceIcon: NSImage? {
         didSet {
             if oldValue !== sourceIcon { appIconView.image = sourceIcon }
@@ -48,14 +50,14 @@ final class HistoryRow: NSTableCellView {
             withoutLabel,
             content.trailingAnchor.constraint(equalTo: timeLabel.leadingAnchor, constant: -8),
             content.centerYAnchor.constraint(equalTo: centerYAnchor),
-            content.heightAnchor.constraint(equalToConstant: 28),
+            content.heightAnchor.constraint(equalToConstant: 24),
             contentLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor),
             contentLabel.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             contentLabel.topAnchor.constraint(equalTo: content.topAnchor),
             contentLabel.bottomAnchor.constraint(equalTo: content.bottomAnchor),
             timeLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
             timeLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
-            timeLabel.heightAnchor.constraint(equalToConstant: 28)
+            timeLabel.heightAnchor.constraint(equalToConstant: 24)
         ])
     }
     required init?(coder: NSCoder) { nil }
@@ -93,9 +95,14 @@ final class HistoryRow: NSTableCellView {
     }
     private func installFrost(_ mask: String) -> FrostView {
         let surface = FrostView(style: .inline, maskLabel: mask, selected: selectionInk)
-        surface.frame = NSRect(x: 0, y: 2, width: content.bounds.width, height: 24)
-        surface.autoresizingMask = [.width]
+        surface.translatesAutoresizingMaskIntoConstraints = false
         content.addSubview(surface, positioned: .above, relativeTo: contentLabel)
+        NSLayoutConstraint.activate([
+            surface.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            surface.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            surface.topAnchor.constraint(equalTo: topAnchor, constant: 2),
+            surface.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -2)
+        ])
         let minimum = content.widthAnchor.constraint(greaterThanOrEqualToConstant: surface.minimumInlineWidth)
         minimum.priority = NSLayoutConstraint.Priority(999)
         maskWidth = minimum
@@ -209,7 +216,7 @@ final class HistoryRow: NSTableCellView {
         // Drag images can leave the protected window. Only show a generic glyph.
         let component = NSDraggingImageComponent(key: .icon)
         component.contents = NSImage(systemSymbolName: "pin", accessibilityDescription: nil)
-        component.frame = NSRect(x: 8, y: 8, width: 16, height: 16)
+        component.frame = appIconView.frame
         return [component]
     }
     func applySelection(_ selected: Bool) {
@@ -276,7 +283,7 @@ final class MatchLabel: NSView {
         let code = monospaced || PanelPolicy.isCodeLike(value)
         let font: NSFont = code ? .monospacedSystemFont(ofSize: 12, weight: .regular) : .systemFont(ofSize: 13)
         let paragraph = NSMutableParagraphStyle()
-        // The view provides 28 pt clearance; centre the natural glyph line within it.
+        // The view provides 24 pt clearance; centre the natural glyph line within it.
         paragraph.lineBreakMode = .byTruncatingTail
         let storage = NSTextStorage(string: value, attributes: [.font: font, .paragraphStyle: paragraph, .foregroundColor: ink])
         var match: NSRange?
@@ -321,6 +328,9 @@ final class MatchLabel: NSView {
 
 @MainActor
 final class HistorySelectionRow: NSTableRowView {
+    var showMenu: (() -> Bool)?
+    override func accessibilityPerformShowMenu() -> Bool { showMenu?() ?? false }
+
     // Search keeps keyboard focus; the chosen item still uses native accent selection.
     override var isEmphasized: Bool { get { true } set {} }
     override var isSelected: Bool { didSet { if isSelected != oldValue { syncSelection() } } }
