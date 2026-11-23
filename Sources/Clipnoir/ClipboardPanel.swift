@@ -243,7 +243,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         shareSummary.frame = NSRect(x: 16, y: 0, width: 512, height: 28)
         for label in [shareSummary, shareTurnOff] {
             label.font = .systemFont(ofSize: 12, weight: .semibold)
-            label.textColor = NSColor(srgbRed: 16.0 / 255, green: 17.0 / 255, blue: 20.0 / 255, alpha: 1)
+            label.textColor = ClipnoirPalette.neutral10.nsColor
             label.lineBreakMode = .byTruncatingTail
             shareStrip.addSubview(label)
         }

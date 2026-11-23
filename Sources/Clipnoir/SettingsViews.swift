@@ -7,17 +7,13 @@ import SwiftUI
 struct SettingsPalette: DynamicProperty {
     @Environment(\.colorScheme) private var scheme
     private var highContrast: Bool { DisplayAccessibility.shared.increaseContrast }
-    private func color(_ light: UInt32, _ dark: UInt32) -> Color {
-        let hex = scheme == .dark ? dark : light
-        return Color(red: Double(hex >> 16) / 255, green: Double((hex >> 8) & 255) / 255, blue: Double(hex & 255) / 255)
-    }
-    var paper: Color { color(0xFFFFFF, 0x1C1E22) }
-    var base: Color { color(0xF3F5F8, 0x30363E) }
-    var ink: Color { color(0x1C1E22, 0xF3F5F8) }
-    var muted: Color { highContrast ? ink : color(0x454E59, 0xD5DCE5) }
-    var line: Color { color(0xD5DCE5, 0x5F6B78) }
+    var paper: Color { ClipnoirPalette.paper.color(in: scheme) }
+    var base: Color { ClipnoirPalette.base.color(in: scheme) }
+    var ink: Color { ClipnoirPalette.ink.color(in: scheme) }
+    var muted: Color { highContrast ? ink : ClipnoirPalette.muted.color(in: scheme) }
+    var line: Color { ClipnoirPalette.line.color(in: scheme) }
     var border: Color { highContrast ? ink : line }
-    var switchOff: Color { color(0x7C8794, 0x7C8794) }
+    var switchOff: Color { ClipnoirPalette.switchOff.color(in: scheme) }
 }
 
 struct SettingsBody: View {

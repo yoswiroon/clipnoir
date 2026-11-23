@@ -120,25 +120,25 @@ private struct FrostSurface: View {
     @Environment(\.colorScheme) private var colorScheme
 
     private var inline: Bool { style == .inline }
-    private var dark: Bool { colorScheme == .dark }
     private var reduceTransparency: Bool { DisplayAccessibility.shared.reduceTransparency }
     private var highContrast: Bool { DisplayAccessibility.shared.increaseContrast }
     private var solid: Bool { highContrast || reduceTransparency }
-    private var paper: NSColor { dark ? Self.color(0x1c1e22) : .white }
-    private var normalInk: Color { Color(nsColor: dark ? Self.color(0xf3f5f8) : Self.color(0x1c1e22)) }
+    private var paper: NSColor { ClipnoirPalette.paper.nsColor(in: colorScheme) }
+    private var normalInk: Color { Color(nsColor: ClipnoirPalette.ink.nsColor(in: colorScheme)) }
     private var ink: Color { selected && !solid ? Color(nsColor: .alternateSelectedControlTextColor) : normalInk }
     private var muted: Color {
-        highContrast || selected ? ink : Color(nsColor: dark ? Self.color(0xd5dce5) : Self.color(0x454e59))
+        highContrast || selected ? ink : Color(nsColor: ClipnoirPalette.muted.nsColor(in: colorScheme))
     }
     private var veil: Color {
         if highContrast { return Color(nsColor: paper) }
-        if reduceTransparency { return Color(nsColor: Self.color(dark ? 0x5f6b78 : 0xd5dce5)) }
-        if selected { return .black.opacity(0.18) }
-        let tint = dark ? Self.color(0x30363e) : .white
-        if inline { return Color(nsColor: tint).opacity(0.48) }
+        if reduceTransparency { return Color(nsColor: ClipnoirPalette.line.nsColor(in: colorScheme)) }
+        if selected { return ClipnoirPalette.veilOnSelection }
+        let tint = ClipnoirPalette.veilTint.nsColor(in: colorScheme)
+        let veilOpacity = ClipnoirPalette.veilOpacity
+        if inline { return Color(nsColor: tint).opacity(veilOpacity) }
         // The mock mixes 78% paper into the translucent veil in premultiplied sRGB.
-        let alpha = 0.78 + 0.22 * 0.48
-        return Color(nsColor: paper.blended(withFraction: 0.22 * 0.48 / alpha, of: tint) ?? paper).opacity(alpha)
+        let alpha = 0.78 + 0.22 * veilOpacity
+        return Color(nsColor: paper.blended(withFraction: 0.22 * veilOpacity / alpha, of: tint) ?? paper).opacity(alpha)
     }
 
     var body: some View {
@@ -152,7 +152,7 @@ private struct FrostSurface: View {
                     shape.strokeBorder(ink, lineWidth: 1).accessibilityHidden(true)
                 } else {
                     Rectangle()
-                        .fill(.white.opacity(selected ? 0.22 : (dark ? 0.12 : 0.55)))
+                        .fill(ClipnoirPalette.frostEdge(in: colorScheme, selected: selected))
                         .frame(height: 1)
                         .accessibilityHidden(true)
                 }
@@ -246,11 +246,6 @@ private struct FrostSurface: View {
         "xxxxxxx xxxx xxxxxxxx",
         "xxxxx xxxxxxxx xxx xxxxx"
     ]
-
-    private static func color(_ hex: Int) -> NSColor {
-        NSColor(srgbRed: CGFloat((hex >> 16) & 255) / 255, green: CGFloat((hex >> 8) & 255) / 255,
-                blue: CGFloat(hex & 255) / 255, alpha: 1)
-    }
 }
 
 private struct RevealPushButton: NSViewRepresentable {
