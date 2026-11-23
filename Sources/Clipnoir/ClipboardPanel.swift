@@ -280,6 +280,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         preview.spokenValue = { [weak self] in self?.previewAccessibilityValue() }
         previewRegion.addSubview(preview)
         root.addSubview(header); root.addSubview(visibilityLabel); root.addSubview(previewRegion)
+        empty.isSelectable = false
         empty.alignment = .center; empty.textColor = .secondaryLabelColor
         root.addSubview(empty)
         let message = CenteredLabel(labelWithString: L10n.text("Grant Accessibility to paste automatically", comment: "Copy-only permission banner"))

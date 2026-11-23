@@ -259,7 +259,8 @@ Implemented with Carbon `RegisterEventHotKey` and a home-made recorder control.
 
 ## 10. Menu bar
 
-- Monochrome template icon with 3 states: **normal**, **share mode** (amber #F2A23A, full opacity), **paused** (template at 40 % opacity). Share mode wins over paused.
+- Monochrome template icon with 3 states: **normal**, **share mode** (amber #F2A23A, full opacity), **paused** (template at 40 % opacity).
+  - **Both on (decided 2026-11-23):** amber at 40 % opacity. Hue shows share mode and opacity shows paused, so both read from the icon. This replaces the earlier rule that share mode wins over paused.
 - Glyph: the Clipnoir mark (a C whose stroke turns into dots). Assets in `design/logo/kit/menubar/`: vector PDF plus 18 px @1x (2-dot cut) and @2x (3-dot cut) PNGs. Never rotate or animate the glyph as a loop, because it would read as a loading spinner.
 - App icon: `design/logo/kit/appicon/Clipnoir.icns` (noir-amber), built with `iconutil` to the standard macOS grid so macOS 26 does not box it. Usage rules: `design/logo/kit/GUIDE.md`.
 - Click → menu: Open Clipnoir · Share Mode ✓ · Pause Capture ✓ · Ignore Next Copy ✓ · Clear History… · Settings… · Quit Clipnoir. When an update check has found a newer release, an "Update Available: <version>…" item sits above Settings… and opens the release page.

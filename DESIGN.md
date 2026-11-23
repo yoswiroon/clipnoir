@@ -403,7 +403,7 @@ A cool, nearly colorless neutral ramp with two signal colors that never trade jo
 **The One Job Rule.** The accent marks selection and focus only; amber marks share mode only; destructive red marks destructive button text only. None appears as decoration, as a status color for anything else, or on each other's surfaces. Warnings carry no hue: a drawn icon and ink text do the work.
 **Brand exception (2026-11-17).** The approved noir-amber app icon and brand artwork may use share-amber dots decoratively; the One Job Rule remains unchanged for app UI, where amber means share mode only.
 
-**The Share Mode Wins Rule.** When share mode and paused are both on, the menu bar icon shows share mode (amber, full opacity), never the dimmed paused state.
+**The Two Channels Rule.** Amber shows that share mode is on. The icon dims to 40 % opacity whenever capture is paused, including while share mode is on.
 
 **The Frost Is Not Paint Rule.** The veil is translucent over decoy glyphs. Under Reduce Transparency the veil becomes the solid `line` color and the decoys are hidden; under Increase Contrast the veil becomes solid `paper`, muted text becomes ink, and controls gain a 1 pt ink outline.
 
@@ -534,7 +534,7 @@ The frost replaces content for secrets and, in share mode, for every text previe
 - **Footer** is 32 pt tall. The key is in ink semibold (`↩ Paste`, `⌘↩ Copy`, `⇧↩ Plain Text`, `⌘Y Reveal`, `⌥P Pin` or `⌥P Unpin`, then `⌥S Mark Secret` or `⌥S Unmark Secret`). VoiceOver reads the command followed by its keys, for example “Plain Text, Shift Return”.
 
 ### Menu Bar Item and Menu
-- **Icon:** monochrome template image with three states: normal; share mode (amber tint, full opacity); paused (40 % opacity). Share mode wins over paused. The glyph is the Clipnoir mark's menu-bar cut (`design/logo/kit/menubar/`, rules in `design/logo/kit/GUIDE.md`); never rotate or animate it as a loop.
+- **Icon** uses the Clipnoir mark's menu-bar cut (`design/logo/kit/menubar/`, rules in `design/logo/kit/GUIDE.md`). Normal and paused use a monochrome template. Share mode uses an amber image. Either image appears at full opacity while capture is running and at 40 % while paused. The glyph stays still.
 - **Menu:** Native `NSMenu` with Open Clipnoir (⇧⌘C), Share Mode (⌃⇧⌘C), Pause Capture, Ignore Next Copy, Clear History…, Settings… (⌘,), and Quit Clipnoir. Share Mode, Pause Capture and Ignore Next Copy show a checkmark when active. An available release adds a command above Settings…. Highlight is the system accent.
 
 | Element | English | Thai |

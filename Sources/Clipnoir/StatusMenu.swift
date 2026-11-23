@@ -30,9 +30,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private var update: NSMenuItem!
     private var clearing = false
     private var failure: NSMenuItem!
+    private static let pausedOpacity: CGFloat = 0.4
     private let normalImage = StatusMenu.glyph(opacity: 1)
-    private lazy var pausedImage = StatusMenu.glyph(opacity: 0.4)
+    private lazy var pausedImage = StatusMenu.glyph(opacity: Self.pausedOpacity)
     private lazy var shareImage = StatusMenu.glyph(opacity: 1, tint: .shareAmber)
+    private lazy var sharePausedImage = StatusMenu.glyph(opacity: Self.pausedOpacity, tint: .shareAmber)
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Clipnoir", category: "share-mode")
 
     init(model: HistoryModel, alerts: HistoryAlertPresenter, watcher: PasteboardWatcher?,
@@ -124,6 +126,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         case .normal: button.image = normalImage
         case .paused: button.image = pausedImage
         case .share: button.image = shareImage
+        case .sharePaused: button.image = sharePausedImage
         }
         let label = switch (shareMode, paused) {
         case (true, true): L10n.text("Clipnoir, share mode on, capture paused", comment: "Status item accessibility label when both states are active")
@@ -195,18 +198,18 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             return try? Data(contentsOf: url)
         }
         if data.count == 2, let image = glyph(imageData: data, opacity: opacity, tint: tint) { return image }
-        let fallback = NSImage(systemSymbolName: "clipboard", accessibilityDescription: nil)
-        if let tint, let fallback {
-            let colored = fallback.withSymbolConfiguration(.init(paletteColors: [tint]))
-            colored?.isTemplate = false
-            return colored
+        guard var fallback = NSImage(systemSymbolName: "clipboard", accessibilityDescription: nil) else { return nil }
+        if let tint {
+            guard let colored = fallback.withSymbolConfiguration(.init(paletteColors: [tint])) else { return nil }
+            fallback = colored
         }
-        guard opacity != 1, let fallback else { fallback?.isTemplate = true; return fallback }
+        fallback.isTemplate = tint == nil
+        guard opacity != 1 else { return fallback }
         let dimmed = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { rect in
             fallback.draw(in: rect, from: .zero, operation: .sourceOver, fraction: opacity)
             return true
         }
-        dimmed.isTemplate = true
+        dimmed.isTemplate = fallback.isTemplate
         return dimmed
     }
 

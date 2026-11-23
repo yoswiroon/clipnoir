@@ -10,7 +10,7 @@ import Testing
         try Data(contentsOf: kit.appendingPathComponent($0))
     }
     let sources = try data.map { try #require(NSBitmapImageRep(data: $0)) }
-    for (opacity, tint): (CGFloat, NSColor?) in [(1, nil), (0.4, nil), (1, .shareAmber)] {
+    for (opacity, tint): (CGFloat, NSColor?) in [(1, nil), (0.4, nil), (1, .shareAmber), (0.4, .shareAmber)] {
         let image = try #require(StatusMenu.glyph(imageData: data, opacity: opacity, tint: tint))
         #expect(image.isTemplate == (tint == nil))
         #expect(image.size == NSSize(width: 18, height: 18))
@@ -23,17 +23,21 @@ import Testing
             #expect(rep.size == NSSize(width: 18, height: 18))
             let original = try rawAlpha(sources[index])
             let alpha = try rawAlpha(rep)
-            let maximum = Double(try #require(alpha.max())) / 255
+            let peakAlpha = try #require(alpha.max())
+            let maximum = Double(peakAlpha) / 255
             #expect(abs(maximum - Double(opacity)) < 0.01)
             #expect(original.contains(0))
             #expect(zip(original, alpha).allSatisfy { $0 != 0 || $1 == 0 })
             // Check the whole mask too, including antialiased edges, without NSColor conversion.
             #expect(zip(original, alpha).allSatisfy { abs(Double($1) - Double($0) * Double(opacity)) <= 1 })
-            if tint != nil, let opaque = alpha.firstIndex(of: 255) {
+            if let tint {
+                let peak = try #require(alpha.firstIndex(of: peakAlpha))
                 var pixel = [UInt](repeating: 0, count: rep.samplesPerPixel)
-                rep.getPixel(&pixel, atX: opaque % pixels, y: opaque / pixels)
+                rep.getPixel(&pixel, atX: peak % pixels, y: peak / pixels)
                 let rgb = rep.bitmapFormat.contains(.alphaFirst) ? pixel.dropFirst() : pixel.dropLast()
-                #expect(Array(rgb) == [242, 162, 58])
+                let scale = rep.bitmapFormat.contains(.alphaNonpremultiplied) ? 255.0 : Double(peakAlpha)
+                let expected = [tint.redComponent, tint.greenComponent, tint.blueComponent].map { Double($0) * scale }
+                #expect(zip(rgb, expected).allSatisfy { abs(Double($0) - $1) <= 1 })
             }
             print("glyph pixels=\(pixels) opacity=\(opacity) max_alpha=\(maximum)")
         }

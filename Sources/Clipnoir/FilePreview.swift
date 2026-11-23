@@ -32,6 +32,7 @@ enum FilePreview {
             location.frame = NSRect(x: 0, y: 88, width: bounds.width, height: 24)
             document.addSubview(location)
             let path = NSTextField(wrappingLabelWithString: (url.path as NSString).abbreviatingWithTildeInPath)
+            path.isSelectable = false
             path.font = .systemFont(ofSize: 12); path.textColor = .labelColor
             let paragraph = NSMutableParagraphStyle(); paragraph.minimumLineHeight = 24; paragraph.maximumLineHeight = 24
             path.attributedStringValue = NSAttributedString(string: path.stringValue, attributes: [.font: NSFont.systemFont(ofSize: 12), .foregroundColor: NSColor.labelColor, .paragraphStyle: paragraph])

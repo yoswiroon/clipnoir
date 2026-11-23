@@ -182,6 +182,7 @@ final class HistoryAlertPanel: NSPanel {
         let height = value.boundingRect(with: NSSize(width: width, height: .greatestFiniteMagnitude),
                                         options: [.usesLineFragmentOrigin, .usesFontLeading]).height
         let label = NSTextField(wrappingLabelWithString: text)
+        label.isSelectable = false
         label.attributedStringValue = value
         label.setAccessibilityLabel(text)
         label.frame.size = NSSize(width: width, height: ceil(height))

@@ -42,6 +42,21 @@ import Testing
     }
 }
 
+@Test(arguments: [false, true])
+@MainActor func historyAlertLabelsAreNonSelectableAndExposeTheirText(caution: Bool) throws {
+    _ = NSApplication.shared
+    let title = "Fixture alert"
+    let message = "Fixture message"
+    let panel = HistoryAlertPanel(title: title, message: message,
+        actions: [.init(choice: .cancel, title: "Cancel")], defaultChoice: .cancel,
+        caution: caution, attached: caution)
+    let surface = try #require(panel.contentView)
+    let labels = surface.subviews.compactMap { $0 as? NSTextField }
+    #expect(labels.map(\.stringValue) == [title, message])
+    #expect(labels.map { $0.accessibilityLabel() } == [title, message])
+    #expect(labels.allSatisfy { !$0.isSelectable })
+}
+
 @Test @MainActor func panelOmitsEmptySectionsAndKeepsVisibleSelectionIndexes() async throws {
     _ = NSApplication.shared
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -270,8 +285,22 @@ import Testing
     let content = try #require(panel.contentView)
     let field = try #require(label(in: content))
     let cell = try #require(field.cell)
+    #expect(!field.isSelectable)
     #expect(appKitAttribute(.role, of: cell) as? String == NSAccessibility.Role.staticText.rawValue)
     #expect((appKitAttribute(.value, of: cell) as? String)?.contains(hint) == true)
+}
+
+@Test @MainActor func filePreviewPathIsNonSelectableStaticText() throws {
+    _ = NSApplication.shared
+    let url = URL(fileURLWithPath: "/fixture/folder/file.txt")
+    let scroll = FilePreview.make(urls: [url], bounds: NSRect(x: 0, y: 0, width: 320, height: 240),
+                                  singleFileSize: nil, sizeString: { _ in "" })
+    let document = try #require(scroll.documentView)
+    let path = try #require(document.subviews.compactMap { $0 as? NSTextField }.first { $0.stringValue == url.path })
+    let cell = try #require(path.cell)
+    #expect(!path.isSelectable)
+    #expect(appKitAttribute(.role, of: cell) as? String == NSAccessibility.Role.staticText.rawValue)
+    #expect(appKitAttribute(.value, of: cell) as? String == url.path)
 }
 
 @Test(arguments: SettingsTab.allCases)

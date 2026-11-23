@@ -831,8 +831,8 @@
         "section": "colors"
       },
       {
-        "name": "The Share Mode Wins Rule",
-        "body": "When share mode and paused are both on, the menu bar icon shows share mode (amber, full opacity), never the dimmed paused state.",
+        "name": "The Two Channels Rule",
+        "body": "Amber shows that share mode is on. The icon dims to 40 % opacity whenever capture is paused, including while share mode is on.",
         "section": "colors"
       },
       {

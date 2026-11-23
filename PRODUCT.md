@@ -31,7 +31,7 @@ Usable during a screen share. You see your own history; the people watching don'
 - Panel, about 720 × 460: a list (Pinned section, then history) and a preview pane. The search field is focused on open; a type filter cycles All / Text / Images / Files / Secrets. The full keyboard map is in `docs/SPEC.md` §8.
 - Secrets appear as `•••• · N characters`. Reveal needs Touch ID and lasts 5 seconds. Unpinned secrets expire after 24 hours.
 - Share mode turns every text preview into dots, blurs images and hides the preview pane. Labels, app names and times stay visible.
-- Menu bar icon: monochrome template with three states: normal, share mode, paused.
+- Menu bar icon: monochrome template with three states: normal, share mode, paused; with share mode and paused both on, the amber share glyph is dimmed like paused.
 - Must honor light and dark appearance, Reduce Transparency, Reduce Motion and Increase Contrast.
 - Behavior details live in `docs/SPEC.md`, the source of truth.
 

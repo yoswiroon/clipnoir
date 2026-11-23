@@ -2,11 +2,11 @@ import Testing
 import Security
 @testable import ClipnoirCore
 
-@Test func menuBarPrecedence() {
+@Test func menuBarResolvesShareModeAndPauseIndependently() {
     #expect(MenuBarState.resolve(shareMode: false, paused: false) == .normal)
     #expect(MenuBarState.resolve(shareMode: false, paused: true) == .paused)
     #expect(MenuBarState.resolve(shareMode: true, paused: false) == .share)
-    #expect(MenuBarState.resolve(shareMode: true, paused: true) == .share)
+    #expect(MenuBarState.resolve(shareMode: true, paused: true) == .sharePaused)
 }
 
 @Test func historyFailureMapping() {

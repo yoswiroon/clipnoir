@@ -42,7 +42,7 @@ Amber on white is about **2:1**: decorative only, never meaningful by itself. Us
 
 ## Menu bar
 
-Normal: template image. Share mode: the **whole glyph amber, full opacity**. Paused: template at **40% opacity**. **Share mode wins over paused.** Use the same geometry for all states; let AppKit tint the template.
+Normal: template image. Share mode: the **whole glyph amber, full opacity**. Paused: template at **40% opacity**. **Share mode and paused together: the amber glyph at 40% opacity** (decided 2026-11-23; amber means share mode, dimming means paused). Use the same geometry for all states; let AppKit tint the template.
 
 ## Don’ts and ownership
 
