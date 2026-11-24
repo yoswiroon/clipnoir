@@ -420,6 +420,21 @@ Use `--warm-opens`, `--idle-opens`, `--idle-seconds` and `--launches` to change 
 ### Repo files at v1.0
 `LICENSE` (MIT) · `THIRD_PARTY_NOTICES` (gitleaks) · `README.md` + `README.th.md` (GIF, benchmarks, install, tips) · `SECURITY.md` · `CONTRIBUTING.md` (no CLA — GitHub ToS D.6 inbound = outbound) · `CHANGELOG.md` (Keep a Changelog) · issue templates · GitHub Actions (build + test only).
 
+### CI (M5-3, decided 2026-11-24)
+- **What it runs:** `.github/workflows/ci.yml` runs `make test` and the release build `make app` on GitHub's `macos-26` (arm64) runner.
+  - The app is ad-hoc signed there. The certificate and every other secret stay off CI (§14).
+  - No artifacts are uploaded, and no releases are made.
+- **When (user):**
+  - on a push to `main` and on a pull request, plus a manual run;
+  - not when a change only touches docs (`**/*.md`, `docs/**`, `design/mocks/**`, `.impeccable/**`);
+  - a newer run on the same branch cancels the older one.
+  - **Why:** a private repo on the free plan gets about 200 macOS minutes a month. A public repo is free.
+- **Hardening:**
+  - read-only `contents` permission;
+  - actions pinned to a full commit SHA;
+  - no third-party actions;
+  - a job timeout.
+
 ### SECURITY.md
 Vulnerability reports go through GitHub private vulnerability reporting (no email address is published).
 

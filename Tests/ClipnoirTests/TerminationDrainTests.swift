@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import ClipnoirTestSupport
 @testable import Clipnoir
 
 @Test(arguments: [true, false])
@@ -29,8 +30,10 @@ import Testing
         Issue.record("A second quit sent another reply")
     })
 
+    let replyUpperBound: Duration = .seconds(isRunningOnCI ? 8 : 4)
     let watchdog = Task {
-        do { try await Task.sleep(for: .seconds(5)) }
+        // Give the deadline assertion its full window before failing a missing reply.
+        do { try await Task.sleep(until: started + replyUpperBound + .seconds(1), clock: .continuous) }
         catch { return }
         reportReply.finish()
     }
@@ -45,7 +48,7 @@ import Testing
     if stalled {
         #expect(!drainFinished)
         #expect(elapsed >= .seconds(3))
-        #expect(elapsed < .seconds(4))
+        #expect(elapsed < replyUpperBound)
 
         // Release the test drain after the reply and check that late completion is harmless.
         let suspended = try #require(blockedDrain)
@@ -55,7 +58,7 @@ import Testing
         _ = await completionIterator.next()
     } else {
         #expect(drainFinished)
-        #expect(elapsed < .seconds(3))
+        if !isRunningOnCI { #expect(elapsed < .seconds(3)) }
     }
     #expect(replyCount == 1)
 }

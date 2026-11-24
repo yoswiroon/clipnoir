@@ -1,0 +1,54 @@
+name: CI
+
+'on':
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'design/mocks/**'
+      - '.impeccable/**'
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'design/mocks/**'
+      - '.impeccable/**'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check toolchain
+        shell: bash
+        run: |
+          xcode-select -p
+          swift_version=$(swift --version)
+          printf '%s\n' "$swift_version"
+          sw_vers
+
+          if ! [[ "$swift_version" =~ Swift\ version\ ([0-9]+)\.([0-9]+) ]] ||
+             (( BASH_REMATCH[1] < 6 || (BASH_REMATCH[1] == 6 && BASH_REMATCH[2] < 3) )); then
+            echo "::error::Clipnoir requires Swift 6.3 or newer from the runner's default Xcode."
+            exit 1
+          fi
+
+      - name: Run tests
+        run: make test
+
+      - name: Build app bundle
+        run: make app

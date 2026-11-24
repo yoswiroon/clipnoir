@@ -13,11 +13,19 @@ BUNDLE_ENV = BUNDLE_ID='$(BUNDLE_ID)' SIGN_IDENTITY='$(SIGN_IDENTITY)' $(if $(fi
 .PHONY: build test app release install run bench dev clean cert-status
 build:
 	swift build $(SWIFT_FLAGS)
-TEST_FRAMEWORKS := $(shell xcode-select -p)/Library/Developer/Frameworks
-TEST_PLUGINS := $(shell xcode-select -p)/usr/lib/swift/host/plugins/testing
+
+TEST_DEVELOPER_DIR := $(shell xcode-select -p)
+TEST_FRAMEWORKS := $(TEST_DEVELOPER_DIR)/Library/Developer/Frameworks
+# Xcode's SwiftPM locates Swift Testing itself. Only the CLT layout needs these paths.
+ifneq ($(wildcard $(TEST_FRAMEWORKS)),)
+TEST_CLT_FLAGS := -Xswiftc -F"$(TEST_FRAMEWORKS)" \
+	-Xswiftc -plugin-path -Xswiftc "$(TEST_DEVELOPER_DIR)/usr/lib/swift/host/plugins/testing" \
+	-Xlinker -F"$(TEST_FRAMEWORKS)" -Xlinker -rpath -Xlinker "$(TEST_FRAMEWORKS)" \
+	-Xlinker -rpath -Xlinker "$(TEST_DEVELOPER_DIR)/Library/Developer/usr/lib"
+endif
 
 test:
-	swift test $(SWIFT_FLAGS) --disable-xctest --enable-swift-testing -Xswiftc -F$(TEST_FRAMEWORKS) -Xswiftc -plugin-path -Xswiftc $(TEST_PLUGINS) -Xlinker -F$(TEST_FRAMEWORKS) -Xlinker -rpath -Xlinker $(TEST_FRAMEWORKS) -Xlinker -rpath -Xlinker $(shell xcode-select -p)/Library/Developer/usr/lib
+	swift test $(SWIFT_FLAGS) --disable-xctest --enable-swift-testing $(TEST_CLT_FLAGS)
 app:
 ifeq ($(UNIVERSAL),1)
 	swift build $(SWIFT_FLAGS) -c release --triple arm64-apple-macosx26.0
