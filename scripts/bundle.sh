@@ -25,6 +25,11 @@ cp design/logo/kit/appicon/Clipnoir.icns "$app/Contents/Resources/"
 # Use plutil for escaping/validation rather than interpolating into XML.
 cp Resources/Info.plist.template "$app/Contents/Info.plist"
 plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$app/Contents/Info.plist"
+timestamp=
+if [ "${BUILD_NUMBER+x}" ]; then
+    plutil -replace CFBundleVersion -string "$BUILD_NUMBER" "$app/Contents/Info.plist"
+    timestamp=--timestamp=none
+fi
 identity=${SIGN_IDENTITY:-}
 if [ -z "$identity" ]; then
     if security find-identity -p codesigning | grep -F '"Clipnoir Self-Signed"' >/dev/null; then
@@ -37,7 +42,7 @@ echo "sign_identity=$identity"
 if [ "$identity" = '-' ]; then
     echo 'Warning: ad-hoc signing; TCC permissions will not persist across rebuilds.' >&2
 fi
-codesign --force --sign "$identity" --options runtime "$app"
+codesign --force --sign "$identity" --options runtime ${timestamp:+"$timestamp"} "$app"
 
 # Rename the old bundle without rewriting its executing inode. Restore on failure.
 if [ -e "$final" ]; then

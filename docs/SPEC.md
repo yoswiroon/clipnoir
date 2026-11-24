@@ -398,8 +398,19 @@ Use `--warm-opens`, `--idle-opens`, `--idle-seconds` and `--launches` to change 
     - In the 2026-11-23 test, a DMG signed with the self-signed identity was blocked at open ("Apple could not verify … is free of malware", Move to Trash).
     - An unsigned DMG mounted with no prompt.
     - Revisit once the app is notarized.
+  - **The background is light.** With a background picture, Finder draws the icon labels in black in both Light and Dark Mode, so a dark background would hide "Clipnoir" and "Applications".
+  - **Release script (M5-2):** `make release` runs `scripts/release.sh` on the maintainer's Mac.
+    - **Version:** it reads `CFBundleShortVersionString` from `Resources/Info.plist.template`, which a release commit bumps. Only plain `x.y.z` is accepted. `CFBundleVersion` is the commit count at release.
+    - **It refuses:**
+      - a dirty work tree;
+      - an existing output file;
+      - any signature other than `Clipnoir Self-Signed` with the expected designated requirement, because a different certificate would break the in-app update for every user;
+      - a binary that isn't universal.
+    - **It builds** the DMG layout with Finder, then mounts the finished image read-only and checks it the way the updater does.
+    - **It writes** `dist/Clipnoir-<version>.dmg` and `dist/Clipnoir-<version>.dmg.sha256`.
+    - **It never** uses the network, creates tags, or publishes anything. The maintainer uploads the release by hand.
 - README install paths:
-  1. Download the DMG → drag Clipnoir to Applications → first launch. macOS shows "“Clipnoir” Not Opened" with **Done** and **Move to Trash**; go to System Settings → Privacy & Security → **Open Anyway**. This is needed again for each downloaded update until the app is notarized (the decision is due at the start of M5, §17 item 3).
+  1. Download the DMG → drag Clipnoir to Applications → first launch. macOS shows "“Clipnoir” Not Opened" with **Done** and **Move to Trash**; go to System Settings → Privacy & Security → **Open Anyway**. This is needed once. An update installed from inside the app (§12) skips it; a DMG downloaded again by hand meets it again.
   2. Build from source: `make install` (no Gatekeeper prompt). No certificate needed: without one the build is ad-hoc signed and works, but macOS forgets the Accessibility grant after every rebuild. Contributors who rebuild often can run `scripts/signing-cert.sh create` to make **their own** identity (it never needs to match the release one).
 - Users who download a release need **no certificate**: the app carries the maintainer's signature. TCC and the Keychain should recognise updates through the designated requirement (`identifier … and certificate leaf = H"…"`), which compares the certificate hash and does not need the user to trust it. Verify this from a second macOS user account before v1.0.
 - README troubleshooting: if auto-paste stops working after switching between a self-built copy and a release (different signatures), macOS keeps the old Accessibility entry and turning it on again doesn't help. Remove Clipnoir from the list with **−** and grant again.
