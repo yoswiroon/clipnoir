@@ -1,4 +1,3 @@
-import AppKit
 import ClipnoirCore
 
 @MainActor
@@ -24,8 +23,10 @@ final class HistoryFailureAlert {
                 case .retry:
                     await model.retry()
                     if failure == .keyUnavailable { return }
-                case .quit: NSApp.terminate(nil); return
-                case .cancel, .confirm: return
+                case .quit:
+                    AppTermination.request()
+                    return
+                case .cancel, .confirm, .releasePage: return
                 }
             }
         }

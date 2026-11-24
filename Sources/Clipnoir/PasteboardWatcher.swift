@@ -62,6 +62,13 @@ final class PasteboardWatcher {
         self.timer = timer
     }
     func stop() { timer?.invalidate(); timer = nil; continuation.finish(); worker?.cancel() }
+
+    func finishForTermination() async {
+        timer?.invalidate()
+        timer = nil
+        continuation.finish()
+        await worker?.value
+    }
     func setPaused(_ paused: Bool) {
         // Account for a change before changing pause state, including one just before resume.
         checkNow()

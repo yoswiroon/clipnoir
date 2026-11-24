@@ -4,7 +4,7 @@ import ClipnoirCore
 import OSLog
 
 enum HistoryAlertChoice {
-    case cancel, confirm, retry, reset, quit
+    case cancel, confirm, retry, reset, quit, releasePage
 }
 
 struct HistoryAlertAction {
@@ -68,32 +68,28 @@ final class HistoryAlertPresenter {
 @MainActor
 final class HistoryAlertPanel: NSPanel {
     var onChoice: ((HistoryAlertChoice) -> Void)?
-    private let actions: [HistoryAlertAction]
-    private let defaultChoice: HistoryAlertChoice
+    private static let width: CGFloat = 464
+    private static let padding: CGFloat = 24
+    private var actions: [HistoryAlertAction] = []
+    private var defaultChoice: HistoryAlertChoice?
+    private var escapeChoice: HistoryAlertChoice?
     private let attached: Bool
+    private let persistent: Bool
     private var buttons: [NSButton] = []
+    private weak var bodyLabel: NSTextField?
+    private weak var progressBar: NSProgressIndicator?
     private let logger = Logger(subsystem: "io.github.yoswiroon.clipnoir", category: "history-alert")
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
     init(title: String, message: String, actions: [HistoryAlertAction], defaultChoice: HistoryAlertChoice,
-         caution: Bool = false, attached: Bool = false) {
-        self.actions = actions
-        self.defaultChoice = defaultChoice
+         caution: Bool = false, attached: Bool = false, persistent: Bool = false) {
         self.attached = attached
-        let width: CGFloat = 464
-        let padding: CGFloat = 24
-        let contentWidth = width - 2 * padding
-        let heading = Self.makeLabel(title, font: .systemFont(ofSize: 17, weight: .semibold), width: contentWidth)
-        let body = Self.makeLabel(message, font: .systemFont(ofSize: 13), width: contentWidth)
-        let buttonHeight: CGFloat = 24
-        let iconSize: CGFloat = 48
-        let height = 2 * padding + iconSize + 16 + heading.frame.height + 8 + body.frame.height + 24 + buttonHeight
-        let rect = NSRect(x: 0, y: 0, width: width, height: height)
-        super.init(contentRect: rect, styleMask: attached ? .borderless : [.borderless, .nonactivatingPanel],
+        self.persistent = persistent
+        super.init(contentRect: .zero, styleMask: attached ? .borderless : [.borderless, .nonactivatingPanel],
                    backing: .buffered, defer: false)
-        self.title = L10n.text("Clipnoir", comment: "Title of history alert windows")
+        self.title = L10n.text("Clipnoir", comment: "Title of alert windows")
         if attached { setAccessibilityRole(.sheet) }
         else { setAccessibilitySubrole(.dialog) }
         level = .modalPanel
@@ -105,7 +101,27 @@ final class HistoryAlertPanel: NSPanel {
         becomesKeyOnlyIfNeeded = false
         sharingType = .none
         if !attached { collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary] }
+        setContent(title: title, message: message, actions: actions, defaultChoice: defaultChoice, caution: caution)
+    }
 
+    func setContent(title: String, message: String, actions: [HistoryAlertAction], defaultChoice: HistoryAlertChoice?,
+                    escapeChoice: HistoryAlertChoice? = .cancel, caution: Bool = false, progress: Double? = nil) {
+        self.actions = actions
+        self.defaultChoice = defaultChoice
+        self.escapeChoice = escapeChoice
+        let width = Self.width
+        let padding = Self.padding
+        let contentWidth = width - 2 * padding
+        let heading = Self.makeLabel(title, font: .systemFont(ofSize: 17, weight: .semibold), width: contentWidth)
+        let body = Self.makeLabel(message, font: .systemFont(ofSize: 13), width: contentWidth)
+        let buttonHeight: CGFloat = 24
+        let iconSize: CGFloat = 48
+        let progressHeight: CGFloat = progress == nil ? 0 : 20
+        let actionsHeight: CGFloat = actions.isEmpty ? 0 : 24 + buttonHeight
+        let height = 2 * padding + iconSize + 16 + heading.frame.height + 8 + body.frame.height + progressHeight + actionsHeight
+        let rect = NSRect(x: 0, y: 0, width: width, height: height)
+        let origin = isVisible ? NSPoint(x: frame.minX, y: frame.maxY - height) : frame.origin
+        setFrame(NSRect(origin: origin, size: rect.size), display: false, animate: false)
         let surface = HistoryAlertSurface(frame: rect)
         let iconRect = NSRect(x: (width - iconSize) / 2, y: height - padding - iconSize, width: iconSize, height: iconSize)
         let appIcon = NSImageView(image: NSApp.applicationIconImage)
@@ -141,10 +157,25 @@ final class HistoryAlertPanel: NSPanel {
         heading.setAccessibilityRole(.headingRole)
         body.frame.origin = NSPoint(x: padding, y: heading.frame.minY - 8 - body.frame.height)
         for view in [heading, body] { surface.addSubview(view) }
+        bodyLabel = body
+        if let progress {
+            let bar = NSProgressIndicator(frame: NSRect(x: padding, y: body.frame.minY - progressHeight,
+                                                         width: contentWidth, height: 16))
+            bar.style = .bar
+            bar.isIndeterminate = false
+            bar.maxValue = 1
+            bar.doubleValue = progress
+            surface.addSubview(bar)
+            progressBar = bar
+        } else {
+            progressBar = nil
+        }
         contentView = surface
+        defaultButtonCell = nil
+        initialFirstResponder = nil
 
         let spacing: CGFloat = 8
-        let buttonWidth = (contentWidth - spacing * CGFloat(actions.count - 1)) / CGFloat(actions.count)
+        let buttonWidth = (contentWidth - spacing * CGFloat(actions.count - 1)) / CGFloat(max(1, actions.count))
         buttons = actions.enumerated().map { index, action in
             let button = HistoryAlertButton(frame: NSRect(x: padding + CGFloat(index) * (buttonWidth + spacing),
                                                           y: padding, width: buttonWidth, height: buttonHeight))
@@ -166,27 +197,38 @@ final class HistoryAlertPanel: NSPanel {
             }
             return button
         }
+        if initialFirstResponder == nil { initialFirstResponder = buttons.first }
         autorecalculatesKeyViewLoop = false
         for index in buttons.indices { buttons[index].nextKeyView = buttons[(index + 1) % buttons.count] }
+        if isKeyWindow { makeFirstResponder(initialFirstResponder) }
     }
 
     required init?(coder: NSCoder) { nil }
 
     private static func makeLabel(_ text: String, font: NSFont, width: CGFloat) -> NSTextField {
+        let label = NSTextField(wrappingLabelWithString: text)
+        label.isSelectable = false
+        label.attributedStringValue = labelText(text, font: font)
+        label.setAccessibilityLabel(text)
+        let height = label.attributedStringValue.boundingRect(with: NSSize(width: width, height: .greatestFiniteMagnitude),
+                                                               options: [.usesLineFragmentOrigin, .usesFontLeading]).height
+        label.frame.size = NSSize(width: width, height: ceil(height))
+        return label
+    }
+
+    private static func labelText(_ text: String, font: NSFont) -> NSAttributedString {
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .center
         paragraph.minimumLineHeight = 24
-        let value = NSAttributedString(string: text, attributes: [
+        return NSAttributedString(string: text, attributes: [
             .font: font, .foregroundColor: NSColor.labelColor, .paragraphStyle: paragraph
         ])
-        let height = value.boundingRect(with: NSSize(width: width, height: .greatestFiniteMagnitude),
-                                        options: [.usesLineFragmentOrigin, .usesFontLeading]).height
-        let label = NSTextField(wrappingLabelWithString: text)
-        label.isSelectable = false
-        label.attributedStringValue = value
-        label.setAccessibilityLabel(text)
-        label.frame.size = NSSize(width: width, height: ceil(height))
-        return label
+    }
+
+    func updateProgress(_ progress: Double, message: String) {
+        progressBar?.doubleValue = progress
+        bodyLabel?.attributedStringValue = Self.labelText(message, font: .systemFont(ofSize: 13))
+        bodyLabel?.setAccessibilityLabel(message)
     }
 
     func present() {
@@ -204,8 +246,11 @@ final class HistoryAlertPanel: NSPanel {
         if event.type == .keyDown {
             let modifiers = ShortcutModifiers(event.modifierFlags)
             switch (modifiers, Int(event.keyCode)) {
-            case ([], kVK_Return), ([], kVK_ANSI_KeypadEnter): finish(defaultChoice); return
-            case ([], kVK_Escape): finish(.cancel); return
+            case ([], kVK_Return), ([], kVK_ANSI_KeypadEnter):
+                if let defaultChoice { finish(defaultChoice); return }
+            case ([], kVK_Escape):
+                if let escapeChoice { finish(escapeChoice) }
+                return
             case ([], kVK_Tab), (.shift, kVK_Tab): moveFocus(backward: modifiers == .shift); return
             default: break
             }
@@ -224,7 +269,7 @@ final class HistoryAlertPanel: NSPanel {
 
     override func resignKey() {
         super.resignKey()
-        if !attached { finish(.cancel) }
+        if !attached, !persistent { finish(.cancel) }
     }
 
     @objc private func choose(_ sender: NSButton) {
@@ -233,6 +278,7 @@ final class HistoryAlertPanel: NSPanel {
 
     private func finish(_ choice: HistoryAlertChoice) {
         guard let onChoice else { return }
+        if persistent { onChoice(choice); return }
         self.onChoice = nil
         if !attached, isVisible { orderOut(nil) }
         onChoice(choice)

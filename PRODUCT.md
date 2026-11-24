@@ -51,7 +51,7 @@ Usable during a screen share. You see your own history; the people watching don'
 2. Instant or invisible: opening, searching and pasting must feel immediate.
 3. Behave like part of macOS: system controls, shortcuts and accessibility settings.
 4. Be honest about limits. Say plainly what isn't protected and never overclaim.
-5. Local and quiet: no account, nothing logged, and no network without consent (the only network use is the optional update check).
+5. Local and quiet: no account, nothing logged, and no network without consent (the only network use is the optional update check and an update download the user starts).
 
 ## Accessibility & Inclusion
 

@@ -12,6 +12,7 @@ final class SettingsSession {
     let preferences: SettingsPreferences
     let shortcuts: ShortcutSettings
     let updates: UpdateCheck
+    let showUpdate: (UpdateRelease) -> Void
     let version = AppVersion()
     var tab: SettingsTab = .general {
         didSet {
@@ -46,11 +47,13 @@ final class SettingsSession {
 
     init(preferences: SettingsPreferences, shortcuts: ShortcutSettings, updates: UpdateCheck, model: HistoryModel,
          alerts: HistoryAlertPresenter, fixtureMode: Bool, forceUntrusted: Bool, captureVisible: Bool = false,
-         showFailure: @escaping () -> Void, captureStatus: @escaping () -> (Bool, Bool), timings: @escaping () -> DiagnosticsTimings) {
+         showFailure: @escaping () -> Void, captureStatus: @escaping () -> (Bool, Bool),
+         timings: @escaping () -> DiagnosticsTimings, showUpdate: @escaping (UpdateRelease) -> Void = { _ in }) {
         self.preferences = preferences; self.shortcuts = shortcuts; self.updates = updates; self.model = model
         self.alerts = alerts; self.fixtureMode = fixtureMode; self.forceUntrusted = forceUntrusted
         self.captureVisible = captureVisible
         self.showFailure = showFailure; self.captureStatus = captureStatus; self.timings = timings
+        self.showUpdate = showUpdate
     }
 
     func refreshStatus() {
@@ -341,9 +344,9 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
 
 extension NSWindow {
     @MainActor
-    func presentUtilityWindow(activate: () -> Void = { NSApp.activate() }) {
+    func presentUtilityWindow(level: NSWindow.Level = .normal, activate: () -> Void = { NSApp.activate() }) {
         activate()
-        level = .normal
+        self.level = level
         if isMiniaturized { deminiaturize(nil) }
         // A key nonactivating panel can still sit behind the foreground app.
         orderFrontRegardless()

@@ -18,10 +18,48 @@ struct AppVersion {
     }
 }
 
+struct UpdateRelease: Sendable {
+    let version: String
+    let page: URL
+    let download: URL?
+
+    init?(tag: String, assets: [Asset] = []) {
+        guard ReleaseVersion(tag) != nil,
+              let releases = URL(string: "https://github.com/yoswiroon/clipnoir/releases/tag") else { return nil }
+        version = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
+        page = releases.appending(component: tag)
+        let assetName = "Clipnoir-\(version).dmg"
+        download = assets.first { $0.name == assetName }?.browser_download_url
+    }
+
+    struct Asset: Decodable {
+        let name: String
+        let browser_download_url: URL
+    }
+
+    static func decode(_ data: Data) throws -> Self? {
+        struct Response: Decodable {
+            let tag_name: String
+            let assets: [Asset]?
+        }
+        let response = try JSONDecoder().decode(Response.self, from: data)
+        return Self(tag: response.tag_name, assets: response.assets ?? [])
+    }
+
+    func isNewer(than installed: String) -> Bool {
+        Self.isNewer(version, than: installed)
+    }
+
+    static func isNewer(_ candidate: String, than installed: String) -> Bool {
+        guard let candidate = ReleaseVersion(candidate), let installed = ReleaseVersion(installed) else { return false }
+        return candidate > installed
+    }
+}
+
 @MainActor @Observable
 final class UpdateCheck {
     enum State {
-        case idle, failed, available(String, URL)
+        case idle, failed, available(UpdateRelease)
     }
     private(set) var state: State = .idle
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -31,7 +69,9 @@ final class UpdateCheck {
     init(version: AppVersion = AppVersion(), allowsNetwork: Bool = true, fakeVersion: String? = nil) {
         self.version = version
         self.allowsNetwork = allowsNetwork
-        if !allowsNetwork, let fakeVersion { state = Self.release(tag: fakeVersion) }
+        if !allowsNetwork, let fakeVersion, let release = UpdateRelease(tag: fakeVersion) {
+            state = .available(release)
+        }
     }
 
     func configure(enabled: Bool) {
@@ -53,11 +93,23 @@ final class UpdateCheck {
     }
 
     nonisolated private static func fetch(currentVersion: String) async -> State {
-        struct Release: Decodable {
-            let tag_name: String
-        }
-        guard let current = ReleaseVersion(currentVersion),
+        guard ReleaseVersion(currentVersion) != nil,
               let endpoint = URL(string: "https://api.github.com/repos/yoswiroon/clipnoir/releases/latest") else { return .failed }
+        let session = URLSession(configuration: UpdateHTTP.configuration(), delegate: NoRedirects(), delegateQueue: nil)
+        defer { session.finishTasksAndInvalidate() }
+        var request = UpdateHTTP.request(endpoint)
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        do {
+            let (data, response) = try await session.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200,
+                  let release = try UpdateRelease.decode(data) else { return .failed }
+            return release.isNewer(than: currentVersion) ? .available(release) : .idle
+        } catch { return .failed }
+    }
+}
+
+enum UpdateHTTP {
+    static func configuration() -> URLSessionConfiguration {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpCookieStorage = nil
         configuration.httpShouldSetCookies = false
@@ -65,26 +117,13 @@ final class UpdateCheck {
         configuration.urlCache = nil
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         configuration.timeoutIntervalForRequest = 15
-        let session = URLSession(configuration: configuration, delegate: NoRedirects(), delegateQueue: nil)
-        defer { session.finishTasksAndInvalidate() }
-        var request = URLRequest(url: endpoint)
-        request.httpMethod = "GET"
-        request.setValue("Clipnoir", forHTTPHeaderField: "User-Agent")
-        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        do {
-            let (data, response) = try await session.data(for: request)
-            guard (response as? HTTPURLResponse)?.statusCode == 200,
-                  let release = try? JSONDecoder().decode(Release.self, from: data),
-                  let latest = ReleaseVersion(release.tag_name) else { return .failed }
-            if latest > current { return Self.release(tag: release.tag_name) }
-            return .idle
-        } catch { return .failed }
+        return configuration
     }
 
-    nonisolated private static func release(tag: String) -> State {
-        guard let releases = URL(string: "https://github.com/yoswiroon/clipnoir/releases/tag") else { return .failed }
-        let displayVersion = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
-        return .available(displayVersion, releases.appending(component: tag))
+    static func request(_ url: URL) -> URLRequest {
+        var request = URLRequest(url: url)
+        request.setValue("Clipnoir", forHTTPHeaderField: "User-Agent")
+        return request
     }
 }
 

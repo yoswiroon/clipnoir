@@ -89,8 +89,10 @@ func localizationFormatsKeepTheirArgumentTypes(language: L10n.Language) throws {
     #expect(thai.strings["Only asks GitHub for the latest version."] == "ถาม GitHub แค่ว่ารุ่นล่าสุดคือรุ่นไหน")
     #expect(L10n(.english).resolve("Update Available: \(version)…", comment: "") == "Update Available: 9.9.9…")
     #expect(L10n(.thai).resolve("Update Available: \(version)…", comment: "") == "มีอัปเดต: 9.9.9…")
-    #expect(L10n(.english).resolve("View \(version)…", comment: "") == "View 9.9.9…")
-    #expect(L10n(.thai).resolve("View \(version)…", comment: "") == "ดูรุ่น 9.9.9…")
+    #expect(L10n(.english).resolve("Update to \(version)…", comment: "") == "Update to 9.9.9…")
+    #expect(L10n(.thai).resolve("Update to \(version)…", comment: "") == "อัปเดตเป็นรุ่น 9.9.9…")
+    #expect(L10n(.english).resolve("Clipnoir \(version) is available", comment: "") == "Clipnoir 9.9.9 is available")
+    #expect(L10n(.thai).resolve("Clipnoir \(version) is available", comment: "") == "Clipnoir รุ่น 9.9.9 พร้อมให้อัปเดต")
 }
 
 @Test func footerHintsSpeakCommandsAndTheirKeys() {

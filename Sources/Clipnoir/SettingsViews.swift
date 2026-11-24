@@ -98,16 +98,16 @@ struct SettingsBody: View {
             section(L10n.text("Updates", comment: "Software update checks section")) {
                 switchRow(L10n.text("Check for updates automatically", comment: "Opt in to automatic update checks"),
                           isOn: $preferences.checkForUpdates)
-                note(L10n.text("Checking for updates is Clipnoir’s only network use.", comment: "Update check privacy note"))
+                note(L10n.text("Clipnoir connects only to check for updates and to download updates you choose.", comment: "Update network use and download consent"))
                 if case .failed = session.updates.state {
                     note(L10n.text("Couldn’t check for updates.", comment: "Muted update check failure"))
                 }
                 rule
                 row(L10n.text("Version", comment: "Installed app version row")) {
                     Text(session.version.display).font(.system(size: 12)).foregroundStyle(palette.muted).frame(minHeight: 24)
-                    if case .available(let version, let url) = session.updates.state {
-                        let title = L10n.text("View \(version)…", comment: "Open the available release")
-                        Button(title) { NSWorkspace.shared.open(url) }
+                    if case .available(let release) = session.updates.state {
+                        let title = L10n.text("Update to \(release.version)…", comment: "Open the update alert for this version")
+                        Button(title) { session.showUpdate(release) }
                             .accessibilityLabel(title)
                     }
                 }

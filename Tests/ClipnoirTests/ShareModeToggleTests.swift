@@ -94,18 +94,22 @@ import Testing
     let options = try #require(PanelDevOptions.parse(["--show-settings", "--settings-tab", "general", "--fake-update", tag]))
     let updates = UpdateCheck(allowsNetwork: false, fakeVersion: options.fakeUpdate)
     updates.configure(enabled: true)
-    guard case .available(let version, let url) = updates.state else {
+    guard case .available(let release) = updates.state else {
         Issue.record("Expected a fixture release")
         return
     }
-    #expect(version == "9.9.9")
-    #expect(url.path.hasSuffix("/releases/tag/\(tag)"))
+    #expect(release.version == "9.9.9")
+    #expect(release.page.path.hasSuffix("/releases/tag/\(tag)"))
+    var offeredVersion: String?
     let status = StatusMenu(model: HistoryModel(), alerts: HistoryAlertPresenter(), watcher: nil,
                             shareMode: false, statusBar: nil, openPanel: {},
-                            shareModeChanged: { _ in }, showFailure: {}, updates: updates)
+                            shareModeChanged: { _ in }, showFailure: {}, updates: updates,
+                            showUpdate: { offeredVersion = $0.version })
     status.menuNeedsUpdate(status.menu)
     let settings = try #require(status.menu.items.firstIndex { $0.keyEquivalent == "," })
     let update = status.menu.items[settings - 1]
     #expect(!update.isHidden)
-    #expect(update.title == L10n.text("Update Available: \(version)…", comment: "Status menu link to the available release"))
+    #expect(update.title == L10n.text("Update Available: \(release.version)…", comment: "Status menu command to open the update alert"))
+    status.menu.performActionForItem(at: settings - 1)
+    #expect(offeredVersion == release.version)
 }

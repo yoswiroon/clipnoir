@@ -91,10 +91,21 @@ enum DevCommands {
         default: break
         }
         let states = FirstRunFixture.allCases.map(\.rawValue).joined(separator: "|")
-        let usage = "Usage: Clipnoir [--data-dir <fixture-path> [--capture-visible] [--simulate-reduce-transparency] [--simulate-increase-contrast] [--simulate-reduce-motion] [--fake-update <version>] [--key-fixture missing|wrong|unavailable] [--reveal-without-auth] [(--show-panel [--share-mode] [--panel-query <text>] [--panel-select <n>] | --show-settings [--settings-tab general|privacy|history] | --show-first-run [--first-run-state \(states)]) [--appearance light|dark] [--language en|th] [--force-untrusted]] | --seed-synthetic <path> [--count N | --extra-pins N] | --history-stats | --check-ax | --paste-test [--data-dir <fixture-path>] | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-launch --data-dir <fixture-path> [--sample-footprint] | --bench-panel N [--data-dir <fixture-path> | --reference-bare] [--idle-seconds S]]\n"
+        let usage = "Usage: Clipnoir [--data-dir <fixture-path> [--capture-visible] [--simulate-reduce-transparency] [--simulate-increase-contrast] [--simulate-reduce-motion] [--fake-update <version> [--fake-update-dmg <path>]] [--key-fixture missing|wrong|unavailable] [--reveal-without-auth] [(--show-panel [--share-mode] [--panel-query <text>] [--panel-select <n>] | --show-settings [--settings-tab general|privacy|history] | --show-first-run [--first-run-state \(states)]) [--appearance light|dark] [--language en|th] [--force-untrusted]] | --seed-synthetic <path> [--count N | --extra-pins N] | --history-stats | --check-ax | --paste-test [--data-dir <fixture-path>] | --login-item status|register|unregister | --keystore status|ensure | --capture-fixture [none|readonly] | --bench-launch --data-dir <fixture-path> [--sample-footprint] | --bench-panel N [--data-dir <fixture-path> | --reference-bare] [--idle-seconds S]]\n"
         FileHandle.standardError.write(Data(usage.utf8))
         exit(2)
     }
+
+    static func updateRelaunchArguments(for command: Command, original: [String]) -> [String] {
+        guard case .dataDirectory(let directory, let options) = command else { return [] }
+        // Launch Services may use a different working directory on the next launch.
+        var flags = Array(original.dropFirst(2))
+        if let dmg = options.fakeUpdateDMG, let flag = flags.firstIndex(of: "--fake-update-dmg") {
+            flags[flag + 1] = dmg.path
+        }
+        return ["--data-dir", directory.standardizedFileURL.path] + flags
+    }
+
     private static func fixtureDirectory(_ path: String) -> URL? {
         guard !path.isEmpty, !path.hasPrefix("--") else { return nil }
         let directory = URL(fileURLWithPath: path, isDirectory: true)

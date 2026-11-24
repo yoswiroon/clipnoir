@@ -16,6 +16,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private let model: HistoryModel
     private let alerts: HistoryAlertPresenter
     private let updates: UpdateCheck
+    private let showUpdate: (UpdateRelease) -> Void
     private let watcher: PasteboardWatcher?
     private let openPanel: () -> Void
     private let closePanel: () -> Void
@@ -40,12 +41,14 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     init(model: HistoryModel, alerts: HistoryAlertPresenter, watcher: PasteboardWatcher?,
          shareMode: Bool, statusBar: NSStatusBar? = .system, openPanel: @escaping () -> Void,
          shareModeChanged: @escaping (Bool) -> Void, showFailure: @escaping () -> Void,
-         openSettings: @escaping () -> Void = {}, closePanel: @escaping () -> Void = {}, updates: UpdateCheck = UpdateCheck()) {
+         openSettings: @escaping () -> Void = {}, closePanel: @escaping () -> Void = {}, updates: UpdateCheck = UpdateCheck(),
+         showUpdate: @escaping (UpdateRelease) -> Void = { _ in }) {
         let item = statusBar?.statusItem(withLength: NSStatusItem.squareLength)
         self.item = item
         button = item?.button ?? NSButton()
         self.alerts = alerts
         self.updates = updates
+        self.showUpdate = showUpdate
         self.model = model; self.watcher = watcher; self.openPanel = openPanel; self.showFailure = showFailure
         self.closePanel = closePanel
         self.shareMode = shareMode
@@ -95,8 +98,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         updateCaptureItems()
         clear.isEnabled = !clearing && model.state == .ready && model.index.hasUnpinnedItems
         failure.isHidden = model.failure == nil
-        if case .available(let version, _) = updates.state {
-            update.title = L10n.text("Update Available: \(version)…", comment: "Status menu link to the available release")
+        if case .available(let release) = updates.state {
+            update.title = L10n.text("Update Available: \(release.version)…", comment: "Status menu command to open the update alert")
             update.isHidden = false
         } else {
             update.isHidden = true
@@ -158,7 +161,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func open() { openPanel() }
     @objc private func settings() { openSettings() }
     @objc private func openUpdate() {
-        if case .available(_, let url) = updates.state { NSWorkspace.shared.open(url) }
+        if case .available(let release) = updates.state { showUpdate(release) }
     }
     @objc private func toggleShareFromMenu(_ sender: NSMenuItem) { toggleShareMode(source: .menu) }
     @objc func togglePause() {

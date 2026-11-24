@@ -356,13 +356,33 @@
 "Update Available: %@…" = "Update Available: %@…";
 
 /* Update check privacy note */
-"Checking for updates is Clipnoir’s only network use." = "Checking for updates is Clipnoir’s only network use.";
+"Clipnoir connects only to check for updates and to download updates you choose." = "Clipnoir connects only to check for updates and to download updates you choose.";
 
 /* Muted update check failure */
 "Couldn’t check for updates." = "Couldn’t check for updates.";
 
 /* Open the available release */
-"View %@…" = "View %@…";
+"Update to %@…" = "Update to %@…";
+"Clipnoir %@ is available" = "Clipnoir %@ is available";
+"You have %@. Clipnoir will quit, install the update and open again. macOS may ask for your login password once; choose Always Allow." = "You have %@. Clipnoir will quit, install the update and open again. macOS may ask for your login password once; choose Always Allow.";
+"Install and Relaunch" = "Install and Relaunch";
+"Release Notes" = "Release Notes";
+"Downloading…" = "Downloading…";
+"Downloading… %@ of %@" = "Downloading… %@ of %@";
+"Downloading… %@" = "Downloading… %@";
+"Checking…" = "Checking…";
+"Installing…" = "Installing…";
+"Couldn’t install the update" = "Couldn’t install the update";
+"Clipnoir’s folder is read-only or you don’t have permission to change it." = "Clipnoir’s folder is read-only or you don’t have permission to change it.";
+"macOS is running Clipnoir from a temporary location. Move Clipnoir to Applications and open it there." = "macOS is running Clipnoir from a temporary location. Move Clipnoir to Applications and open it there.";
+"Clipnoir couldn’t download the update." = "Clipnoir couldn’t download the update.";
+"Clipnoir couldn’t open the update disk image." = "Clipnoir couldn’t open the update disk image.";
+"Clipnoir couldn’t verify that the update came from the same developer." = "Clipnoir couldn’t verify that the update came from the same developer.";
+"This update isn’t newer than the version you have." = "This update isn’t newer than the version you have.";
+"There isn’t enough disk space for the update." = "There isn’t enough disk space for the update.";
+"Clipnoir couldn’t prepare the update. Your current version is still available." = "Clipnoir couldn’t prepare the update. Your current version is still available.";
+"Download Page" = "Download Page";
+"Close" = "Close";
 
 /* Installed app version row */
 "Version" = "Version";

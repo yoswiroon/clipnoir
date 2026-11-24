@@ -15,7 +15,7 @@ related_targets: []
   - Launch at login;
   - Panel position: at pointer or centre of screen;
   - an Auto-paste status row (Accessibility granted, or not granted with an Open System Settings button);
-  - Check for updates automatically (off), noting it is the only network use, plus the version.
+  - Check for updates automatically (off), noting that it and an update download the user chooses are the only network use, plus the version.
 - **Privacy:**
   - Screen sharing group:
     - Hide Clipnoir windows from screen capture (on), with an inline warning when off;

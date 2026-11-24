@@ -41,6 +41,8 @@ final class HistoryModel {
     private var directory: URL?
     private var keys: (any DataKeyProvider)?
     private var busy = false
+    private var closing = false
+    private var waitingForLoad: CheckedContinuation<Void, Never>?
     private var writing = false
     private var waitingWriters: [CheckedContinuation<Void, Never>] = []
     private var expiryTask: Task<Void, Never>?
@@ -74,10 +76,14 @@ final class HistoryModel {
     }
 
     func retry() async {
-        guard !busy, state != .ready, let directory, let keys else { return }
+        guard !closing, !busy, state != .ready, let directory, let keys else { return }
         busy = true
         createdEmptyStore = false
-        defer { busy = false }
+        defer {
+            busy = false
+            waitingForLoad?.resume()
+            waitingForLoad = nil
+        }
         if failure != .keyUnavailable { state = .loading; onChange?() }
         do {
             if let store { try await store.close(); self.store = nil }
@@ -111,6 +117,7 @@ final class HistoryModel {
     }
 
     private func scheduleKeyRetry() {
+        guard !closing else { return }
         guard failure == .keyUnavailable else {
             keyRetryTask?.cancel()
             keyRetryTask = nil
@@ -130,7 +137,7 @@ final class HistoryModel {
     func resetAndReload() async {
         await beginWrite()
         defer { endWrite() }
-        guard !busy, state == .ready || failure?.offersReset == true, let directory, let keys else { return }
+        guard !closing, !busy, state == .ready || failure?.offersReset == true, let directory, let keys else { return }
         busy = true
         captureGeneration &+= 1
         expiryTask?.cancel()
@@ -279,7 +286,7 @@ final class HistoryModel {
         }
     }
     private func scheduleExpirySweep(retryAfterFailure: Bool = false) {
-        guard state == .ready, store != nil else { return }
+        guard !closing, state == .ready, store != nil else { return }
         let now = Date()
         let periodic = now.addingTimeInterval(60)
         let next = retryAfterFailure ? periodic : min(index.nextSecretExpiry ?? periodic, periodic)
@@ -324,6 +331,20 @@ final class HistoryModel {
         if waitingWriters.isEmpty { writing = false }
         else { waitingWriters.removeFirst().resume() }
     }
+
+    func finishForTermination() async {
+        closing = true
+        expiryTask?.cancel()
+        keyRetryTask?.cancel()
+        await beginWrite()
+        defer { endWrite() }
+        // The initial load and a key retry can open a store outside the writer queue.
+        if busy { await withCheckedContinuation { waitingForLoad = $0 } }
+        let opened = store
+        store = nil
+        try? await opened?.close()
+    }
+
     private func fail(_ error: any Error) {
         let failure = error as? HistoryStoreError ?? .io(operation: "history", code: 0)
         state = .failed(failure)

@@ -500,7 +500,7 @@ The first-run window takes the panel radius (16 pt), its title bar following the
 
 ### Buttons
 - **Shape:** native push button (6 pt radius), 24 pt tall (28 pt in the first-run footer), 8 pt sides.
-- **Style:** native push button in the small/regular control size. Used in the permission banner (Open Settings), empty states, Settings rows (Open System Settings, Show in Finder, Copy Diagnostics, Clear History…, Delete Everything…, `View <version>…`) and the first-run footer.
+- **Style:** native push button in the small/regular control size. Used in the permission banner (Open Settings), empty states, Settings rows (Open System Settings, Show in Finder, Copy Diagnostics, Clear History…, Delete Everything…, `Update to <version>…`) and the first-run footer.
 - **Default (sheets and the first-run window):** filled with the system accent, text in the selection ink.
 - **Destructive:** paper with destructive-red text; never a red fill. Destructive buttons appear only in confirmation sheets and as the row buttons that open them.
 - **Focus:** the system focus ring.
@@ -567,7 +567,8 @@ Native toolbar-style tabs. Default: icon and label in muted, no fill. Current: i
 | Element | English | Thai |
 |---|---|---|
 | General › Updates toggle | Check for updates automatically | ตรวจหาการอัปเดตอัตโนมัติ |
-| General › Version button when an update is available | View &lt;version&gt;… | ดูรุ่น &lt;version&gt;… |
+| General › Updates note | Clipnoir connects only to check for updates and to download updates you choose. | Clipnoir เชื่อมต่ออินเทอร์เน็ตเฉพาะเพื่อตรวจหาอัปเดตและดาวน์โหลดอัปเดตที่คุณเลือก |
+| General › Version button when an update is available | Update to &lt;version&gt;… | อัปเดตเป็นรุ่น &lt;version&gt;… |
 | Privacy › Secrets toggle (on by default) | Keep copies from password managers | เก็บรายการจากโปรแกรมจัดการรหัสผ่าน |
 | Privacy › Secrets note (shown when off) | Copies marked by password managers and copies from always-secret apps are not recorded. | รายการที่โปรแกรมจัดการรหัสผ่านทำเครื่องหมายไว้ และรายการจากแอปลับ จะไม่ถูกบันทึก |
 | History & Data › Manage data buttons | Clear History… · Copy Diagnostics · Delete Everything… | ล้างประวัติ… · คัดลอกข้อมูลวินิจฉัย · ลบทั้งหมด… |
@@ -583,11 +584,38 @@ A 192 × 24 pt field sits in a 36 pt shortcut row. The field uses the push-butto
 A drawn 16 pt warning icon and Callout text in ink, 8 pt apart, under the row it qualifies (12 pt sides and 8 pt below in Settings). No colour. Used when capture hiding is turned off, for shortcut conflicts, and in the first-run troubleshooting state (left-aligned, 16 pt below the status row, with an ordered list).
 
 ### Sheets and Alerts
-- **Placement:** attached under the toolbar, 104 pt from the window top; the window stays visible, dimmed and inert.
+- **Placement:** Settings sheets attach under the toolbar, 104 pt from the window top. The window stays visible, dimmed and inert.
 - **Shape:** 464 pt wide, 24 pt padding, `paper`, 16 pt radius, the Alert shadow plus a 1 pt edge; content centred.
 - **Icon:** a centred 48 pt app-icon tile (12 pt radius), 16 pt above the title. Delete everything? uses a 48 pt caution triangle in ink with a 24 pt app-icon badge (6 pt radius, 2 pt paper outline) extending 4 pt past the lower and trailing edges. The mock's lettered tile is a placeholder for the real app icon.
 - **Type:** Alert Title (17 pt semibold) with 8 pt below, Body copy (13 pt) with 24 pt below.
 - **Buttons** have equal widths and span the sheet with an 8 pt gap. Clear History or Delete Everything is leading and Cancel is trailing with default focus. Return triggers the default action and Esc cancels. Focus stays inside the sheet.
+
+#### Update alert
+
+The menu and Settings Version button open the same standalone alert. Opening it again brings it to the front. It uses the shared alert surface with a centred 48 pt app icon and non-selectable title and message.
+
+- **Offer.** Buttons run from Not Now to Release Notes to Install and Relaunch. Return chooses Install and Relaunch, Esc chooses Not Now, and Release Notes opens the release page.
+- **Progress.** A determinate bar and Cancel replace the offer buttons during download. Show the received size and the total when available, then show Checking… and Installing… without buttons. VoiceOver announces each phase. Phase changes are immediate under Reduce Motion.
+- **Failure.** Show the reason under the failure title. Download Page opens the release page, and Close is the default action. Esc also closes the alert.
+
+| Element | English | Thai |
+|---|---|---|
+| Offer title | Clipnoir &lt;version&gt; is available | Clipnoir รุ่น &lt;version&gt; พร้อมให้อัปเดต |
+| Offer message | You have &lt;current&gt;. Clipnoir will quit, install the update and open again. macOS may ask for your login password once; choose Always Allow. | ตอนนี้คุณใช้รุ่น &lt;current&gt; อยู่ Clipnoir จะปิดเพื่อติดตั้งอัปเดตแล้วเปิดอีกครั้ง macOS อาจขอรหัสผ่านเข้าสู่ระบบหนึ่งครั้ง ให้เลือกอนุญาตเสมอ |
+| Offer buttons | Not Now · Release Notes · Install and Relaunch | ไว้ภายหลัง · บันทึกประจำรุ่น · ติดตั้งแล้วเปิดอีกครั้ง |
+| Download status | Downloading… · Downloading… &lt;received&gt; of &lt;total&gt; · Downloading… &lt;received&gt; | กำลังดาวน์โหลด… · กำลังดาวน์โหลด… &lt;received&gt; จาก &lt;total&gt; · กำลังดาวน์โหลด… &lt;received&gt; |
+| Download button | Cancel | ยกเลิก |
+| Later phases | Checking… · Installing… | กำลังตรวจสอบ… · กำลังติดตั้ง… |
+| Failure title | Couldn’t install the update | ติดตั้งอัปเดตไม่สำเร็จ |
+| Folder access | Clipnoir’s folder is read-only or you don’t have permission to change it. | โฟลเดอร์ของ Clipnoir เป็นแบบอ่านอย่างเดียว หรือคุณไม่มีสิทธิ์แก้ไขโฟลเดอร์นี้ |
+| Translocated app | macOS is running Clipnoir from a temporary location. Move Clipnoir to Applications and open it there. | macOS กำลังเปิด Clipnoir จากตำแหน่งชั่วคราว ให้ย้าย Clipnoir ไปที่โฟลเดอร์แอปพลิเคชันแล้วเปิดจากที่นั่น |
+| Download failed | Clipnoir couldn’t download the update. | Clipnoir ดาวน์โหลดอัปเดตไม่สำเร็จ |
+| Disk image failed | Clipnoir couldn’t open the update disk image. | Clipnoir เปิดดิสก์อิมเมจของอัปเดตไม่ได้ |
+| Signature failed | Clipnoir couldn’t verify that the update came from the same developer. | Clipnoir ตรวจสอบไม่ได้ว่าอัปเดตนี้มาจากผู้พัฒนารายเดิม |
+| Version already installed or older | This update isn’t newer than the version you have. | อัปเดตนี้ไม่ใหม่กว่ารุ่นที่คุณใช้อยู่ |
+| Disk full | There isn’t enough disk space for the update. | พื้นที่ดิสก์ไม่พอสำหรับอัปเดต |
+| Preparation failed | Clipnoir couldn’t prepare the update. Your current version is still available. | Clipnoir เตรียมอัปเดตไม่สำเร็จ คุณยังใช้รุ่นปัจจุบันได้ |
+| Failure buttons | Download Page · Close | หน้าดาวน์โหลด · ปิด |
 
 ### First-run Window
 Three calm steps (Welcome, Accessibility, Ready) in one fixed 504 × 528 pt window; layout in Layout → First-run Window. Only the body content between the step title and the footer changes from step to step.

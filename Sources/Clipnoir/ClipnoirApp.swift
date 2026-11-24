@@ -8,7 +8,8 @@ import QuartzCore
 @MainActor
 struct ClipnoirApp {
     static func main() async {
-        let command = DevCommands.parse(Array(CommandLine.arguments.dropFirst()))
+        let arguments = Array(CommandLine.arguments.dropFirst())
+        let command = DevCommands.parse(arguments)
         if case .dataDirectory(_, let options) = command {
             if let language = options.language { L10n.useFixtureLanguage(language) }
             DisplayAccessibility.shared.simulate(options)
@@ -16,7 +17,7 @@ struct ClipnoirApp {
         await DevCommands.runHeadless(command)
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
-        let delegate = AppDelegate(command: command)
+        let delegate = AppDelegate(command: command, arguments: arguments)
         app.delegate = delegate
         withExtendedLifetime(delegate) { app.run() }
     }
@@ -37,10 +38,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     case .dataDirectory(_, let options): UpdateCheck(allowsNetwork: false, fakeVersion: options.fakeUpdate)
     default: UpdateCheck(allowsNetwork: false)
     }
+    private let updateAlert: UpdateAlert
+    private let terminationDrain = TerminationDrain()
     private var settingsController: SettingsWindowController?
     private var firstRunController: FirstRunWindowController?
     private static let firstRunKey = "firstRunCompleted"
-    init(command: DevCommands.Command) {
+    init(command: DevCommands.Command, arguments: [String]) {
         self.command = command
         let options = if case .dataDirectory(_, let options) = command { options } else { PanelDevOptions() }
         captureVisible = options.captureVisible
@@ -56,6 +59,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         historyModel = HistoryModel(defaults: defaults)
         historyAlerts = HistoryAlertPresenter(defaults: defaults, captureVisible: captureVisible)
         shortcuts = ShortcutSettings(defaults: defaults)
+        let bundle = Bundle.main
+        let target = UpdateInstaller.Target(app: bundle.bundleURL, identifier: bundle.bundleIdentifier,
+            version: AppVersion(bundle: bundle).version, relaunchArguments: DevCommands.updateRelaunchArguments(for: command, original: arguments))
+        updateAlert = UpdateAlert(defaults: defaults, captureVisible: captureVisible, target: target, fixtureDMG: options.fakeUpdateDMG)
     }
     private var pasteboardWatcher: PasteboardWatcher?
     private var statusMenu: StatusMenu?
@@ -101,7 +108,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             openSettings: { [weak self] in self?.openSettings() },
             closePanel: { [weak self] in
                 if let panel = self?.panel, panel.isVisible { panel.orderOut(nil) }
-            }, updates: updates)
+            }, updates: updates, showUpdate: { [weak self] in self?.updateAlert.show($0) })
         statusMenu = menu
         if !command.isPerformanceRun {
             registerShortcuts()
@@ -119,6 +126,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DisplayAccessibility.shared.onChange = { [weak self] in
             self?.panel?.updateDisplayAccessibility()
             self?.historyAlerts.window?.contentView?.needsDisplay = true
+            self?.updateAlert.window?.contentView?.needsDisplay = true
         }
         // Keep status-item readiness independent of panel construction. This block
         // runs on the next main-loop turn, without ever ordering the panel onscreen.
@@ -239,14 +247,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }, timings: { [weak self] in
                     DiagnosticsTimings(coldLaunchMS: self?.coldLaunchMS, panelShownMS: self?.lastPanelSample?.shownMS,
                                        panelVisibleMS: self?.lastPanelSample?.visibleMS)
-                })
+                }, showUpdate: { [weak self] in self?.updateAlert.show($0) })
             settingsController = SettingsWindowController(session: session)
         }
         settingsController?.present(tab: tab)
     }
 
     private func updateCaptureProtection() {
-        let roots: [NSWindow?] = [settingsController?.window, firstRunController?.window, panel, historyAlerts.window]
+        let roots: [NSWindow?] = [settingsController?.window, firstRunController?.window, panel, historyAlerts.window, updateAlert.window]
         for window in roots.compactMap({ $0 }) {
             SettingsDefaults.applyCaptureProtection(defaults, to: window, captureVisible: captureVisible)
             for sheet in window.sheets {
@@ -501,11 +509,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return (Date().timeIntervalSince1970 - epoch) * 1_000
     }
 
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        terminationDrain.start(drain: { [self] in
+            shortcuts.stop()
+            await updateAlert.finishForTermination()
+            await pasteboardWatcher?.finishForTermination()
+            await historyModel.finishForTermination()
+        }, reply: {
+            sender.reply(toApplicationShouldTerminate: true)
+        })
+        return .terminateLater
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         DistributedNotificationCenter.default().removeObserver(self)
         pasteboardWatcher?.stop()
-        shortcuts.stop()
         if let fixtureDomain { defaults.removePersistentDomain(forName: fixtureDomain) }
     }
 }

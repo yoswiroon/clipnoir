@@ -51,6 +51,7 @@ struct PanelDevOptions: Equatable, Sendable {
     var simulateIncreaseContrast = false
     var simulateReduceMotion = false
     var fakeUpdate: String?
+    var fakeUpdateDMG: URL?
 
     static func parse(_ arguments: [String]) -> Self? {
         var result = Self()
@@ -71,13 +72,16 @@ struct PanelDevOptions: Equatable, Sendable {
             case "--simulate-reduce-transparency": result.simulateReduceTransparency = true
             case "--simulate-increase-contrast": result.simulateIncreaseContrast = true
             case "--simulate-reduce-motion": result.simulateReduceMotion = true
-            case "--fake-update", "--panel-query", "--panel-select", "--appearance", "--language", "--key-fixture", "--settings-tab", "--first-run-state":
+            case "--fake-update", "--fake-update-dmg", "--panel-query", "--panel-select", "--appearance", "--language", "--key-fixture", "--settings-tab", "--first-run-state":
                 guard index < arguments.count, !arguments[index].hasPrefix("--") else { return nil }
                 let value = arguments[index]; index += 1
                 switch flag {
                 case "--fake-update":
                     guard ReleaseVersion(value) != nil else { return nil }
                     result.fakeUpdate = value
+                case "--fake-update-dmg":
+                    guard !value.isEmpty else { return nil }
+                    result.fakeUpdateDMG = URL(fileURLWithPath: value).standardizedFileURL
                 case "--key-fixture":
                     guard let fixture = SyntheticHistory.KeyFixture(rawValue: value) else { return nil }
                     result.keyFixture = fixture
@@ -103,6 +107,7 @@ struct PanelDevOptions: Equatable, Sendable {
         }
         // State overrides belong to the explicit one-shot screenshot launch.
         guard [result.show, result.showSettings, result.showFirstRun].filter({ $0 }).count <= 1,
+              result.fakeUpdateDMG == nil || result.fakeUpdate != nil,
               result.show || (!result.shareMode && result.query == nil && result.selection == nil),
               result.showSettings || result.settingsTab == nil,
               result.showFirstRun || result.firstRunState == nil,

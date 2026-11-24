@@ -263,7 +263,7 @@ Implemented with Carbon `RegisterEventHotKey` and a home-made recorder control.
   - **Both on (decided 2026-11-23):** amber at 40 % opacity. Hue shows share mode and opacity shows paused, so both read from the icon. This replaces the earlier rule that share mode wins over paused.
 - Glyph: the Clipnoir mark (a C whose stroke turns into dots). Assets in `design/logo/kit/menubar/`: vector PDF plus 18 px @1x (2-dot cut) and @2x (3-dot cut) PNGs. Never rotate or animate the glyph as a loop, because it would read as a loading spinner.
 - App icon: `design/logo/kit/appicon/Clipnoir.icns` (noir-amber), built with `iconutil` to the standard macOS grid so macOS 26 does not box it. Usage rules: `design/logo/kit/GUIDE.md`.
-- Click → menu: Open Clipnoir · Share Mode ✓ · Pause Capture ✓ · Ignore Next Copy ✓ · Clear History… · Settings… · Quit Clipnoir. When an update check has found a newer release, an "Update Available: <version>…" item sits above Settings… and opens the release page.
+- Click → menu: Open Clipnoir · Share Mode ✓ · Pause Capture ✓ · Ignore Next Copy ✓ · Clear History… · Settings… · Quit Clipnoir. When an update check has found a newer release, an "Update Available: <version>…" item sits above Settings… and opens the update alert (§12, In-app update).
 - Clicking the icon while the panel is open closes the panel (decided 2026-11-22), the same as clicking anywhere else outside it.
 - **⌥-click** → pause/resume. **⌥⇧-click** → ignore next copy.
 
@@ -280,7 +280,7 @@ Opening Settings, from the menu or with ⌘, in the panel, always brings the win
   - launch at login (`SMAppService`);
   - panel position (pointer / center);
   - auto-paste status (Accessibility granted or not, with "Open System Settings");
-  - check for updates automatically (the only network use, §12; set in first run, checked there by default) with the version. When a newer release is found, the Version row gains a "View <version>…" button that opens the release page (decided 2026-11-23).
+  - check for updates automatically (with the update download, the only network use, §12; set in first run, checked there by default) with the version. When a newer release is found, the Version row gains an "Update to <version>…" button that opens the update alert (§12, In-app update; was "View <version>…" until M5-1).
 - **Privacy:**
   - *Screen sharing:* hide windows from screen capture (on; inline warning when off), share mode explained with its shortcut, and the plain limit that capture hiding does not cover mirrored displays, AirPlay or projectors.
   - *Secrets:* keep copies from password managers (on; off = items with the concealed marker or from always-secret apps are not recorded, §6), pattern detection (on, with the list of what is detected), always-secret apps, unpinned-secret expiry **1 h · 8 h · 24 h (default) · 7 days · Never**, require Touch ID to paste secrets (off; "login password" on Macs without Touch ID).
@@ -295,10 +295,32 @@ Opening Settings, from the menu or with ⌘, in the panel, always brings the win
 
 ## 12. Other behavior
 
-- **No network without consent** (decided 2026-11-22). "Check for updates" is the only network code.
+- **No network without consent** (decided 2026-11-22). The only network code is "Check for updates", plus downloading an update after the user chooses Install and Relaunch (M5-1).
   - It is offered in first run (step 3, checked by default) and can be turned off in Settings › General. Existing installs that never saw that step keep it off until the user turns it on.
   - When on, it calls the GitHub Releases API (`/repos/yoswiroon/clipnoir/releases/latest`) at launch and every 24 h. The request is anonymous: an ephemeral session, no cookies, no redirects, and a User-Agent of `Clipnoir` with no version or ID.
-  - It never downloads or installs anything. A newer release shows in Settings › General and as a menu item (§10) linking to the release page.
+  - The check itself never downloads or installs anything. A newer release shows in Settings › General and as a menu item (§10). Both open the update alert below.
+- **In-app update (decided 2026-11-23, M5-1).** The user asks first; nothing installs on its own.
+  - **Why:** a DMG downloaded in a browser is quarantined, so every manual update meets Gatekeeper's "Not Opened / Move to Trash" dialog and Open Anyway in System Settings. A file the app downloads itself is not quarantined, and Gatekeeper does not block it. Claude tested a prototype on the real machine (0.0.5 → 0.0.7): no Gatekeeper dialog, only the Keychain prompt (§17 item 3).
+  - **Update alert:** the app icon, then the title "Clipnoir <version> is available".
+    - The message: "You have <current>. Clipnoir will quit, install the update and open again. macOS may ask for your login password once; choose Always Allow."
+    - The buttons: **Install and Relaunch** (default), **Release Notes** (opens the release page), **Not Now** (Esc).
+    - While it downloads, the alert shows progress and a Cancel button.
+  - **What the app checks before replacing anything:**
+    - the download comes over HTTPS from GitHub (the release asset `Clipnoir-<version>.dmg`) and has a size limit;
+    - the app inside the DMG passes a strict code-signature check against **the running app's own designated requirement**, so it has the same identifier and the same certificate leaf;
+    - its version is newer than the running one.
+  - **Install:**
+    - The old app quits first.
+    - The new bundle replaces the old one at its current location.
+    - The new app opens only after the old process has exited.
+    - If anything fails before the swap, the old app keeps running unchanged. A failed swap restores the old bundle.
+  - **Fallbacks:** in these cases the alert explains why and offers **Download Page** instead:
+    - the app's folder is not writable (for example a non-admin account);
+    - the app runs translocated (launched from Downloads or a DMG);
+    - the download or the check fails.
+  - **Verified on the real machine (2026-11-24, fixture DMGs):**
+    - A same-signer DMG installed and relaunched, both in a scratch folder and in `/Applications`. In `/Applications` the app was started by Launch Services, so it was its own responsible process, and App Management did not block the swap.
+    - An ad-hoc-signed DMG was refused with the signature message and left nothing behind.
 - **First run:** a small window in three steps (mock: `design/mocks/first-run.html`):
   1. **Welcome:** what Clipnoir does, where its menu bar icon is, ⇧⌘C.
   2. **Accessibility:** why it is needed and its honest scope (only to press ⌘V; it does not read the screen or keystrokes). "Open System Settings" goes to the right pane, and the status flips to granted by itself (poll `AXIsProcessTrusted`). "Not Now" skips to copy-only. If the switch is on but the app is still not trusted, show the fix: remove Clipnoir with − and turn it on again (§18).
@@ -308,6 +330,7 @@ Opening Settings, from the menu or with ⌘, in the panel, always brings the win
   - **Shortcuts:** it always shows the shortcuts actually registered (for example the ⌥⇧⌘V fallback).
 - **Diagnostics:** "Copy Diagnostics" gives versions, settings, counts, timings — **never clipboard content**. Logging uses `Logger` with private interpolation; content is never logged anywhere.
 - **Localization:** English UI + full Thai (`en.lproj`, `th.lproj` via SwiftPM resources).
+  - **No in-app language picker (decided 2026-11-23).** The app follows macOS, including the per-app language in System Settings › General › Language & Region › Applications. A change applies after relaunch. The README explains how to switch.
 - **Capitalization (English, decided 2026-11-23):** title-style for commands (menu items, push buttons, panel footer command hints, window and tab titles); sentence-style for everything else (headings, row, switch and checkbox labels, pop-up values, notes, alert text). DESIGN.md holds the copy tables.
 - **Accessibility:** full VoiceOver labels, and fully keyboard-operable. Decided 2026-11-22:
   - **Rows.** Each row is read as one element, in the same order as its visible text: the label if set, the content (first line, image or file name), the source app, the relative time, and then "pinned, ⌘N" for pins.
@@ -362,11 +385,21 @@ Use `--warm-opens`, `--idle-opens`, `--idle-seconds` and `--launches` to change 
 ## 14. Build, signing & distribution
 
 - **No Apple Developer Program (for now).** Builds are signed with **one self-signed code-signing certificate**, used for every dev and release build, so Accessibility (TCC) and Keychain access survive updates.
+  - **Confirmed for v1 (user, 2026-11-23):** v1 does not pay for the Developer Program. The README explains Open Anyway with screenshots.
+  - **Tested and dropped the same day:**
+    - a "Open Privacy & Security" link inside the DMG. It didn't open, and it was too hard for ordinary users anyway;
+    - a one-line Terminal installer. This was not pursued.
+  - **In-app self-updater: adopted later the same day (M5-1, §12).** A prototype on the real machine showed no Gatekeeper dialog, and the user chose it so that updates skip Open Anyway. §12 governs.
   - Back up the certificate as `.p12` in a password manager. If it's lost, every user must re-grant permissions after the next update.
   - Release builds are made **locally only**; the certificate never goes to CI.
-- Release artifact: `Clipnoir-x.y.z.zip` (made with `ditto`) + **SHA-256** checksum in the release notes.
+- Release artifact: **`Clipnoir-x.y.z.dmg`** with the familiar drag-to-Applications window: the app icon, an Applications alias and a background with an arrow (decided 2026-11-23, replacing the zip). It is built with the system's `hdiutil` in the local release script, with a **SHA-256** checksum in the release notes. The in-app update (§12) downloads this same asset, so its name must stay `Clipnoir-<version>.dmg` with `Clipnoir.app` at the image root.
+  - **The background is English only:** "Drag Clipnoir to Applications" and the arrow (user, 2026-11-23).
+  - **The DMG itself is not signed. Only the app inside is.**
+    - In the 2026-11-23 test, a DMG signed with the self-signed identity was blocked at open ("Apple could not verify … is free of malware", Move to Trash).
+    - An unsigned DMG mounted with no prompt.
+    - Revisit once the app is notarized.
 - README install paths:
-  1. Download zip → move to Applications → first launch: System Settings → Privacy & Security → **Open Anyway** (needed again for each downloaded update).
+  1. Download the DMG → drag Clipnoir to Applications → first launch. macOS shows "“Clipnoir” Not Opened" with **Done** and **Move to Trash**; go to System Settings → Privacy & Security → **Open Anyway**. This is needed again for each downloaded update until the app is notarized (the decision is due at the start of M5, §17 item 3).
   2. Build from source: `make install` (no Gatekeeper prompt). No certificate needed: without one the build is ad-hoc signed and works, but macOS forgets the Accessibility grant after every rebuild. Contributors who rebuild often can run `scripts/signing-cert.sh create` to make **their own** identity (it never needs to match the release one).
 - Users who download a release need **no certificate**: the app carries the maintainer's signature. TCC and the Keychain should recognise updates through the designated requirement (`identifier … and certificate leaf = H"…"`), which compares the certificate hash and does not need the user to trust it. Verify this from a second macOS user account before v1.0.
 - README troubleshooting: if auto-paste stops working after switching between a self-built copy and a release (different signatures), macOS keeps the old Accessibility entry and turning it on again doesn't help. Remove Clipnoir from the list with **−** and grant again.
@@ -395,7 +428,7 @@ SemVer. `0.x` during development, `1.0.0` at public launch.
 - **Scripts:** `perf.sh` (footprint + timings), `capture-test.sh` (pixel check of screen capture).
 - **Manual release checklist:** Zoom/Meet/Teams capture, paste into password fields, Thai layout shortcuts, VoiceOver pass, fresh install + update path (permissions persist).
 
-For screenshots with `--data-dir <fixture-path>`, pass `--capture-visible` to make every fixture window capturable, including sheets. Use `--simulate-reduce-transparency`, `--simulate-increase-contrast` and `--simulate-reduce-motion` individually or together to turn on Clipnoir’s accessibility treatments. Simulated Reduce Transparency uses solid surfaces for the panel and first-run title bar. The native Settings toolbar and system menus still use macOS’s own material settings. Use `--fake-update 9.9.9` to show a release in the menu and Settings without a network request.
+For screenshots with `--data-dir <fixture-path>`, pass `--capture-visible` to make every fixture window capturable, including sheets. Use `--simulate-reduce-transparency`, `--simulate-increase-contrast` and `--simulate-reduce-motion` individually or together to turn on Clipnoir’s accessibility treatments. Simulated Reduce Transparency uses solid surfaces for the panel and first-run title bar. The native Settings toolbar and system menus still use macOS’s own material settings. Use `--fake-update 9.9.9` to show a release in the menu and Settings without a network request. Add `--fake-update-dmg <path>` (fixture only) to exercise Install and Relaunch with a local DMG: Clipnoir runs the same mount, signature check, staging, swap and relaunch, and relaunches with the same fixture arguments.
 
 ---
 
@@ -409,7 +442,7 @@ For screenshots with `--data-dir <fixture-path>`, pass `--capture-visible` to ma
 | **M2 — organize** | pins (section, reorder), labels, delete/clear | pins & labels usable daily |
 | **M3 — secrets & share** | secret sources & rules, masking, reveal, clipboard hygiene, expiry, layer 1 + share mode | switch hotkey to ⇧⌘C, retire Maccy |
 | **M4 — polish** | Settings, first-run window (§12), perf targets, accessibility, Thai localization, then a **polish pass** as the last step, after Thai (decided 2026-11-19). The pass covers: every state of panel, menu, alerts, Settings and first run checked against the mocks from real screenshots, in light/dark and EN/TH; Reduce Transparency, Increase Contrast and Reduce Motion; VoiceOver and keyboard-only use; the backlog items; daily-use friction the user noted; and an `impeccable` critique and audit of real screenshots | all §13 targets met; polish pass done — **done 2026-11-23** (critique 31/40 and audit 16/20; their findings fixed in M4-4c-2/-3; Ignore Next Copy, ⌥⇧-click and launch at login are left to the user's daily use). A daily-use round followed the same day (M4-5): the item actions menu and ⌥S hint, a resizable panel with denser rows, compact Settings, and Settings always coming to the front. All §13 targets still pass at the new 720 × 600 default |
-| **M5 — release** | release script, README EN/TH, SECURITY/CONTRIBUTING/CHANGELOG, GitHub Actions, manual trademark check (EUIPO, WIPO, Thai DIP) | v1.0.0 public |
+| **M5 — release** | in-app update first (M5-1, §12), then release script (DMG, §14), README EN/TH, SECURITY/CONTRIBUTING/CHANGELOG, GitHub Actions, manual trademark check (EUIPO, WIPO, Thai DIP) | v1.0.0 public |
 
 ### Later (v1.1+)
 - Leaks view / audit log of where secrets were pasted.
@@ -426,11 +459,23 @@ For screenshots with `--data-dir <fixture-path>`, pass `--capture-visible` to ma
    - **Keychain is reopened (2026-11-19):** a build with a new code-directory hash triggers a Keychain prompt ("wants to use your confidential information…") until the user enters the login password and chooses Always Allow.
    - **Why:** the item's access list matches the designated requirement, but its `partition_id` list holds one `cdhash:` per approved build (10 so far). For an app signed without a Team ID, the partition is the cdhash, not a team, so **every update would prompt end users once**.
    - **The M0 "silent read" was likely the same arm64 slice** inside a different universal binary.
-   - **Options to decide before release:**
+   - **Decided 2026-11-23 (user): accept and document.** The key stays in the Keychain. The README says an update may ask once for the login password, and to choose Always Allow. Moving the key out of the Keychain was rejected because other apps of the same user could then use it. The Developer ID was declined for v1 (§14).
+   - **Options that were on the table:**
      - accept one prompt per update and document it;
      - store the SE key blob outside the Keychain;
      - get a Developer ID (Team ID partition).
    - Still to check before v1.0: the same from a second macOS user account (§14).
+   - **Simulated download update, 2026-11-23:** the user's daily app went from 0.0.1 to a 0.0.2 copy. The copy had a new cdhash (`7fcf…` → `51ba…`) and the same certificate leaf, and came in a quarantined zip.
+     - Gatekeeper showed "Not Opened" with Move to Trash; Open Anyway worked.
+     - **No Keychain prompt appeared.**
+     - Accessibility, history and pins were kept, and first run did not show.
+
+     This contradicts the 2026-11-19 finding, and the cause is not yet known. Re-check it from the second user account before choosing among the options above.
+   - **Second simulated update, 2026-11-23:** 0.0.2 → 0.0.4 (cdhash `dd13…`), from an unsigned DMG.
+     - Gatekeeper showed "Not Opened" again; Open Anyway needed Touch ID.
+     - **This time a Keychain prompt appeared after launch,** and it took the login password only.
+
+     So updates do prompt, though not every time for a reason still unknown. Today a user updating meets three steps: Move to Trash / Open Anyway, Touch ID, and the Keychain password.
 4. **`sharingType = .none` reliability** varies by macOS version → automated test each release; share mode is the guaranteed fallback.
 5. **Name:** USPTO clear, GitHub/Homebrew/`.com`/`.app` free as of 2026-11-15; EUIPO/WIPO/Thai DIP must be checked manually before going public.
 6. ~~Repo owner / bundle id~~ — **decided 2026-11-15:** stay on the personal account (`github.com/yoswiroon/clipnoir`, `io.github.yoswiroon.clipnoir`); no organization. Commits use the GitHub noreply address, and no personal email appears anywhere in the repo.
