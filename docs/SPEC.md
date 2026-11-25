@@ -335,6 +335,7 @@ Opening Settings, from the menu or with ⌘, in the panel, always brings the win
   - **Verified on the real machine (2026-11-24, fixture DMGs):**
     - A same-signer DMG installed and relaunched, both in a scratch folder and in `/Applications`. In `/Applications` the app was started by Launch Services, so it was its own responsible process, and App Management did not block the swap.
     - An ad-hoc-signed DMG was refused with the signature message and left nothing behind.
+    - **2026-11-26:** a DMG made by the release script (§14) updated a 0.0.1 fixture copy to 0.0.2 (build 39) the same way. The relaunched copy had a valid signature.
 - **First run:** a small window in three steps (mock: `design/mocks/first-run.html`):
   1. **Welcome:** what Clipnoir does, where its menu bar icon is, ⇧⌘C.
   2. **Accessibility:** why it is needed and its honest scope (only to press ⌘V; it does not read the screen or keystrokes). "Open System Settings" goes to the right pane, and the status flips to granted by itself (poll `AXIsProcessTrusted`). "Not Now" skips to copy-only. If the switch is on but the app is still not trusted, show the fix: remove Clipnoir with − and turn it on again (§18).
@@ -344,7 +345,7 @@ Opening Settings, from the menu or with ⌘, in the panel, always brings the win
   - **Shortcuts:** it always shows the shortcuts actually registered (for example the ⌥⇧⌘V fallback).
 - **Diagnostics:** "Copy Diagnostics" gives versions, settings, counts, timings — **never clipboard content**. Logging uses `Logger` with private interpolation; content is never logged anywhere.
 - **Localization:** English UI + full Thai (`en.lproj`, `th.lproj` via SwiftPM resources).
-  - **No in-app language picker (decided 2026-11-23).** The app follows macOS, including the per-app language in System Settings › General › Language & Region › Applications. A change applies after relaunch. The README explains how to switch.
+  - **No in-app language picker (decided 2026-11-23).** The app follows macOS, including the per-app language in System Settings › General › Language & Region › Applications. A change applies after relaunch. The README explains how to switch. Verified on 2026-11-26: Clipnoir appears in that list's Application menu.
 - **Capitalization (English, decided 2026-11-23):** title-style for commands (menu items, push buttons, panel footer command hints, window and tab titles); sentence-style for everything else (headings, row, switch and checkbox labels, pop-up values, notes, alert text). DESIGN.md holds the copy tables.
 - **Accessibility:** full VoiceOver labels, and fully keyboard-operable. Decided 2026-11-22:
   - **Rows.** Each row is read as one element, in the same order as its visible text: the label if set, the content (first line, image or file name), the source app, the relative time, and then "pinned, ⌘N" for pins.
@@ -423,7 +424,7 @@ Use `--warm-opens`, `--idle-opens`, `--idle-seconds` and `--launches` to change 
     - In the 2026-11-23 test, a DMG signed with the self-signed identity was blocked at open ("Apple could not verify … is free of malware", Move to Trash).
     - An unsigned DMG mounted with no prompt.
     - Revisit once the app is notarized.
-  - **The background is light.** With a background picture, Finder draws the icon labels in black in both Light and Dark Mode, so a dark background would hide "Clipnoir" and "Applications".
+  - **The background is light.** With a background picture, Finder draws the icon labels in black in both Light and Dark Mode, so a dark background would hide "Clipnoir" and "Applications". Checked in Dark Mode on 2026-11-26: the title bar turns dark, and the labels stay readable.
   - **Release script (M5-2):** `make release` runs `scripts/release.sh` on the maintainer's Mac.
     - **Version:** it reads `CFBundleShortVersionString` from `Resources/Info.plist.template`, which a release commit bumps. Only plain `x.y.z` is accepted. `CFBundleVersion` is the commit count at release.
     - **It refuses:**
