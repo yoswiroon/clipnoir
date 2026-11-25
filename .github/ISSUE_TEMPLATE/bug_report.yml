@@ -1,0 +1,71 @@
+name: Bug report
+description: Something in Clipnoir doesn't work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste real secrets or real clipboard content** here or in a screenshot. Use made-up values.
+
+        Security problems go through [private reporting](https://github.com/yoswiroon/clipnoir/security/advisories/new) instead.
+  - type: input
+    id: version
+    attributes:
+      label: Clipnoir version
+      description: Settings › General shows it.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "26.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: mac
+    attributes:
+      label: Mac
+      options:
+        - Apple silicon
+        - Intel
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How you installed Clipnoir
+      options:
+        - Downloaded the DMG
+        - Built from source
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: In Settings › History & Data, click Copy Diagnostics and paste it here. It has versions, settings and counts, never clipboard content.
+      render: text

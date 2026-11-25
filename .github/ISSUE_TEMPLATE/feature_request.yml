@@ -1,0 +1,25 @@
+name: Feature idea
+description: Suggest something Clipnoir could do.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Some features are left out on purpose, such as cloud sync and AI features. See the [non-goals](https://github.com/yoswiroon/clipnoir/blob/main/docs/SPEC.md#non-goals-v1) first.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the problem first, before any solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today instead
