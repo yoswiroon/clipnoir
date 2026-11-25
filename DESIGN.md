@@ -46,6 +46,11 @@ typography:
     fontSize: "13pt"
     fontWeight: 400
     lineHeight: "24pt"
+  preview-text:
+    fontFamily: "SF Pro (system font), system Thai face"
+    fontSize: "12pt"
+    fontWeight: 400
+    lineHeight: "16pt"
   row-label:
     fontFamily: "SF Pro (system font), system Thai face"
     fontSize: "12pt"
@@ -144,8 +149,8 @@ components:
     height: "40pt"
     padding: "8pt 16pt"
   preview-content:
-    typography: "{typography.body}"
-    padding: "24pt"
+    typography: "{typography.preview-text}"
+    padding: "16pt"
   footer:
     textColor: "{colors.neutral-7}"
     typography: "{typography.secondary}"
@@ -421,7 +426,8 @@ A cool, nearly colorless neutral ramp with two signal colors that never trade jo
 - **Title** (600, 17 pt, 28 pt line): preview headings, empty-state headings and first-run step titles.
 - **Alert Title** (600, 17 pt, 24 pt line): sheet and alert titles in Settings.
 - **Section Title** (600, 13 pt, 24 pt line): the Settings window title and form section headers.
-- **Body** (400, 13 pt, 24 pt line; 28 pt line in preview paragraphs): row content, preview text, menu items, Settings row labels, sheet body, keycaps; first-run step copy, the permission status line and the login checkbox label.
+- **Body** (400, 13 pt, 24 pt line): row content, menu items, Settings row labels, sheet body, keycaps; first-run step copy, the permission status line and the login checkbox label.
+- **Preview Text** (400, 12 pt, 16 pt line): the text of an item in the preview pane. A revealed secret keeps SF Mono at 12 pt on the same 16 pt line. It is dense on purpose, so the whole copied text is visible at a glance (user, 2026-11-25; it was 13 pt on a 28 pt line). The fixed line still leaves room for Thai stacked vowels and tone marks.
 - **Row Label** (600, 12 pt, 28 pt line): pinned item labels in rows, and the share strip text.
 - **Callout** (400, 12 pt, 24 pt line): veil copy, empty-state body, menu key equivalents, file metadata; in Settings, toolbar tab labels, form notes (muted), pop-up button text, status text, inline warnings and recorder messages (ink); in the first-run window, the scope sentence, the copy-only line and the menu-bar callout (muted) and the share-mode line (ink).
 - **Secondary** (400, 11 pt, 24 pt line): relative times, preview header, footer key hints, segmented filter, banner, the last line of the Settings honest-limit note; the first-run step label and settings path (muted). 11 pt is the macOS small-control size.
@@ -446,7 +452,7 @@ The floating panel opens at 720 × 600 pt by default and resizes from every edge
 
 - **List column** (8 pt inset): a 32 pt search field focused on open, an 8 pt gap, a 24 pt five-way segmented filter (All / Text / Images / Files / Secrets), an 8 pt gap, then the scrolling rows: Pinned section first, then History. Section headers are 24 pt and appear only when their section has visible rows.
 - **Rows** are 24 pt in Pinned and 28 pt in History, with 8 pt horizontal padding and 8 pt gaps. Each row shows a 16 pt app icon, an optional semibold label, content truncated with an ellipsis, and a relative time at the trailing edge. Every row shows the app icon and relative time; the full app name and size appear only in the preview header.
-- **Preview column**: a 40 pt header line (`app · time · size`, secondary type, 16 pt sides) over content with 24 pt padding.
+- **Preview column**: a 40 pt header line (`app · time · size`, secondary type, 16 pt sides) over content with 16 pt padding, so content starts on the same edge as the header.
 - **Footer**: 32 pt, 16 pt sides and 16 pt gaps, key hints with the key in ink semibold and the action in muted.
 - **Share strip**: 28 pt amber, 16 pt sides, full width across the top of the panel, stating what is hidden with counts on the left and the toggle shortcut on the right.
 - **Permission banner**: 32 pt, `base` fill, 12 pt sides, sits under the panel top when Accessibility is not granted.

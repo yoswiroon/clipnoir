@@ -45,8 +45,8 @@ html[data-lang=en] body [lang=th]{display:none}
 .row-label{flex:0 0 auto;max-width:55%;min-width:0;font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:28px}
 .preview{min-width:0;display:flex;flex-direction:column;position:relative}
 .preview-header{min-height:40px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted);flex-shrink:0;display:flex;align-items:center;gap:4px;white-space:nowrap}
-.preview-content{padding:24px;position:relative;flex:1;min-height:0;overflow:auto}
-.preview-content p{margin:0 0 16px;line-height:28px}
+.preview-content{padding:16px;position:relative;flex:1;min-height:0;overflow:auto}
+.preview-content p{margin:0 0 16px;font-size:12px;line-height:16px}
 .preview-content h2{font-size:17px;line-height:28px;margin:0 0 8px;font-weight:600}
 .mono{font-family:"SF Mono",Menlo,monospace;font-size:12px;overflow-wrap:anywhere}
 .footer{height:32px;flex-shrink:0;display:flex;align-items:center;gap:16px;padding:0 16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
@@ -107,7 +107,7 @@ html[data-motion=reduce] .defrost-overlay{animation:dissolve .18s ease-out forwa
 .frost-pane::after{background:color-mix(in srgb,var(--paper) 78%,var(--veil))}
 .masked-preview{padding:0;overflow:clip}
 .masked-preview>[data-reveal-slot],.masked-preview>div{height:100%}
-.masked-preview>[data-reveal-slot].revealing{display:grid;width:100%;padding:24px}
+.masked-preview>[data-reveal-slot].revealing{display:grid;width:100%;padding:16px}
 .masked-preview .defrost-overlay{position:absolute;inset:0}
 .key-hint{margin-left:8px;font-size:11px;color:var(--muted)}
 .visibility-status{margin-left:auto;color:var(--ink);font-size:11px}
@@ -124,7 +124,7 @@ html[data-transparency=reduce] .frost,html[data-transparency=reduce] .frost-pane
 .work-details table{width:100%;border-collapse:collapse;margin-top:16px;text-align:left}
 .work-details th,.work-details td{border-bottom:1px solid var(--line);padding:4px 8px;font-weight:400}
 .work-details th{background:#b7c4d7;color:var(--n10)}
-.preview-content.revealing{display:block;padding:24px}
+.preview-content.revealing{display:block;padding:16px}
 .preview-content.revealing>.defrost-overlay{position:absolute;inset:0}
 .row.selected .frost{background:transparent}
 .row.selected mark{background:rgb(0 0 0 / .2);color:var(--selection-ink)}

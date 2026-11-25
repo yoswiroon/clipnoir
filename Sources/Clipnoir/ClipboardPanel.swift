@@ -376,8 +376,16 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         table.tableColumns.first?.width = scroll.contentSize.width
         header.frame = NSRect(x: 320, y: top - 32, width: previewHeaderWidth, height: 24)
         visibilityLabel.frame = NSRect(x: width - 104, y: top - 32, width: 88, height: 24)
-        previewRegion.frame = NSRect(x: 305, y: 33, width: max(0, width - 305), height: top - 74)
-        preview.frame = NSRect(x: 24, y: 23, width: max(0, width - 353), height: top - 120)
+        let region = NSRect(x: 305, y: 33, width: max(0, width - 305), height: top - 74)
+        previewRegion.frame = region
+        // Measure padding from the divider coordinates, including their 1 pt thickness.
+        let previewPadding: CGFloat = 16
+        let previewLeft = columnLine.frame.minX + previewPadding
+        let previewRight = width - previewPadding
+        let previewBottom = footerLine.frame.minY + previewPadding
+        let previewTop = headerLine.frame.minY - previewPadding
+        preview.frame = NSRect(x: previewLeft - region.minX, y: previewBottom - region.minY,
+                               width: max(0, previewRight - previewLeft), height: previewTop - previewBottom)
         let emptyHeight = max(24, empty.frame.height)
         empty.frame = NSRect(x: 36, y: scroll.frame.midY - emptyHeight / 2, width: 232, height: emptyHeight)
     }
@@ -1258,9 +1266,11 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             view.setAccessibilityElement(false)
             view.isEditable = false; view.isSelectable = !entry.isSecret && !shareMode; view.drawsBackground = false; view.textContainerInset = .zero
             view.textContainer?.lineFragmentPadding = 0
-            view.font = entry.isSecret ? .monospacedSystemFont(ofSize: 12, weight: .regular) : .systemFont(ofSize: 13)
+            view.font = entry.isSecret ? .monospacedSystemFont(ofSize: 12, weight: .regular) : .systemFont(ofSize: 12)
             view.textColor = .labelColor
-            let paragraph = NSMutableParagraphStyle(); paragraph.minimumLineHeight = 28; paragraph.maximumLineHeight = 28
+            let paragraph = NSMutableParagraphStyle()
+            paragraph.minimumLineHeight = 16
+            paragraph.maximumLineHeight = 16
             view.defaultParagraphStyle = paragraph; view.string = String(text.prefix(100_000))
             let scroller = NSScrollView(frame: body); scroller.drawsBackground = false; scroller.hasVerticalScroller = true; scroller.autohidesScrollers = true
             scroller.autoresizingMask = [.width, .height]
