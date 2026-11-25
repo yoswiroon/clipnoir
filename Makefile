@@ -10,7 +10,7 @@ SWIFT_FLAGS = --disable-sandbox --cache-path .build/cache --config-path .build/c
 SWIFT_RESOURCES = Clipnoir_Clipnoir.bundle
 BUNDLE_ENV = BUNDLE_ID='$(BUNDLE_ID)' SIGN_IDENTITY='$(SIGN_IDENTITY)' $(if $(filter-out undefined,$(origin BUILD_NUMBER)),BUILD_NUMBER='$(BUILD_NUMBER)')
 
-.PHONY: build test app release install run bench dev clean cert-status
+.PHONY: build test app release install uninstall run bench dev clean cert-status
 build:
 	swift build $(SWIFT_FLAGS)
 
@@ -41,6 +41,9 @@ release:
 	scripts/release.sh
 install: app
 	scripts/install.sh "$$INSTALL_DIR"
+uninstall: export BUNDLE_ID := $(BUNDLE_ID)
+uninstall:
+	scripts/uninstall.sh
 run: app
 	open build/Clipnoir.app
 dev:

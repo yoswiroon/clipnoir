@@ -30,6 +30,7 @@ You need macOS 26 and the Xcode Command Line Tools (`xcode-select --install`). X
 | `make app` | Release build at `build/Clipnoir.app` |
 | `make run` | Builds and opens `build/Clipnoir.app` |
 | `make install` | Builds and copies Clipnoir to `/Applications` |
+| `make uninstall` | Removes Clipnoir and all its data, after asking |
 
 - **Your history:** a build uses the same history and key as an installed Clipnoir. Quit the installed copy before you run a build.
 - **Signing:** without a signing identity, builds are ad-hoc signed, and macOS forgets the Accessibility permission after every rebuild. Run `scripts/signing-cert.sh create` once to make your own identity, and the build scripts use it.

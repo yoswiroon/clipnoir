@@ -340,7 +340,18 @@ Opening Settings, from the menu or with ⌘, in the panel, always brings the win
   - **Announcements.** The search field keeps keyboard focus, so moving the selection announces the new row. The filter change (Tab) and footer notices are announced too.
   - **Menu bar item.** It reads "Clipnoir" with its state (share mode on, capture paused).
   - **Windows.** In Settings, **⌘1 / ⌘2 / ⌘3** switch to General, Privacy, and History & Data. ⌘W closes Settings and the first-run window. Every control is reachable with Tab when the system's keyboard navigation is on, and the shortcut recorders work from the keyboard.
-- **Install/uninstall:** `make install` copies to `/Applications`; `make uninstall` removes app, data folder, Keychain items and login item.
+- **Install/uninstall:** `make install` copies to `/Applications`. `make uninstall` runs `scripts/uninstall.sh`, which removes everything Clipnoir leaves on the Mac (M5-4, decided 2026-11-25):
+  - **Clipnoir must be quit first.** If it is running, the script tells the user to quit it from its menu and stops. It never kills or quits the app itself.
+  - **It asks once.** It lists what it will remove and asks to continue, with No as the default. `--yes` skips the question, and `--dry-run` only prints the list.
+  - **What it removes, in this order:**
+    1. the login item, through the installed app's `--login-item unregister` (skipped with a note when the app is missing);
+    2. the Keychain items: service `io.github.yoswiroon.clipnoir.datakey`, accounts `v1` and `v1-fallback`;
+    3. the data folder `~/Library/Application Support/Clipnoir/`;
+    4. the preferences (`defaults delete <bundle id>`);
+    5. the Accessibility entry (`tccutil reset Accessibility <bundle id>`);
+    6. the app bundle in the install folder.
+  - **Safety:** the bundle is deleted only if its bundle id matches. Anything already gone counts as done. It never uses `sudo`.
+  - **Users of the DMG** don't have the script. The README lists the same steps by hand.
 
 ---
 

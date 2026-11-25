@@ -182,11 +182,18 @@ make test      # runs the tests
 
 ## Uninstall
 
+**With a copy of this repository:** quit Clipnoir from its menu, then run `make uninstall`.
+- It removes the app, your history including pins, its key in the Keychain, its settings, the login item and the Accessibility entry.
+- It lists what it will remove and asks before deleting anything.
+- To see the list without deleting anything, run `scripts/uninstall.sh --dry-run`.
+
+**By hand:**
 1. Quit Clipnoir from its menu.
 2. Move **Clipnoir** from Applications to the Trash.
 3. Delete `~/Library/Application Support/Clipnoir/`.
 4. In **Keychain Access**, search for `clipnoir` and delete what it finds.
-5. Remove Clipnoir from **System Settings › Privacy & Security › Accessibility**, and from **General › Login Items & Extensions** if it's still listed.
+5. Delete its settings. In Terminal, run `defaults delete io.github.yoswiroon.clipnoir`.
+6. Remove Clipnoir from **System Settings › Privacy & Security › Accessibility**, and from **General › Login Items & Extensions** if it's still listed.
 
 ## Contributing and security
 
