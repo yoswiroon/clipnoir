@@ -8,17 +8,22 @@ public actor HistoryStore {
     private let directory: URL
     private let cipher: ItemCipher
     private let indexColumns: String
+    private let hasThumbnail: Bool
+    private static let thumbnailField = "thumbnail"
+    private static let thumbnailImages = "kind = 'image' AND is_secret = 0"
+    private static let missingThumbnails = "\(thumbnailImages) AND thumbnail_sealed IS NULL"
     private var limits: StoreLimits
     public static let maximumItemBytes = 100_000_000
     public nonisolated let createdEmptyStore: Bool
     private init(db: sending SQLiteDatabase, directory: URL, cipher: ItemCipher, limits: StoreLimits,
-                 hasFileCount: Bool = true, createdEmptyStore: Bool = false) {
+                 hasFileCount: Bool = true, hasThumbnail: Bool = true, createdEmptyStore: Bool = false) {
         self.db = db; self.directory = directory; self.cipher = cipher; self.limits = limits
         self.createdEmptyStore = createdEmptyStore
+        self.hasThumbnail = hasThumbnail
         indexColumns = Self.columns + (hasFileCount ? ", file_count" : ", NULL")
     }
-    private static func hasFileCount(_ db: SQLiteDatabase) throws -> Bool {
-        try db.query("PRAGMA table_info(items)", operation: "schema") { SQLiteDatabase.text($0, 1) }.contains("file_count")
+    private static func itemTableColumns(_ db: SQLiteDatabase) throws -> [String] {
+        try db.query("PRAGMA table_info(items)", operation: "schema") { SQLiteDatabase.text($0, 1) }.compactMap { $0 }
     }
     public static func defaultDirectory() -> URL {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Clipnoir", isDirectory: true)
@@ -76,12 +81,15 @@ public actor HistoryStore {
         try db.execute("PRAGMA secure_delete = ON", operation: "configure")
         try db.transaction {
             for sql in schema { try db.execute(sql, operation: "schema") }
-            if try !hasFileCount(db) {
+            let columns = try itemTableColumns(db)
+            if !columns.contains("file_count") {
                 try db.execute("ALTER TABLE items ADD COLUMN file_count INTEGER", operation: "schema")
             }
-            let columns = try db.query("PRAGMA table_info(items)", operation: "schema") { SQLiteDatabase.text($0, 1) }
             if !columns.contains("secret_since") {
                 try db.execute("ALTER TABLE items ADD COLUMN secret_since REAL", operation: "schema")
+            }
+            if !columns.contains("thumbnail_sealed") {
+                try db.execute("ALTER TABLE items ADD COLUMN thumbnail_sealed BLOB", operation: "schema")
             }
             try db.execute("PRAGMA user_version = 1", operation: "schema")
             try db.execute("INSERT OR IGNORE INTO meta(name, value) VALUES ('schema_version', ?)", [.blob(Data("1".utf8))], operation: "schema")
@@ -134,8 +142,9 @@ public actor HistoryStore {
         let cipher = try ItemCipher(key: existing)
         let check = try db.query("SELECT value FROM meta WHERE name = 'key_check'", operation: "keyCheck") { SQLiteDatabase.blob($0, 0) }.first
         guard let check, cipher.matchesKeyCheck(check) else { throw HistoryStoreError.keyMismatch }
-        let hasFileCount = try hasFileCount(db)
-        return HistoryStore(db: db, directory: directory, cipher: cipher, limits: StoreLimits(), hasFileCount: hasFileCount)
+        let columns = try itemTableColumns(db)
+        return HistoryStore(db: db, directory: directory, cipher: cipher, limits: StoreLimits(),
+                            hasFileCount: columns.contains("file_count"), hasThumbnail: columns.contains("thumbnail_sealed"))
     }
     public func close() throws { try db.close() }
     /// Call only after closing all stores for this directory and obtaining user confirmation.
@@ -357,7 +366,7 @@ public actor HistoryStore {
         let sealed = try sealPreviewFields(("", ""), id: id)
         try db.execute("""
             UPDATE items SET is_secret = 1, secret_source = ?, expires_at = ?, secret_since = ?,
-                preview_sealed = ?, search_text_sealed = ?, file_count = coalesce(?, file_count) WHERE id = ?
+                preview_sealed = ?, search_text_sealed = ?, file_count = coalesce(?, file_count), thumbnail_sealed = NULL WHERE id = ?
             """, [.optional(source?.rawValue), .date(expiresAt), .date(since)] + sealed +
             [.optional(fileCount), .text(id.uuidString.lowercased())], operation: "setSecret")
     }
@@ -444,6 +453,62 @@ public actor HistoryStore {
         // An interrupted unlink leaves only ciphertext. Opening the store retries orphan cleanup.
         for url in urls { try? removeBlobs([url]) }
     }
+    public func thumbnail(of id: ItemID) throws -> Data? {
+        try Task.checkCancellation()
+        guard hasThumbnail else { return nil }
+        return try db.query("""
+            SELECT thumbnail_sealed FROM items WHERE id = ? AND \(Self.thumbnailImages) AND thumbnail_sealed IS NOT NULL
+            """, [.text(id.uuidString.lowercased())], operation: "readThumbnail") { row in
+                try cipher.open(SQLiteDatabase.blob(row, 0), itemID: id, field: Self.thumbnailField)
+            }.first
+    }
+    public func recentThumbnailIDs(limit: Int) throws -> [ItemID] {
+        guard hasThumbnail, limit > 0 else { return [] }
+        return try db.query("""
+            SELECT id FROM items WHERE \(Self.thumbnailImages) AND thumbnail_sealed IS NOT NULL
+            ORDER BY last_used_at DESC, created_at DESC, id LIMIT ?
+            """, [.integer(limit)], operation: "recentThumbnails") {
+                guard let raw = SQLiteDatabase.text($0, 0), let id = ItemID(uuidString: raw) else { throw HistoryStoreError.corruptRow }
+                return id
+            }
+    }
+    public struct ThumbnailCandidate: Sendable {
+        public let id: ItemID
+        fileprivate let createdAt: Double
+    }
+    public func imagesMissingThumbnails(limit: Int, after: ThumbnailCandidate? = nil) throws -> [ThumbnailCandidate] {
+        try Task.checkCancellation()
+        guard hasThumbnail, limit > 0 else { return [] }
+        // Creation time is stable while successful rows leave the result set.
+        let cursor = after == nil ? "" : "AND (created_at, id) < (?, ?)"
+        let values: [SQLiteDatabase.Value] = after.map { [.real($0.createdAt), .text($0.id.uuidString.lowercased())] } ?? []
+        return try db.query("""
+            SELECT id, created_at FROM items WHERE \(Self.missingThumbnails) \(cursor)
+            ORDER BY created_at DESC, id DESC LIMIT ?
+            """, values + [.integer(limit)], operation: "missingThumbnails") {
+                guard let raw = SQLiteDatabase.text($0, 0), let id = ItemID(uuidString: raw) else { throw HistoryStoreError.corruptRow }
+                return ThumbnailCandidate(id: id, createdAt: sqlite3_column_double($0, 1))
+            }
+    }
+    public func imageDataForThumbnail(of id: ItemID) throws -> Data? {
+        try Task.checkCancellation()
+        guard hasThumbnail else { return nil }
+        return try db.transaction {
+            let eligible = try db.query("SELECT 1 FROM items WHERE id = ? AND \(Self.missingThumbnails)",
+                [.text(id.uuidString.lowercased())], operation: "thumbnailSource") { _ in true }
+            guard !eligible.isEmpty else { return nil }
+            return try loadContent(id).first { $0.type == "public.png" }?.data
+        }
+    }
+    @discardableResult
+    public func saveThumbnail(_ png: Data, for id: ItemID) throws -> Bool {
+        try Task.checkCancellation()
+        guard hasThumbnail else { return false }
+        let sealed = try cipher.seal(png, itemID: id, field: Self.thumbnailField)
+        return try !db.query("""
+            UPDATE items SET thumbnail_sealed = ? WHERE id = ? AND \(Self.missingThumbnails) RETURNING 1
+            """, [.blob(sealed), .text(id.uuidString.lowercased())], operation: "saveThumbnail") { _ in true }.isEmpty
+    }
     public func content(of id: ItemID, allowSecret: Bool = true) throws -> [Representation] {
         try Task.checkCancellation()
         // The write reservation prevents other connections deleting blobs during this read.
@@ -480,6 +545,7 @@ public actor HistoryStore {
             byteSize += rep.data.count
         }
         let fileCount = item.kind == .file ? (item.fileCount ?? (try? files(in: item.representations).count)) : nil
+        let thumbnail = item.kind == .image && !item.isSecret ? item.thumbnail : nil
         let dedupe = cipher.dedupeKey(primary: primary)
         var written: [URL] = []
         var removed: [URL] = []
@@ -499,19 +565,24 @@ public actor HistoryStore {
                         // Keep the original classification if the item was already secret.
                         try writeSecretFields(existing, source: wasSecret ? priorSource : item.secretSource,
                                               expiresAt: expiry, since: pinned ? nil : now, fileCount: fileCount)
+                    } else if let thumbnail {
+                        try saveThumbnail(thumbnail, for: existing)
                     }
                     return AddResult(entry: try entry(existing), prunedIDs: [])
                 }
                 let id = ItemID()
                 let fields = item.isSecret ? ("", "") : (item.preview, item.searchText)
                 let sealed = try sealPreviewFields(fields, id: id)
+                let sealedThumbnail: SQLiteDatabase.Value = try thumbnail.map {
+                    .blob(try cipher.seal($0, itemID: id, field: Self.thumbnailField))
+                } ?? .null
                 let values: [SQLiteDatabase.Value] = [.text(id.uuidString.lowercased()), .text(item.kind.rawValue), .date(item.createdAt), .date(now),
                     .optional(item.sourceApp.bundleID), .optional(item.sourceApp.name), .integer(0), .null, .integer(item.isSecret ? 1 : 0),
                     .optional(item.isSecret ? item.secretSource?.rawValue : nil), .date(item.isSecret ? item.expiresAt : nil),
                     .integer(byteSize), .integer(item.charCount), .null] + sealed + [.optional(fileCount), .blob(dedupe)]
                 let since = item.expiresAt.map { $0.addingTimeInterval(-Double(secretExpirySeconds)) } ?? item.createdAt
-                try db.execute("INSERT INTO items (\(indexColumns), dedupe_key, secret_since) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                               values + [.date(item.isSecret ? since : nil)], operation: "insertItem")
+                try db.execute("INSERT INTO items (\(indexColumns), dedupe_key, secret_since, thumbnail_sealed) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                               values + [.date(item.isSecret ? since : nil), sealedThumbnail], operation: "insertItem")
                 for (ordinal, rep) in item.representations.enumerated() {
                     let isBlob = item.kind == .image || rep.data.count > 65_536
                     let sealed = try cipher.seal(rep.data, itemID: id, field: "rep:\(ordinal)")
@@ -576,7 +647,7 @@ public actor HistoryStore {
           is_secret INTEGER NOT NULL DEFAULT 0 CHECK(is_secret IN (0,1)), secret_source TEXT, expires_at REAL,
           byte_size INTEGER NOT NULL CHECK(byte_size >= 0), char_count INTEGER NOT NULL CHECK(char_count >= 0),
           label_sealed BLOB, preview_sealed BLOB NOT NULL, search_text_sealed BLOB NOT NULL, dedupe_key BLOB NOT NULL,
-          file_count INTEGER
+          file_count INTEGER, thumbnail_sealed BLOB
         )
         """,
         "CREATE UNIQUE INDEX IF NOT EXISTS items_dedupe ON items(dedupe_key)",

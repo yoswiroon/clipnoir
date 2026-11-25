@@ -94,11 +94,12 @@ public enum CapturePolicy {
         case .notSecret: secretSource = nil
         }
         let fields = secretSource == nil ? previewFields(kind: kind, plainText: plain, primary: reps[0].data, files: files) : ("", "")
+        let thumbnail = kind == .image && secretSource == nil ? ImageThumbnail.make(from: reps[0].data) : nil
         return (.record(NewItem(kind: kind, sourceApp: snapshot.sourceApp, representations: reps,
             preview: fields.0, searchText: fields.1, charCount: chars, createdAt: snapshot.createdAt,
             isSecret: secretSource != nil, secretSource: secretSource,
             expiresAt: secretSource.flatMap { _ in SecretSettings.expiry(from: snapshot.createdAt, seconds: settings.secretExpirySeconds) },
-            fileCount: kind == .file ? files.count : nil)), next)
+            fileCount: kind == .file ? files.count : nil, thumbnail: thumbnail)), next)
     }
     static func previewFields(kind: ClipKind, plainText: String?, primary: Data, files: [URL]) -> (String, String) {
         switch kind {
@@ -124,10 +125,7 @@ public enum CapturePolicy {
     private static func pngData(_ data: Data) -> Data? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
-        let output = NSMutableData()
-        guard let destination = CGImageDestinationCreateWithData(output, "public.png" as CFString, 1, nil) else { return nil }
-        CGImageDestinationAddImage(destination, image, nil)
-        guard CGImageDestinationFinalize(destination) else { return nil }
-        return output as Data
+        // Keep the converted representation byte-compatible with existing dedupe keys.
+        return ImageThumbnail.encodePNG(image)
     }
 }

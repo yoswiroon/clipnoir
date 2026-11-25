@@ -30,6 +30,7 @@ final class HistoryModel {
     private(set) var state: State = .loading
     private(set) var createdEmptyStore = false
     private(set) var index = HistoryIndex()
+    let thumbnails = HistoryThumbnails()
     private var store: HistoryStore?
     private let defaults: UserDefaults
     private var appliedExpirySeconds: Int
@@ -107,6 +108,7 @@ final class HistoryModel {
             keyRetryTask = nil
             scheduleExpirySweep()
             logger.info("history entries=\(loaded.entries.count, privacy: .public) undecryptable=\(loaded.undecryptableCount, privacy: .public)")
+            if !closing { thumbnails.setStore(opened) }
             onChange?()
         } catch { fail(error) }
     }
@@ -140,6 +142,7 @@ final class HistoryModel {
         guard !closing, !busy, state == .ready || failure?.offersReset == true, let directory, let keys else { return }
         busy = true
         captureGeneration &+= 1
+        thumbnails.setStore(nil)
         expiryTask?.cancel()
         expiryTask = nil
         scheduledSweep = nil
@@ -168,6 +171,12 @@ final class HistoryModel {
             }
             let result = try await store.add(item, now: item.createdAt, secretExpirySeconds: seconds)
             index.apply(result)
+            for id in result.prunedIDs { thumbnails.invalidate(id) }
+            if result.entry.isSecret {
+                thumbnails.invalidate(result.entry.id)
+            } else if item.thumbnail != nil {
+                thumbnails.thumbnailStored(result.entry.id, in: store)
+            }
             scheduleExpirySweep()
             onChange?()
         } catch {
@@ -226,7 +235,14 @@ final class HistoryModel {
     }
     private func updateSecret(_ id: ItemID, _ secret: Bool, in store: HistoryStore) async throws {
         let seconds = SecretSettings(defaults: defaults).secretExpirySeconds
-        index.update(try await store.setSecret(id, secret, secretExpirySeconds: seconds))
+        let wasSecret = index.entry(for: id)?.isSecret == true
+        let updated = try await store.setSecret(id, secret, secretExpirySeconds: seconds)
+        index.update(updated)
+        if updated.isSecret {
+            thumbnails.invalidate(id)
+        } else if wasSecret, updated.kind == .image {
+            thumbnails.scheduleBackfill()
+        }
     }
     func movePin(_ id: ItemID, to index: Int) async throws {
         try await edit { store in self.index.update(try await store.movePin(id, to: index)) }
@@ -238,14 +254,20 @@ final class HistoryModel {
         try await edit { store in
             try await store.delete(id)
             self.index.remove([id])
+            self.thumbnails.invalidate(id)
         }
     }
     func clearUnpinned() async throws {
-        try await edit { store in self.index.remove(try await store.clearUnpinned()) }
+        try await edit { store in
+            self.index.remove(try await store.clearUnpinned())
+            self.thumbnails.clearCache()
+        }
     }
     func setItemLimit(_ count: Int) async throws {
         try await edit { store in
-            self.index.remove(try await store.setLimits(StoreLimits(maxUnpinnedItems: count)))
+            let pruned = try await store.setLimits(StoreLimits(maxUnpinnedItems: count))
+            self.index.remove(pruned)
+            for id in pruned { self.thumbnails.invalidate(id) }
         }
     }
     func storageStats() async -> HistoryStorageStats? {
@@ -334,6 +356,7 @@ final class HistoryModel {
 
     func finishForTermination() async {
         closing = true
+        thumbnails.setStore(nil)
         expiryTask?.cancel()
         keyRetryTask?.cancel()
         await beginWrite()
@@ -348,6 +371,7 @@ final class HistoryModel {
     private func fail(_ error: any Error) {
         let failure = error as? HistoryStoreError ?? .io(operation: "history", code: 0)
         state = .failed(failure)
+        thumbnails.setStore(nil)
         scheduleKeyRetry()
         expiryTask?.cancel()
         expiryTask = nil

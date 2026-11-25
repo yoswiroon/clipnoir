@@ -7,6 +7,11 @@ final class HistoryRow: NSTableCellView {
     let timeLabel = CenteredLabel(labelWithString: "")
     let appIconView = NSImageView()
     private let content = NSView()
+    private var contentLeading: NSLayoutConstraint!
+    private var thumbnailSlot: HistoryThumbnailView?
+    private var thumbnailWidth: NSLayoutConstraint?
+    private var thumbnailHeight: NSLayoutConstraint?
+    private var hasThumbnailSlot = false
     private var rowLabel: CenteredLabel?
     private var labelLayoutGuide: NSLayoutGuide?
     private var withoutLabel: NSLayoutConstraint!
@@ -38,6 +43,7 @@ final class HistoryRow: NSTableCellView {
         content.clipsToBounds = true
         contentLabel.translatesAutoresizingMaskIntoConstraints = false
         content.addSubview(contentLabel)
+        contentLeading = contentLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor)
         withoutLabel = content.leadingAnchor.constraint(equalTo: appIconView.trailingAnchor, constant: 8)
         timeLabel.font = .systemFont(ofSize: 11)
         timeLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -51,7 +57,7 @@ final class HistoryRow: NSTableCellView {
             content.trailingAnchor.constraint(equalTo: timeLabel.leadingAnchor, constant: -8),
             content.centerYAnchor.constraint(equalTo: centerYAnchor),
             content.heightAnchor.constraint(equalToConstant: 24),
-            contentLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            contentLeading,
             contentLabel.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             contentLabel.topAnchor.constraint(equalTo: content.topAnchor),
             contentLabel.bottomAnchor.constraint(equalTo: content.bottomAnchor),
@@ -69,10 +75,11 @@ final class HistoryRow: NSTableCellView {
         return NSAccessibility.unignoredChildren(from: [accessibilityEditor])
     }
 
-    func showContent(id: ItemID, value: String, query: String, mask: String?) {
+    func showContent(id: ItemID, value: String, query: String, mask: String?, imagePinned: Bool? = nil, thumbnail: CGImage? = nil) {
         removeRevealHairline()
         representedID = id
         maskLabel = mask
+        configureThumbnailSlot(pinned: mask == nil ? imagePinned : nil, image: thumbnail)
         contentLabel.monospaced = false
         if let mask {
             contentLabel.value = ""
@@ -92,6 +99,42 @@ final class HistoryRow: NSTableCellView {
             contentLabel.value = value
             contentLabel.query = query
         }
+    }
+    private func configureThumbnailSlot(pinned: Bool?, image: CGImage?) {
+        hasThumbnailSlot = pinned != nil
+        guard let pinned else {
+            contentLeading.constant = 0
+            thumbnailSlot?.image = nil
+            thumbnailSlot?.isHidden = true
+            return
+        }
+        let slot = thumbnailSlot ?? installThumbnailSlot()
+        let width: CGFloat = pinned ? 30 : 36
+        thumbnailWidth?.constant = width
+        thumbnailHeight?.constant = pinned ? 18 : 22
+        contentLeading.constant = width + 8
+        slot.image = image
+        slot.isHidden = editingLabel
+    }
+    private func installThumbnailSlot() -> HistoryThumbnailView {
+        let slot = HistoryThumbnailView()
+        slot.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(slot)
+        let width = slot.widthAnchor.constraint(equalToConstant: 36)
+        let height = slot.heightAnchor.constraint(equalToConstant: 22)
+        NSLayoutConstraint.activate([
+            slot.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            slot.centerYAnchor.constraint(equalTo: content.centerYAnchor),
+            width, height
+        ])
+        thumbnailSlot = slot
+        thumbnailWidth = width
+        thumbnailHeight = height
+        return slot
+    }
+    func updateThumbnail(_ image: CGImage?, for id: ItemID) {
+        guard representedID == id, hasThumbnailSlot else { return }
+        thumbnailSlot?.image = image
     }
     private func installFrost(_ mask: String) -> FrostView {
         let surface = FrostView(style: .inline, maskLabel: mask, selected: selectionInk)
@@ -144,6 +187,7 @@ final class HistoryRow: NSTableCellView {
         super.prepareForReuse()
         spokenLabel = nil
         refrost()
+        configureThumbnailSlot(pinned: nil, image: nil)
         representedID = nil
     }
     func setLabel(_ label: String?) {
@@ -193,6 +237,7 @@ final class HistoryRow: NSTableCellView {
         accessibilityEditor = editor
         rowLabel?.isHidden = true
         contentLabel.isHidden = true
+        thumbnailSlot?.isHidden = true
         frost?.isHidden = true
         editor.translatesAutoresizingMaskIntoConstraints = false
         addSubview(editor)
@@ -210,6 +255,7 @@ final class HistoryRow: NSTableCellView {
         editor.removeFromSuperview()
         rowLabel?.isHidden = false
         contentLabel.isHidden = maskLabel != nil
+        thumbnailSlot?.isHidden = !hasThumbnailSlot
         frost?.isHidden = maskLabel == nil
     }
     override var draggingImageComponents: [NSDraggingImageComponent] {
@@ -236,6 +282,46 @@ final class HistoryRow: NSTableCellView {
     }
     override var backgroundStyle: NSView.BackgroundStyle {
         didSet { applySelection(backgroundStyle == .emphasized) }
+    }
+}
+
+@MainActor
+private final class HistoryThumbnailView: NSView {
+    var image: CGImage? {
+        didSet { if oldValue !== image { needsDisplay = true } }
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    override func isAccessibilityElement() -> Bool { false }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let radius: CGFloat = 3
+        guard let image else {
+            ClipnoirPalette.line.nsColor.setFill()
+            NSBezierPath(roundedRect: bounds, xRadius: radius, yRadius: radius).fill()
+            return
+        }
+        let scale = min(bounds.width / CGFloat(image.width), bounds.height / CGFloat(image.height))
+        let width = CGFloat(image.width) * scale
+        let height = CGFloat(image.height) * scale
+        let rect = NSRect(x: bounds.midX - width / 2, y: bounds.midY - height / 2, width: width, height: height)
+        let pictureRadius = min(radius, min(width, height) / 2)
+        let outline = NSBezierPath(roundedRect: rect, xRadius: pictureRadius, yRadius: pictureRadius)
+        NSGraphicsContext.saveGraphicsState()
+        outline.addClip()
+        NSGraphicsContext.current?.cgContext.draw(image, in: rect)
+
+        let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        (dark ? NSColor.white : NSColor.black).withAlphaComponent(0.12).setStroke()
+        // Clipping the stroke to the picture leaves a 1 pt inside edge.
+        outline.lineWidth = 2
+        outline.stroke()
+        NSGraphicsContext.restoreGraphicsState()
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
     }
 }
 

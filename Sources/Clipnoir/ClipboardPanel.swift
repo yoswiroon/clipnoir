@@ -112,6 +112,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     private var openShortcut: ShortcutBinding?
     private var shareShortcut: ShortcutBinding?
     private var shareMode: Bool
+    private var thumbnailRefreshQueued = false
     private var trusted: Bool { !forceUntrusted && PasteEngine.trusted }
     private let search = NSSearchField()
     private let table = NSTableView()
@@ -263,6 +264,9 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         table.setDraggingSourceOperationMask([], forLocal: false)
         table.setAccessibilityLabel(L10n.text("Clipboard history", comment: "History table accessibility label"))
         scroll.documentView = table; scroll.hasVerticalScroller = true; scroll.autohidesScrollers = true; scroll.drawsBackground = false
+        scroll.contentView.postsBoundsChangedNotifications = true
+        NotificationCenter.default.addObserver(self, selector: #selector(queueThumbnailRefresh(_:)),
+            name: NSView.boundsDidChangeNotification, object: scroll.contentView)
         root.addSubview(scroll)
         header.font = .systemFont(ofSize: 11); header.textColor = .secondaryLabelColor
         header.lineBreakMode = .byTruncatingTail
@@ -342,6 +346,11 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         footerLine.boxType = .separator; root.addSubview(footerLine)
         model.onChange = { [weak self] in
             self?.historyChanged()
+        }
+        model.thumbnails.setSharing(shareMode)
+        model.thumbnails.onAvailabilityChange = { [weak self] id in
+            guard let self, isVisible, !opening else { return }
+            refreshVisibleThumbnails(for: id)
         }
         layoutPanel(); reload(preserve: false)
     }
@@ -426,6 +435,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
     func setShareMode(_ enabled: Bool) {
         guard shareMode != enabled else { return }
         shareMode = enabled
+        model.thumbnails.setSharing(enabled)
         clearHistoryCaches()
         layoutPanel(force: true)
         if labelEdit != nil { endLabelEdit(focusSearch: true) }
@@ -525,6 +535,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         layoutPanel()
         let layoutEnd = CACurrentMediaTime()
         reload(preserve: false)
+        if model.thumbnails.hasCachedImages { refreshVisibleThumbnails(requestMissing: false) }
         let resultsEnd = CACurrentMediaTime()
         makeKeyAndOrderFront(nil)
         let ordered = CACurrentMediaTime()
@@ -550,6 +561,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         else { updatePreview() }
         let updated = CACurrentMediaTime()
         refreshVisibleTimes()
+        refreshVisibleThumbnails()
         let finished = CACurrentMediaTime()
         logger.info("panel_deferred_ms=\((finished - start) * 1000, privacy: .public) panel_clipboard_ms=\((checked - start) * 1000, privacy: .public) panel_preview_update_ms=\((updated - checked) * 1000, privacy: .public) panel_visible_times_ms=\((finished - updated) * 1000, privacy: .public)")
         if NSWorkspace.shared.isVoiceOverEnabled, firstResponder === search.currentEditor() {
@@ -564,6 +576,30 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             guard let entry = rows[row], let cell = table.view(atColumn: 0, row: row, makeIfNecessary: false) as? HistoryRow else { continue }
             let value = relative(entry.lastUsedAt)
             if cell.timeLabel.stringValue != value { cell.timeLabel.stringValue = value }
+        }
+    }
+    @objc private func queueThumbnailRefresh(_ notification: Notification? = nil) {
+        guard !shareMode, isVisible, !opening, !thumbnailRefreshQueued else { return }
+        thumbnailRefreshQueued = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            thumbnailRefreshQueued = false
+            if isVisible, !opening { refreshVisibleThumbnails() }
+        }
+    }
+    private func refreshVisibleThumbnails(for id: ItemID? = nil, requestMissing: Bool = true) {
+        guard !shareMode, !scroll.isHidden else { return }
+        let visible = table.rows(in: table.visibleRect)
+        guard visible.location != NSNotFound, visible.length > 0 else { return }
+        for row in visible.location..<min(rows.count, NSMaxRange(visible)) {
+            guard let entry = rows[row], entry.kind == .image, !entry.isSecret, id == nil || id == entry.id,
+                  let cell = table.view(atColumn: 0, row: row, makeIfNecessary: false) as? HistoryRow,
+                  cell.representedID == entry.id else { continue }
+            let image = model.thumbnails.cached(entry.id)
+            cell.updateThumbnail(image, for: entry.id)
+            if image == nil, requestMissing, model.index.entry(for: entry.id)?.isSecret == false {
+                model.thumbnails.request(entry.id)
+            }
         }
     }
     override func resignKey() {
@@ -754,12 +790,12 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         cell.sourceIcon = appIcon(entry.sourceApp.bundleID)
         cell.setLabel(entry.label)
         cell.timeLabel.stringValue = relative(entry.lastUsedAt)
-        let mask = maskLabel(for: entry)
-        let value: String
-        if mask != nil { value = "" }
-        else if entry.kind == .image { value = L10n.text("Image", comment: "Image row kind") + " " + entry.preview }
-        else { value = entry.preview }
-        cell.showContent(id: entry.id, value: value, query: search.stringValue, mask: mask)
+        let showsThumbnail = entry.kind == .image && !entry.isSecret
+        let mask = showsThumbnail ? nil : maskLabel(for: entry)
+        let image = showsThumbnail && !shareMode && (isVisible || opening) ? model.thumbnails.cached(id) : nil
+        cell.showContent(id: id, value: mask == nil ? entry.preview : "", query: search.stringValue, mask: mask,
+                         imagePinned: showsThumbnail ? entry.isPinned : nil, thumbnail: image)
+        if showsThumbnail, image == nil { queueThumbnailRefresh() }
         cell.applySelection(tableView.isRowSelected(row))
         return cell
     }
@@ -919,6 +955,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
             clearRenderedPreview()
         }
         if opening || labelEdit != nil || draggingPin {
+            refreshVisibleThumbnails(requestMissing: false)
             // A newly classified secret has to be masked even during a deferred table reload.
             var masked = false
             for row in rows.indices {

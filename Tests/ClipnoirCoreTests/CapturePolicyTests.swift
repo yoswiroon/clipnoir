@@ -108,15 +108,17 @@ private func skipped(_ snapshot: PasteboardSnapshot, _ reason: CaptureSkipReason
     expectSafe(skipped(s, .tooLarge))
 }
 
-func encodedImage(_ type: String) throws -> Data {
-    let pixels = Data(repeating: 127, count: 3 * 2 * 4)
+func encodedImage(_ type: String, width: Int = 3, height: Int = 2, orientation: Int? = nil, alpha: Bool = false) throws -> Data {
+    let pixels = Data(repeating: 127, count: width * height * 4)
     let provider = CGDataProvider(data: pixels as CFData)!
-    let image = CGImage(width: 3, height: 2, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: 12,
-        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue),
+    let alphaInfo: CGImageAlphaInfo = alpha ? .premultipliedLast : .noneSkipLast
+    let image = CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
+        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: alphaInfo.rawValue),
         provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)!
     let data = NSMutableData()
     let destination = CGImageDestinationCreateWithData(data, type as CFString, 1, nil)!
-    CGImageDestinationAddImage(destination, image, nil)
+    let properties = orientation.map { [kCGImagePropertyOrientation: $0] as CFDictionary }
+    CGImageDestinationAddImage(destination, image, properties)
     guard CGImageDestinationFinalize(destination) else { throw HistoryStoreError.invalidItem }
     return data as Data
 }
@@ -136,6 +138,25 @@ func encodedImage(_ type: String) throws -> Data {
         if type == "public.png" { expectSafe(output == data) }
     }
 }
+
+@Test(arguments: ["public.jpeg", "public.tiff"])
+func convertedImageKeepsLegacyPNGBytes(_ type: String) throws {
+    let input = try encodedImage(type, width: 440, height: 120, orientation: 6)
+    let legacy = NSMutableData()
+    guard let source = CGImageSourceCreateWithData(input as CFData, nil),
+          let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
+          let destination = CGImageDestinationCreateWithData(legacy, "public.png" as CFString, 1, nil) else {
+        throw HistoryStoreError.invalidItem
+    }
+    // Reproduce the pre-thumbnail encoder used to generate existing dedupe keys.
+    CGImageDestinationAddImage(destination, image, nil)
+    guard CGImageDestinationFinalize(destination) else { throw HistoryStoreError.invalidItem }
+
+    let snapshot = PasteboardSnapshot(changeCount: 1, representations: [.init(type: type, data: input)])
+    let captured = try recorded(snapshot)
+    expectSafe(captured.representations.first?.data == legacy as Data)
+}
+
 @Test func capturedItemDedupesInStore() async throws {
     let f = try StoreFixture(); defer { f.clean() }
     let store = try f.open()

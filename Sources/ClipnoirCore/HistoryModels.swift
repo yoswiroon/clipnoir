@@ -30,12 +30,15 @@ public struct NewItem: Sendable {
     public var secretSource: SecretSource?
     public var expiresAt: Date?
     public var fileCount: Int?
+    public var thumbnail: Data?
     public init(kind: ClipKind, sourceApp: SourceApp = SourceApp(), representations: [Representation],
                 preview: String, searchText: String, charCount: Int, createdAt: Date,
-                isSecret: Bool = false, secretSource: SecretSource? = nil, expiresAt: Date? = nil, fileCount: Int? = nil) {
+                isSecret: Bool = false, secretSource: SecretSource? = nil, expiresAt: Date? = nil, fileCount: Int? = nil,
+                thumbnail: Data? = nil) {
         self.kind = kind; self.sourceApp = sourceApp; self.representations = representations
         self.preview = isSecret ? "" : preview; self.searchText = isSecret ? "" : searchText
         self.charCount = charCount; self.fileCount = fileCount
+        self.thumbnail = kind == .image && !isSecret ? thumbnail : nil
         self.createdAt = createdAt; self.isSecret = isSecret; self.secretSource = secretSource; self.expiresAt = expiresAt
     }
 }

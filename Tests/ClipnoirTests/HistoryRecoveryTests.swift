@@ -169,3 +169,48 @@ import ClipnoirCore
     #expect(foundImage)
     try await store.close()
 }
+
+@Test @MainActor func fixtureHistoryPrewarmsAndBackfillsThumbnails() async throws {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    try await SyntheticHistory.seed(directory)
+    let store = try HistoryStore.open(directory: directory, keys: SyntheticHistory.keys)
+    let entries = try await store.loadIndex().entries
+    guard let readyID = entries.first(where: { $0.kind == .image && !$0.isSecret })?.id,
+          let missingID = entries.first(where: { $0.kind == .image && $0.isSecret })?.id else {
+        throw HistoryStoreError.itemNotFound
+    }
+    _ = try await store.setSecret(missingID, false)
+    try await store.close()
+
+    let model = HistoryModel()
+    let thumbnails = model.thumbnails
+    thumbnails.onAvailabilityChange = { [weak thumbnails] id in
+        // Simulate the visible row asking for a thumbnail as soon as backfill commits.
+        if id == missingID { thumbnails?.request(id) }
+    }
+    await model.load(directory: directory)
+    let clock = ContinuousClock()
+    func waitForCache(_ id: ItemID) async throws -> Bool {
+        let deadline = clock.now + .seconds(4)
+        while thumbnails.cached(id) == nil, clock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        return thumbnails.cached(id) != nil
+    }
+    #expect(try await waitForCache(readyID))
+    #expect(try await waitForCache(missingID))
+
+    thumbnails.setSharing(true)
+    let clearedForSharing = !thumbnails.hasCachedImages && thumbnails.request(readyID) == nil
+    #expect(clearedForSharing)
+    thumbnails.setSharing(false)
+    try await model.setSecret(missingID, true)
+    let clearedForSecret = thumbnails.cached(missingID) == nil
+    #expect(clearedForSecret)
+    try await model.setSecret(missingID, false)
+    #expect(try await waitForCache(missingID))
+    try await model.clearUnpinned()
+    #expect(!thumbnails.hasCachedImages)
+    await model.finishForTermination()
+}

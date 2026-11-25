@@ -452,6 +452,11 @@ The floating panel opens at 720 × 600 pt by default and resizes from every edge
 
 - **List column** (8 pt inset): a 32 pt search field focused on open, an 8 pt gap, a 24 pt five-way segmented filter (All / Text / Images / Files / Secrets), an 8 pt gap, then the scrolling rows: Pinned section first, then History. Section headers are 24 pt and appear only when their section has visible rows.
 - **Rows** are 24 pt in Pinned and 28 pt in History, with 8 pt horizontal padding and 8 pt gaps. Each row shows a 16 pt app icon, an optional semibold label, content truncated with an ellipsis, and a relative time at the trailing edge. Every row shows the app icon and relative time; the full app name and size appear only in the preview header.
+- **Image rows** (2026-11-25, newer than the mocks) put a thumbnail where other rows have text, then the pixel size (`640 × 480`) in body type. A label, if set, comes first.
+  - **Slot:** fixed, so the pixel size always starts on the same edge. It is 36 × 22 pt in History and 30 × 18 pt in Pinned.
+  - **Picture:** aspect-fit and centred in the slot, with 3 pt corners and a 1 pt hairline at 12 % black (12 % white in Dark Mode), so white images keep an edge. It isn't tinted on the selected row.
+  - **Placeholder:** in share mode, and while no thumbnail exists, the slot is a `line` fill with the same corners.
+  - **Secret images** keep the row frost and show no slot.
 - **Preview column**: a 40 pt header line (`app · time · size`, secondary type, 16 pt sides) over content with 16 pt padding, so content starts on the same edge as the header.
 - **Footer**: 32 pt, 16 pt sides and 16 pt gaps, key hints with the key in ink semibold and the action in muted.
 - **Share strip**: 28 pt amber, 16 pt sides, full width across the top of the panel, stating what is hidden with counts on the left and the toggle shortcut on the right.

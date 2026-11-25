@@ -104,6 +104,7 @@ Makefile             # build, app, run, test, install, uninstall, release
 | label | **yes** | |
 | preview, searchText | **yes** | decrypted into RAM index at launch |
 | representations (type → bytes or blob ref) | **yes** | type and bytes sealed separately; a blob's file name is a keyed hash of item id + ordinal, so it reveals nothing about content |
+| thumbnail | **yes** | image items that aren't secret only: a PNG of at most 72 × 44 px for the list row (§8, decided 2026-11-25). Not part of the RAM index; loaded for rows on screen |
 
 ---
 
@@ -176,7 +177,7 @@ Makefile             # build, app, run, test, install, uninstall, release
 
 ### Layer 2 — share mode (⌃⇧⌘C)
 - Drawn by Clipnoir itself, so it works regardless of OS capture behavior.
-- When on: all text previews become dots, images are blurred, the preview pane is hidden. Labels, metadata (app, time, kind) and search keep working. **⌘Y** peeks one item (Touch ID for secrets).
+- When on: all text previews become dots, images are blurred, row thumbnails become a neutral placeholder (§8), the preview pane is hidden. Labels, metadata (app, time, kind) and search keep working. **⌘Y** peeks one item (Touch ID for secrets).
 - State persists across relaunch. Menu bar icon turns amber (`share-amber` #F2A23A, see §10).
 - README tip: share a single window instead of the whole screen.
 
@@ -187,6 +188,19 @@ Makefile             # build, app, run, test, install, uninstall, release
 - Floating **non-activating `NSPanel`** (target app stays frontmost so paste lands there), two panes:
   - **Left:** list — Pinned section on top, then history (most recent first). Pinned rows are **24 pt** and History rows **28 pt**, so more fit (decided 2026-11-23; before, all rows were 32 pt).
   - **Right:** preview of the selected item (text, image, file info; masked for secrets/share mode).
+- **Image rows show a thumbnail (decided 2026-11-25).** In daily use, "Image 640 × 480" didn't say which image it was without selecting it.
+  - **In the row:**
+    - The thumbnail takes the place of the word "Image", in a fixed slot: 36 × 22 pt in History, 30 × 18 pt in Pinned. It is aspect-fit and centred, and the pixel size follows it.
+    - A label, if set, comes first, as on other rows.
+    - VoiceOver still reads "Image, 640 by 480".
+  - **Stored, not computed on open:**
+    - Clipnoir makes a PNG of at most 72 × 44 px when it captures the image. It is encrypted like the rest of the item (§4).
+    - The panel loads thumbnails only for rows on screen, off the main thread, and keeps a small cache. The RAM index stays light, and the §13 targets still apply.
+  - **Images already in the history** get a thumbnail once, in the background after launch, newest first.
+  - **Secrets never get one.**
+    - A secret image row stays frosted.
+    - Marking an image secret deletes its thumbnail. Unmarking it makes a new one.
+  - **The slot shows a neutral placeholder instead** in share mode (§7), and whenever no thumbnail exists yet or one couldn't be made.
 - **Size (decided 2026-11-23):** the user can resize the panel by dragging its edges, and the size is remembered across launches. Default **720 × 600**, minimum **720 × 460**, at most the visible area of the screen it opens on. The left column keeps its width; extra width goes to the preview. If the remembered size doesn't fit a smaller screen, that open is clamped to the screen and the remembered size stays.
 - Opens at the **mouse cursor** by default (kept fully on-screen); option: center of screen.
 - Search field is focused on open; typing filters immediately (substring, case-insensitive, works with Thai). Matches against preview/search text, labels and app names.
@@ -485,6 +499,7 @@ For screenshots with `--data-dir <fixture-path>`, pass `--capture-visible` to ma
 - Leaks view / audit log of where secrets were pasted.
 - Homebrew tap once notarized.
 - Export / import pins (password-protected file) for moving to a new Mac.
+- **Images grid:** the Images filter shows a grid of large thumbnails, with arrow-key navigation (user, 2026-11-25, after the row thumbnails in §8).
 
 ---
 
