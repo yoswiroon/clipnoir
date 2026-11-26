@@ -530,7 +530,9 @@ For screenshots with `--data-dir <fixture-path>`, pass `--capture-visible` to ma
 
      So updates do prompt, though not every time for a reason still unknown. Today a user updating meets three steps: Move to Trash / Open Anyway, Touch ID, and the Keychain password.
 4. **`sharingType = .none` reliability** varies by macOS version → automated test each release; share mode is the guaranteed fallback.
-5. **Name:** USPTO clear, GitHub/Homebrew/`.com`/`.app` free as of 2026-11-15; EUIPO/WIPO/Thai DIP must be checked manually before going public.
+5. **Name: clear (2026-11-26).** USPTO clear and GitHub/Homebrew/`.com`/`.app` free as of 2026-11-15.
+   - **WIPO Global Brand Database (2026-11-26):** no "CLIPNOIR" or marks containing it. Among live fuzzy matches in classes 9 and 42, the closest are CLIPNOW (Sharp, JP, class 9) and clipnow (DE, class 42, pending), which differ in meaning and sound.
+   - **TMview (EUIPO and national offices) and the Thai DIP:** the user searched them by hand on 2026-11-26 and found nothing. This is not legal clearance.
 6. ~~Repo owner / bundle id~~ — **decided 2026-11-15:** stay on the personal account (`github.com/yoswiroon/clipnoir`, `io.github.yoswiroon.clipnoir`); no organization. Commits use the GitHub noreply address, and no personal email appears anywhere in the repo.
 
 ---
