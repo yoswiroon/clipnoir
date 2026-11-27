@@ -612,7 +612,7 @@ The menu and Settings Version button open the same standalone alert. Opening it 
 | Element | English | Thai |
 |---|---|---|
 | Offer title | Clipnoir &lt;version&gt; is available | Clipnoir รุ่น &lt;version&gt; พร้อมให้อัปเดต |
-| Offer message | You have &lt;current&gt;. Clipnoir will quit, install the update and open again. macOS may ask for your login password once; choose Always Allow. | ตอนนี้คุณใช้รุ่น &lt;current&gt; อยู่ Clipnoir จะปิดเพื่อติดตั้งอัปเดตแล้วเปิดอีกครั้ง macOS อาจขอรหัสผ่านเข้าสู่ระบบหนึ่งครั้ง ให้เลือกอนุญาตเสมอ |
+| Offer message | You have &lt;current&gt;. Clipnoir will quit, install the update and open again. Then macOS will ask for your login password once; choose Always Allow. | ตอนนี้คุณใช้รุ่น &lt;current&gt; อยู่ Clipnoir จะปิดเพื่อติดตั้งอัปเดตแล้วเปิดอีกครั้ง จากนั้น macOS จะขอรหัสผ่านเข้าสู่ระบบหนึ่งครั้ง ให้เลือกอนุญาตเสมอ |
 | Offer buttons | Not Now · Release Notes · Install and Relaunch | ไว้ภายหลัง · บันทึกประจำรุ่น · ติดตั้งแล้วเปิดอีกครั้ง |
 | Download status | Downloading… · Downloading… &lt;received&gt; of &lt;total&gt; · Downloading… &lt;received&gt; | กำลังดาวน์โหลด… · กำลังดาวน์โหลด… &lt;received&gt; จาก &lt;total&gt; · กำลังดาวน์โหลด… &lt;received&gt; |
 | Download button | Cancel | ยกเลิก |

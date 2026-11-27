@@ -63,7 +63,9 @@ shasum -a 256 ~/Downloads/Clipnoir-<version>.dmg
 2. **When an update is found,** the menu shows **Update Available**, and Settings › General shows an **Update to …** button. Choose either one, then **Install and Relaunch**.
 3. **Clipnoir installs it.** It downloads the update, checks that it's signed by the same developer, replaces itself and opens again.
 
-After an update, macOS may ask for your login password so that Clipnoir can use its key in the Keychain. Enter it and choose **Always Allow**. This happens because Clipnoir isn't notarized, so macOS treats each new version as a new app.
+After each update, macOS asks once for your login password so that Clipnoir can use its key in the Keychain. Enter it and choose **Always Allow**. It won't ask again until the next update.
+
+This happens because Clipnoir isn't signed with a paid Apple Developer ID. Without one, the Keychain ties **Always Allow** to one exact build. Your history, pins and Accessibility permission carry over without asking.
 
 ## Using Clipnoir
 

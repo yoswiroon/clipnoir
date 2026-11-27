@@ -316,7 +316,7 @@ Opening Settings, from the menu or with ⌘, in the panel, always brings the win
 - **In-app update (decided 2026-11-23, M5-1).** The user asks first; nothing installs on its own.
   - **Why:** a DMG downloaded in a browser is quarantined, so every manual update meets Gatekeeper's "Not Opened / Move to Trash" dialog and Open Anyway in System Settings. A file the app downloads itself is not quarantined, and Gatekeeper does not block it. Claude tested a prototype on the real machine (0.0.5 → 0.0.7): no Gatekeeper dialog, only the Keychain prompt (§17 item 3).
   - **Update alert:** the app icon, then the title "Clipnoir <version> is available".
-    - The message: "You have <current>. Clipnoir will quit, install the update and open again. macOS may ask for your login password once; choose Always Allow."
+    - The message: "You have <current>. Clipnoir will quit, install the update and open again. Then macOS will ask for your login password once; choose Always Allow." (It said "may ask" until the second-account test, §17 item 3.)
     - The buttons: **Install and Relaunch** (default), **Release Notes** (opens the release page), **Not Now** (Esc).
     - While it downloads, the alert shows progress and a Cancel button.
   - **What the app checks before replacing anything:**
@@ -336,6 +336,7 @@ Opening Settings, from the menu or with ⌘, in the panel, always brings the win
     - A same-signer DMG installed and relaunched, both in a scratch folder and in `/Applications`. In `/Applications` the app was started by Launch Services, so it was its own responsible process, and App Management did not block the swap.
     - An ad-hoc-signed DMG was refused with the signature message and left nothing behind.
     - **2026-11-26:** a DMG made by the release script (§14) updated a 0.0.1 fixture copy to 0.0.2 (build 39) the same way. The relaunched copy had a valid signature.
+    - **2026-11-26:** run from a read-only folder, Install and Relaunch showed "Couldn't install the update" with the folder reason, plus Download Page and Close. The app kept running, and the bundle was unchanged.
 - **First run:** a small window in three steps (mock: `design/mocks/first-run.html`):
   1. **Welcome:** what Clipnoir does, where its menu bar icon is, ⇧⌘C.
   2. **Accessibility:** why it is needed and its honest scope (only to press ⌘V; it does not read the screen or keystrokes). "Open System Settings" goes to the right pane, and the status flips to granted by itself (poll `AXIsProcessTrusted`). "Not Now" skips to copy-only. If the switch is on but the app is still not trusted, show the fix: remove Clipnoir with − and turn it on again (§18).
@@ -438,7 +439,11 @@ Use `--warm-opens`, `--idle-opens`, `--idle-seconds` and `--launches` to change 
 - README install paths:
   1. Download the DMG → drag Clipnoir to Applications → first launch. macOS shows "“Clipnoir” Not Opened" with **Done** and **Move to Trash**; go to System Settings → Privacy & Security → **Open Anyway**. This is needed once. An update installed from inside the app (§12) skips it; a DMG downloaded again by hand meets it again.
   2. Build from source: `make install` (no Gatekeeper prompt). No certificate needed: without one the build is ad-hoc signed and works, but macOS forgets the Accessibility grant after every rebuild. Contributors who rebuild often can run `scripts/signing-cert.sh create` to make **their own** identity (it never needs to match the release one).
-- Users who download a release need **no certificate**: the app carries the maintainer's signature. TCC and the Keychain should recognise updates through the designated requirement (`identifier … and certificate leaf = H"…"`), which compares the certificate hash and does not need the user to trust it. Verify this from a second macOS user account before v1.0.
+- Users who download a release need **no certificate**: the app carries the maintainer's signature. TCC recognises updates through the designated requirement (`identifier … and certificate leaf = H"…"`), which compares the certificate hash and does not need the user to trust it.
+  - **Verified from a second macOS user account on 2026-11-27** (Standard account, builds 0.0.2 → 0.0.3 → 0.0.4 replaced in place):
+    - Accessibility, history and pins carried over.
+    - Neither first run nor History Unavailable appeared.
+    - The Keychain asked once per update (§17 item 3).
 - README troubleshooting: if auto-paste stops working after switching between a self-built copy and a release (different signatures), macOS keeps the old Accessibility entry and turning it on again doesn't help. Remove Clipnoir from the list with **−** and grant again.
 - **Homebrew tap: deferred** until the app is notarized (Homebrew 5 requires signed + notarized casks and removed `--no-quarantine`).
 - Repo is **private until v1.0.0**, then public.
@@ -517,18 +522,23 @@ For screenshots with `--data-dir <fixture-path>`, pass `--capture-visible` to ma
      - accept one prompt per update and document it;
      - store the SE key blob outside the Keychain;
      - get a Developer ID (Team ID partition).
-   - Still to check before v1.0: the same from a second macOS user account (§14).
+   - Checked from a second macOS user account on 2026-11-27 (below, and §14).
    - **Simulated download update, 2026-11-23:** the user's daily app went from 0.0.1 to a 0.0.2 copy. The copy had a new cdhash (`7fcf…` → `51ba…`) and the same certificate leaf, and came in a quarantined zip.
      - Gatekeeper showed "Not Opened" with Move to Trash; Open Anyway worked.
      - **No Keychain prompt appeared.**
      - Accessibility, history and pins were kept, and first run did not show.
 
-     This contradicts the 2026-11-19 finding, and the cause is not yet known. Re-check it from the second user account before choosing among the options above.
+     This contradicts the 2026-11-19 finding, and the cause is not yet known. It was re-checked from a second user account on 2026-11-27 (below).
    - **Second simulated update, 2026-11-23:** 0.0.2 → 0.0.4 (cdhash `dd13…`), from an unsigned DMG.
      - Gatekeeper showed "Not Opened" again; Open Anyway needed Touch ID.
      - **This time a Keychain prompt appeared after launch,** and it took the login password only.
 
      So updates do prompt, though not every time for a reason still unknown. Today a user updating meets three steps: Move to Trash / Open Anyway, Touch ID, and the Keychain password.
+   - **Second account, 2026-11-27 (settles it):** a fresh Standard account installed 0.0.2, then 0.0.3 and 0.0.4. Each build had a new cdhash and the same certificate, and was replaced in place without quarantine, as the in-app update does.
+     - The first install didn't prompt.
+     - **Each update prompted once for the login password, even after Always Allow on the previous one.** This matches the cdhash partition explanation above. The 2026-11-23 run without a prompt remains unexplained and is treated as the exception.
+     - Accessibility, history and pins carried over.
+   - **Decision confirmed (user, 2026-11-27):** accept one prompt per update and say so plainly. The README says "after each update", and the update alert says "will ask". A Developer ID stays the way to remove it later (§14).
 4. **`sharingType = .none` reliability** varies by macOS version → automated test each release; share mode is the guaranteed fallback.
 5. **Name: clear (2026-11-26).** USPTO clear and GitHub/Homebrew/`.com`/`.app` free as of 2026-11-15.
    - **WIPO Global Brand Database (2026-11-26):** no "CLIPNOIR" or marks containing it. Among live fuzzy matches in classes 9 and 42, the closest are CLIPNOW (Sharp, JP, class 9) and clipnow (DE, class 42, pending), which differ in meaning and sound.

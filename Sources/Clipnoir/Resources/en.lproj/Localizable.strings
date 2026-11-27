@@ -364,7 +364,7 @@
 /* Open the available release */
 "Update to %@…" = "Update to %@…";
 "Clipnoir %@ is available" = "Clipnoir %@ is available";
-"You have %@. Clipnoir will quit, install the update and open again. macOS may ask for your login password once; choose Always Allow." = "You have %@. Clipnoir will quit, install the update and open again. macOS may ask for your login password once; choose Always Allow.";
+"You have %@. Clipnoir will quit, install the update and open again. Then macOS will ask for your login password once; choose Always Allow." = "You have %@. Clipnoir will quit, install the update and open again. Then macOS will ask for your login password once; choose Always Allow.";
 "Install and Relaunch" = "Install and Relaunch";
 "Release Notes" = "Release Notes";
 "Downloading…" = "Downloading…";

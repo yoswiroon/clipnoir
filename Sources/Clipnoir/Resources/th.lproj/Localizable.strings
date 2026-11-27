@@ -378,7 +378,7 @@
 /* Open the available release */
 "Update to %@…" = "อัปเดตเป็นรุ่น %@…";
 "Clipnoir %@ is available" = "Clipnoir รุ่น %@ พร้อมให้อัปเดต";
-"You have %@. Clipnoir will quit, install the update and open again. macOS may ask for your login password once; choose Always Allow." = "ตอนนี้คุณใช้รุ่น %@ อยู่ Clipnoir จะปิดเพื่อติดตั้งอัปเดตแล้วเปิดอีกครั้ง macOS อาจขอรหัสผ่านเข้าสู่ระบบหนึ่งครั้ง ให้เลือกอนุญาตเสมอ";
+"You have %@. Clipnoir will quit, install the update and open again. Then macOS will ask for your login password once; choose Always Allow." = "ตอนนี้คุณใช้รุ่น %@ อยู่ Clipnoir จะปิดเพื่อติดตั้งอัปเดตแล้วเปิดอีกครั้ง จากนั้น macOS จะขอรหัสผ่านเข้าสู่ระบบหนึ่งครั้ง ให้เลือกอนุญาตเสมอ";
 "Install and Relaunch" = "ติดตั้งแล้วเปิดอีกครั้ง";
 "Release Notes" = "บันทึกประจำรุ่น";
 "Downloading…" = "กำลังดาวน์โหลด…";

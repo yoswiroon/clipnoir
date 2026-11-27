@@ -23,7 +23,7 @@ final class UpdateAlert {
             return
         }
         let alert = HistoryAlertPanel(title: title(release),
-            message: L10n.text("You have \(target.version). Clipnoir will quit, install the update and open again. macOS may ask for your login password once; choose Always Allow.",
+            message: L10n.text("You have \(target.version). Clipnoir will quit, install the update and open again. Then macOS will ask for your login password once; choose Always Allow.",
                                comment: "Update consent and the Keychain prompt after relaunch"),
             actions: [
                 .init(choice: .cancel, title: L10n.text("Not Now", comment: "Dismiss the update offer")),
