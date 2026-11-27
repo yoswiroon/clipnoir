@@ -435,7 +435,7 @@ Use `--warm-opens`, `--idle-opens`, `--idle-seconds` and `--launches` to change 
       - a binary that isn't universal.
     - **It builds** the DMG layout with Finder, then mounts the finished image read-only and checks it the way the updater does.
     - **It writes** `dist/Clipnoir-<version>.dmg` and `dist/Clipnoir-<version>.dmg.sha256`.
-    - **It never** uses the network, creates tags, or publishes anything. The maintainer uploads the release by hand.
+    - **It never** uses the network, creates tags, or publishes anything. The maintainer uploads the release by hand, following `docs/RELEASE.md`.
 - README install paths:
   1. Download the DMG → drag Clipnoir to Applications → first launch. macOS shows "“Clipnoir” Not Opened" with **Done** and **Move to Trash**; go to System Settings → Privacy & Security → **Open Anyway**. This is needed once. An update installed from inside the app (§12) skips it; a DMG downloaded again by hand meets it again.
   2. Build from source: `make install` (no Gatekeeper prompt). No certificate needed: without one the build is ad-hoc signed and works, but macOS forgets the Accessibility grant after every rebuild. Contributors who rebuild often can run `scripts/signing-cert.sh create` to make **their own** identity (it never needs to match the release one).
@@ -449,7 +449,7 @@ Use `--warm-opens`, `--idle-opens`, `--idle-seconds` and `--launches` to change 
 - Repo is **private until v1.0.0**, then public.
 
 ### Repo files at v1.0
-`LICENSE` (MIT) · `THIRD_PARTY_NOTICES` (gitleaks) · `README.md` + `README.th.md` (GIF, benchmarks, install, tips) · `SECURITY.md` · `CONTRIBUTING.md` (no CLA — GitHub ToS D.6 inbound = outbound) · `CHANGELOG.md` (Keep a Changelog) · issue templates · GitHub Actions (build + test only).
+`LICENSE` (MIT) · `THIRD_PARTY_NOTICES` (gitleaks) · `README.md`, English only (GIF, video, benchmarks, install, tips; no Thai README, user 2026-11-27) · `SECURITY.md` · `CONTRIBUTING.md` (no CLA — GitHub ToS D.6 inbound = outbound) · `CHANGELOG.md` (Keep a Changelog) · issue templates · GitHub Actions (build + test only).
 
 ### CI (M5-3, decided 2026-11-24)
 - **What it runs:** `.github/workflows/ci.yml` runs `make test` and the release build `make app` on GitHub's `macos-26` (arm64) runner.
@@ -499,7 +499,7 @@ For screenshots with `--data-dir <fixture-path>`, pass `--capture-visible` to ma
 | **M2 — organize** | pins (section, reorder), labels, delete/clear | pins & labels usable daily |
 | **M3 — secrets & share** | secret sources & rules, masking, reveal, clipboard hygiene, expiry, layer 1 + share mode | switch hotkey to ⇧⌘C, retire Maccy |
 | **M4 — polish** | Settings, first-run window (§12), perf targets, accessibility, Thai localization, then a **polish pass** as the last step, after Thai (decided 2026-11-19). The pass covers: every state of panel, menu, alerts, Settings and first run checked against the mocks from real screenshots, in light/dark and EN/TH; Reduce Transparency, Increase Contrast and Reduce Motion; VoiceOver and keyboard-only use; the backlog items; daily-use friction the user noted; and an `impeccable` critique and audit of real screenshots | all §13 targets met; polish pass done — **done 2026-11-23** (critique 31/40 and audit 16/20; their findings fixed in M4-4c-2/-3; Ignore Next Copy, ⌥⇧-click and launch at login are left to the user's daily use). A daily-use round followed the same day (M4-5): the item actions menu and ⌥S hint, a resizable panel with denser rows, compact Settings, and Settings always coming to the front. All §13 targets still pass at the new 720 × 600 default |
-| **M5 — release** | in-app update first (M5-1, §12), then release script (DMG, §14), README EN/TH, SECURITY/CONTRIBUTING/CHANGELOG, GitHub Actions, manual trademark check (EUIPO, WIPO, Thai DIP) | v1.0.0 public |
+| **M5 — release** | in-app update first (M5-1, §12), then release script (DMG, §14), README (English only), SECURITY/CONTRIBUTING/CHANGELOG, GitHub Actions, manual trademark check (EUIPO, WIPO, Thai DIP) | v1.0.0 public |
 
 ### Later (v1.1+)
 - Leaks view / audit log of where secrets were pasted.
