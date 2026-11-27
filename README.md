@@ -129,6 +129,7 @@ A secret's text is never shown in the list and never searched; search finds secr
 
 - **Share one window, not the whole screen,** when you can.
 - **Clipnoir's windows are left out of screen capture.** Apple doesn't guarantee this, so each release is tested on the current macOS, and the result goes in the release notes.
+- **The Touch ID prompt does show up in a share.** macOS draws it, so Clipnoir can't hide it. It only says that Clipnoir wants to reveal or paste a secret, never which one or what it says.
 - **Mirrored displays, AirPlay and projectors** show your real screen, so capture hiding can't help there. Turn on **share mode** before you present.
 
 ## Language

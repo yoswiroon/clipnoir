@@ -36,6 +36,7 @@ Only the latest release gets security fixes. Update from inside Clipnoir (see th
 - **Malware running as your user.** On macOS, every app you run can read the clipboard. Anything you copy is readable by such an app the moment you copy it, before Clipnoir masks it.
 - **Mirrored displays, AirPlay mirroring and projectors.** They show your real screen, so capture hiding doesn't apply. Turn on share mode (⌃⇧⌘C) before you present.
 - **Changes in macOS.** Apple doesn't guarantee that windows stay out of capture, and a macOS update may change it. Each release notes the result of the capture test on the current macOS. Capture apps can still see that a Clipnoir window exists, with its size and title.
+- **The Touch ID prompt.** macOS draws it, so it appears in screen shares and recordings. It says only that Clipnoir wants to reveal or paste a secret, never which one or its content.
 - **Someone at your unlocked Mac.** They can open the panel, see items that aren't secrets and paste secrets. To require Touch ID for pasting a secret, turn on **Require Touch ID to paste secrets** in Settings › Privacy.
 - **Secrets Clipnoir doesn't recognise.** Pattern detection is built to avoid false alarms, so it covers known formats only. It doesn't detect card numbers, ID numbers or passwords you type yourself. Mark those with ⌥S. Until then they show as normal items.
 - **A revealed secret.** While a secret is revealed, anyone who can see your screen, or a camera pointed at it, can read it.

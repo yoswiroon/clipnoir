@@ -173,6 +173,8 @@ Makefile             # build, app, run, test, install, uninstall, release
   - Window titles **never contain clipboard content**. The panel and alerts are titled "Clipnoir". The Settings window shows its fixed tab name (General, Privacy, History & Data, §11).
   - `scripts/capture-test.sh` checks captured pixels automatically (M0: pass on macOS 26.6.2, §18); re-run after every macOS update and record the result in release notes.
   - Manual check in Zoom, Google Meet and Microsoft Teams before each release.
+    - **Microsoft Teams, 2026-11-27 (macOS 26.6.2), whole-screen share:** viewers saw none of Clipnoir's windows. `capture-test.sh` passed the same day.
+    - **The system Touch ID prompt is visible in a share.** macOS draws it, not Clipnoir, so it can't be excluded. Its reason text is only "reveal a secret" or "paste a secret", never a label or content. Keep it that way. The README and SECURITY.md say so.
 - Does **not** help with mirrored displays / AirPlay mirroring / projectors (the window is drawn on a real display) — that's what layer 2 is for.
 
 ### Layer 2 — share mode (⌃⇧⌘C)
@@ -483,7 +485,15 @@ SemVer. `0.x` during development, `1.0.0` at public launch.
 
 - **Unit tests (Swift Testing)** in `ClipnoirCoreTests`: classifier rules (positive + negative fixtures), crypto round-trip and tamper detection, store CRUD, pruning/caps, dedupe, pin ordering, expiry, search (including Thai).
 - **Scripts:** `perf.sh` (footprint + timings), `capture-test.sh` (pixel check of screen capture).
-- **Manual release checklist:** Zoom/Meet/Teams capture, paste into password fields, Thai layout shortcuts, VoiceOver pass, fresh install + update path (permissions persist).
+- **Manual release checklist:** Zoom/Meet/Teams capture, paste into password fields, Thai layout shortcuts, VoiceOver pass, fresh install + update path (permissions persist). `docs/RELEASE.md` is the full runbook.
+  - **Pre-1.0 run, 2026-11-27 (macOS 26.6.2), all pass:**
+    - `capture-test.sh`.
+    - Teams whole-screen share. Zoom and Meet were skipped because the user doesn't use them.
+    - Share mode, checked by Claude in fixtures: masking, the 5 s ⌘Y peek, and metadata-only accessibility text.
+    - Every panel shortcut with the Thai layout active, including a Thai label and a Thai search.
+    - The accessibility text VoiceOver reads, plus Settings ⌘1–3 and ⌘W, and the menu bar item's label.
+    - Checked by the user: paste into a Safari password field (Return and ⌘1), the clipboard restored after pasting a secret, listening with VoiceOver, Ignore Next Copy and ⌥⇧-click, and launch at login.
+    - Fresh install and update: §12, and §14's second-account test.
 
 For screenshots with `--data-dir <fixture-path>`, pass `--capture-visible` to make every fixture window capturable, including sheets. Use `--simulate-reduce-transparency`, `--simulate-increase-contrast` and `--simulate-reduce-motion` individually or together to turn on Clipnoir’s accessibility treatments. Simulated Reduce Transparency uses solid surfaces for the panel and first-run title bar. The native Settings toolbar and system menus still use macOS’s own material settings. Use `--fake-update 9.9.9` to show a release in the menu and Settings without a network request. Add `--fake-update-dmg <path>` (fixture only) to exercise Install and Relaunch with a local DMG: Clipnoir runs the same mount, signature check, staging, swap and relaunch, and relaunches with the same fixture arguments.
 
