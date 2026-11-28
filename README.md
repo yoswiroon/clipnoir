@@ -10,7 +10,23 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/yoswiroon/clipnoir/releases/latest"><img src="https://img.shields.io/badge/download-latest-30363e?style=flat-square&labelColor=1c1e22" alt="Download the latest release"></a>
+  <img src="https://img.shields.io/badge/macOS-26%2B-30363e?style=flat-square&labelColor=1c1e22" alt="macOS 26 or later">
+  <img src="https://img.shields.io/badge/Mac-Apple%20silicon%20%26%20Intel-30363e?style=flat-square&labelColor=1c1e22" alt="Runs on Apple silicon and Intel Macs">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-30363e?style=flat-square&labelColor=1c1e22" alt="MIT license"></a>
+</p>
+
+<p align="center">
   <img src="docs/media/clipnoir.gif" width="960" alt="Animation of a screen share, split in two. On your screen, Clipnoir's panel finds a saved password shown as dots and 20 characters, and Return pastes it into a sign-in form. On the side your viewers see, the panel never appears; only the filled password field does.">
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#updating">Updating</a> ·
+  <a href="#using-clipnoir">Using Clipnoir</a> ·
+  <a href="#privacy">Privacy</a> ·
+  <a href="#troubleshooting">Troubleshooting</a> ·
+  <a href="#build-from-source">Build from source</a>
 </p>
 
 ## What it does
