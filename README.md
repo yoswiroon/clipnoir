@@ -22,6 +22,10 @@
 - **Stays local and quiet.** No account, no analytics, no logs of your content. Clipnoir only goes online when you allow it to check for updates, or when you choose to install one.
 - **Stays fast and light.** A native AppKit app with no third-party code. It targets a panel that appears within 50 ms and less than 40 MB of memory with 500 items.
 
+A one-minute film shows Clipnoir in a screen share. It is an animation with sample data.
+
+https://github.com/user-attachments/assets/cdfdb8b3-8122-4776-b007-07c0b38549bb
+
 ## Requirements
 
 - macOS 26 (Tahoe) or later.
