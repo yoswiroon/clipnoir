@@ -66,7 +66,7 @@ Use made-up text and made-up secrets only.
 - [ ] **Update the daily install** with the in-app update, so that it stays on the release build.
 
 ## First public release (once)
-1. Take the two Gatekeeper screenshots for the README. The GIF and the one-minute film are done; their source is the Remotion project in `../clipnoir-media`, outside this repository.
+1. README media is done: the GIF, the one-minute film and the two Gatekeeper screenshots (macOS 26.6.2, 2026-11-28). The GIF and film come from the Remotion project in `../clipnoir-media`, outside this repository. Retake the screenshots if a macOS update changes the "Not Opened" alert or the Security section of Privacy & Security.
 2. Make the repository public. Then:
    - turn on **Private vulnerability reporting** in Settings › Security, which `SECURITY.md` relies on;
    - open the README in a private browser window and check that the GIF and the film play. The film is a GitHub attachment uploaded while the repository was private.

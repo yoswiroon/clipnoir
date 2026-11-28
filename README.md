@@ -57,8 +57,9 @@ https://github.com/user-attachments/assets/cdfdb8b3-8122-4776-b007-07c0b38549bb
    2. Scroll down to **Security**, where it says Clipnoir was blocked, and click **Open Anyway**.
    3. Confirm with Touch ID or your password, then click **Open**.
 
-   <!-- TODO(media): screenshot of the "Not Opened" alert. -->
-   <!-- TODO(media): screenshot of Privacy & Security with Open Anyway. -->
+   <img src="docs/media/gatekeeper-not-opened.png" width="260" alt="The macOS alert “Clipnoir” Not Opened. It says Apple could not verify “Clipnoir” is free of malware, and has Move to Trash and Done buttons.">
+
+   <img src="docs/media/gatekeeper-open-anyway.png" width="480" alt="The Security section of System Settings › Privacy & Security. It says “Clipnoir” was blocked to protect your Mac, next to an Open Anyway button.">
 
    You only do this once. Updates installed from inside Clipnoir skip it (see [Updating](#updating)).
 
