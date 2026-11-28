@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/macOS-26%2B-30363e?style=flat-square&labelColor=1c1e22" alt="macOS 26 or later">
   <img src="https://img.shields.io/badge/Mac-Apple%20silicon%20%26%20Intel-30363e?style=flat-square&labelColor=1c1e22" alt="Runs on Apple silicon and Intel Macs">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-30363e?style=flat-square&labelColor=1c1e22" alt="MIT license"></a>
-  <a href="https://github.com/sponsors/yoswiroon"><img src="https://img.shields.io/badge/sponsor-GitHub%20Sponsors-30363e?style=flat-square&labelColor=1c1e22" alt="Sponsor on GitHub"></a>
+  <a href="https://github.com/sponsors/yoswiroon"><img src="https://img.shields.io/badge/sponsor-GitHub%20Sponsors-30363e?style=flat-square&labelColor=1c1e22&logo=githubsponsors&logoColor=ea4aaa" alt="Sponsor on GitHub"></a>
 </p>
 
 <p align="center">
@@ -229,7 +229,9 @@ make test      # runs the tests
 
 ## Support
 
-Clipnoir is free. If it's useful to you, you can [sponsor its development on GitHub](https://github.com/sponsors/yoswiroon).
+Clipnoir is free. If it's useful to you, you can sponsor its development on GitHub.
+
+<a href="https://github.com/sponsors/yoswiroon"><img src="https://img.shields.io/badge/Sponsor%20Clipnoir-30363e?style=for-the-badge&logo=githubsponsors&logoColor=ea4aaa" alt="Sponsor Clipnoir on GitHub"></a>
 
 ## License
 
