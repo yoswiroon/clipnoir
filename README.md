@@ -10,7 +10,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/yoswiroon/clipnoir/releases/latest/download/Clipnoir.dmg"><img src="https://img.shields.io/badge/download-latest-30363e?style=flat-square&labelColor=1c1e22" alt="Download the latest Clipnoir.dmg"></a>
+  <a href="https://github.com/yoswiroon/clipnoir/releases/latest/download/Clipnoir.dmg"><img src="https://img.shields.io/badge/Download_for_macOS-0068d9?style=for-the-badge" alt="Download Clipnoir for macOS"></a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/macOS-26%2B-30363e?style=flat-square&labelColor=1c1e22" alt="macOS 26 or later">
   <img src="https://img.shields.io/badge/Mac-Apple%20silicon%20%26%20Intel-30363e?style=flat-square&labelColor=1c1e22" alt="Runs on Apple silicon and Intel Macs">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-30363e?style=flat-square&labelColor=1c1e22" alt="MIT license"></a>
