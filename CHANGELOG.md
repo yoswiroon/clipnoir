@@ -4,6 +4,8 @@ All notable changes to Clipnoir are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-28
+
 The first public release.
 
 ### Added
@@ -41,4 +43,5 @@ The first public release.
 - **Languages:** English and Thai, following the macOS language.
 - **Universal build** for Apple silicon and Intel, on macOS 26 or later.
 
-[Unreleased]: https://github.com/yoswiroon/clipnoir/commits/main
+[Unreleased]: https://github.com/yoswiroon/clipnoir/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/yoswiroon/clipnoir/releases/tag/v1.0.0
