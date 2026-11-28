@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/clipnoir.gif" width="960" alt="Animation of a screen share, split in two. On your screen, Clipnoir's panel finds a saved password shown as dots and 20 characters, and Return pastes it into a sign-in form. On the side your viewers see, the panel never appears; only the filled password field does.">
+  <img src="docs/media/clipnoir.gif" width="960" alt="Animation of a screen share, split in two by a sliding divider. On your screen, Clipnoir's panel shows a saved password as dots and 20 characters. As the divider slides across the open panel, the panel is missing from the side your viewers see. Return pastes the password, and the viewers see only the filled password field.">
 </p>
 
 <p align="center">
