@@ -67,8 +67,14 @@ Use made-up text and made-up secrets only.
 
 ## First public release (once)
 1. README media is done: the GIF, the one-minute film and the two Gatekeeper screenshots (macOS 26.6.2, 2026-11-28). The GIF and film come from the Remotion project in `../clipnoir-media`, outside this repository. Retake the screenshots if a macOS update changes the "Not Opened" alert or the Security section of Privacy & Security.
-2. Make the repository public. Then:
-   - turn on **Private vulnerability reporting** in Settings › Security, which `SECURITY.md` relies on;
-   - open the README in a private browser window and check that the GIF and the film play. The film is a GitHub attachment uploaded while the repository was private.
-3. Release 1.0.0.
-4. Release a small 1.0.1 and update a 1.0.0 copy through GitHub before announcing. A private repository's releases are invisible to the anonymous update check, so this is the first time that path can run.
+2. Release 1.0.0 (sections 1–2) while the repository is still private, so the README's download link works for the first visitors.
+3. Do a clean install on the maintainer's Mac:
+   - run `make uninstall` (history and pins are lost);
+   - download the DMG from the release page in a browser signed in to GitHub;
+   - follow the README's Install steps exactly, and check the "Not Opened" alert against `docs/media/gatekeeper-not-opened.png`.
+4. Add the repository topics.
+5. Make the repository public. Then:
+   - turn on **Private vulnerability reporting** in Settings › Security right away. `SECURITY.md` and the issue form's "Report a security problem" link rely on it;
+   - open the README in a private browser window. Check that the GIF and the film play, and that the download link opens the release. The film is a GitHub attachment uploaded while the repository was private.
+6. Release a small 1.0.1 and update the 1.0.0 install through GitHub before announcing. The anonymous update check can't see a private repository's releases, so this is the first time that path can run.
+7. Add Clipnoir to Featured work on the Sponsors profile, then announce.
