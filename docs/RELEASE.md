@@ -15,7 +15,7 @@ This is the maintainer's runbook. Release builds are made only on the maintainer
 ### By hand (SPEC §15)
 Use made-up text and made-up secrets only.
 
-- [ ] **Screen sharing.** In Zoom, Google Meet and Microsoft Teams, share the whole screen to a second device or a recording.
+- [ ] **Screen sharing.** In Microsoft Teams, share the whole screen to a second device or a recording. Zoom and Google Meet are optional (SPEC §7); name the apps you tested in the release notes.
   - Open the panel (⇧⌘C) and reveal a test secret (⌘Y).
   - Open Settings and the menu.
   - The viewer must see none of Clipnoir's windows.
