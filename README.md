@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/badge/macOS-26%2B-30363e?style=flat-square&labelColor=1c1e22" alt="macOS 26 or later">
   <img src="https://img.shields.io/badge/Mac-Apple%20silicon%20%26%20Intel-30363e?style=flat-square&labelColor=1c1e22" alt="Runs on Apple silicon and Intel Macs">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-30363e?style=flat-square&labelColor=1c1e22" alt="MIT license"></a>
+  <a href="https://github.com/sponsors/yoswiroon"><img src="https://img.shields.io/badge/sponsor-GitHub%20Sponsors-30363e?style=flat-square&labelColor=1c1e22" alt="Sponsor on GitHub"></a>
 </p>
 
 <p align="center">
@@ -224,6 +225,10 @@ make test      # runs the tests
 
 - **Bugs and ideas:** open an [issue](https://github.com/yoswiroon/clipnoir/issues). See [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Security problems:** report them privately. See [SECURITY.md](SECURITY.md), which also lists what Clipnoir does not protect against.
+
+## Support
+
+Clipnoir is free. If it's useful to you, you can [sponsor its development on GitHub](https://github.com/sponsors/yoswiroon).
 
 ## License
 
