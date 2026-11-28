@@ -66,7 +66,9 @@ Use made-up text and made-up secrets only.
 - [ ] **Update the daily install** with the in-app update, so that it stays on the release build.
 
 ## First public release (once)
-1. Shoot the README media: the GIF, the video and the two Gatekeeper screenshots.
-2. Make the repository public. Then turn on **Private vulnerability reporting** in Settings › Security, which `SECURITY.md` relies on.
+1. Take the two Gatekeeper screenshots for the README. The GIF and the one-minute film are done; their source is the Remotion project in `../clipnoir-media`, outside this repository.
+2. Make the repository public. Then:
+   - turn on **Private vulnerability reporting** in Settings › Security, which `SECURITY.md` relies on;
+   - open the README in a private browser window and check that the GIF and the film play. The film is a GitHub attachment uploaded while the repository was private.
 3. Release 1.0.0.
 4. Release a small 1.0.1 and update a 1.0.0 copy through GitHub before announcing. A private repository's releases are invisible to the anonymous update check, so this is the first time that path can run.

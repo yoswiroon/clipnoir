@@ -9,7 +9,9 @@
   Free, open source, no account, no tracking.
 </p>
 
-<!-- TODO(media): demo GIF of the panel, a masked secret and share mode. Record right before going public. -->
+<p align="center">
+  <img src="docs/media/clipnoir.gif" width="960" alt="Animation of a screen share, split in two. On your screen, Clipnoir's panel finds a saved password shown as dots and 20 characters, and Return pastes it into a sign-in form. On the side your viewers see, the panel never appears; only the filled password field does.">
+</p>
 
 ## What it does
 
