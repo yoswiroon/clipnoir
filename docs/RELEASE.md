@@ -49,9 +49,13 @@ Use made-up text and made-up secrets only.
    ```
 7. **Publish.**
    ```sh
-   gh release create vX.Y.Z dist/Clipnoir-X.Y.Z.dmg --title "Clipnoir X.Y.Z" --notes-file notes.md
+   cp dist/Clipnoir-X.Y.Z.dmg "$TMPDIR/Clipnoir.dmg"
+   gh release create vX.Y.Z dist/Clipnoir-X.Y.Z.dmg "$TMPDIR/Clipnoir.dmg" --title "Clipnoir X.Y.Z" --notes-file notes.md
    ```
-   - **The asset name must be exactly `Clipnoir-X.Y.Z.dmg`.** The in-app update looks for that name, and the tag may be `vX.Y.Z` or `X.Y.Z`.
+   - **The release needs both assets.**
+     - **`Clipnoir-X.Y.Z.dmg`:** the in-app update looks for exactly this name. The tag may be `vX.Y.Z` or `X.Y.Z`.
+     - **`Clipnoir.dmg`:** the same file under a fixed name. The README's download link, `releases/latest/download/Clipnoir.dmg`, needs it, or the link breaks.
+     - Say in the notes that the two files are the same, and give one SHA-256 for both.
    - **Publish a normal release,** not a draft or a pre-release. The update check reads `/releases/latest`, which skips both.
    - **The release notes contain:**
      - the changes, from `CHANGELOG.md`;
@@ -61,6 +65,7 @@ Use made-up text and made-up secrets only.
      - a reminder that the first install needs Open Anyway, and that macOS asks once for the login password after an update (Always Allow).
 
 ## 3. After publishing
+- [ ] **Direct link.** Signed out, `https://github.com/yoswiroon/clipnoir/releases/latest/download/Clipnoir.dmg` downloads this version. Its SHA-256 matches the notes.
 - [ ] **Fresh install.** Download the DMG from the release page in a browser and compare its SHA-256. Install it, then check that **Open Anyway** opens it.
 - [ ] **In-app update.** From the previous release, use **Install and Relaunch** through the real GitHub path. History and pins carry over, and the Keychain asks once.
 - [ ] **Update the daily install** with the in-app update, so that it stays on the release build.

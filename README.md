@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/yoswiroon/clipnoir/releases/latest"><img src="https://img.shields.io/badge/download-latest-30363e?style=flat-square&labelColor=1c1e22" alt="Download the latest release"></a>
+  <a href="https://github.com/yoswiroon/clipnoir/releases/latest/download/Clipnoir.dmg"><img src="https://img.shields.io/badge/download-latest-30363e?style=flat-square&labelColor=1c1e22" alt="Download the latest Clipnoir.dmg"></a>
   <img src="https://img.shields.io/badge/macOS-26%2B-30363e?style=flat-square&labelColor=1c1e22" alt="macOS 26 or later">
   <img src="https://img.shields.io/badge/Mac-Apple%20silicon%20%26%20Intel-30363e?style=flat-square&labelColor=1c1e22" alt="Runs on Apple silicon and Intel Macs">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-30363e?style=flat-square&labelColor=1c1e22" alt="MIT license"></a>
@@ -50,7 +50,7 @@ https://github.com/user-attachments/assets/cdfdb8b3-8122-4776-b007-07c0b38549bb
 
 ## Install
 
-1. **Download.** Get `Clipnoir-<version>.dmg` from the [latest release](https://github.com/yoswiroon/clipnoir/releases/latest).
+1. **Download.** [Download Clipnoir.dmg](https://github.com/yoswiroon/clipnoir/releases/latest/download/Clipnoir.dmg), the latest version. Its release notes are on the [releases page](https://github.com/yoswiroon/clipnoir/releases/latest).
 2. **Copy.** Open the disk image and drag **Clipnoir** onto **Applications**.
 3. **Open it the first time.** Open Clipnoir from Applications. macOS shows **"Clipnoir" Not Opened**. Click **Done**, then:
    1. Open **System Settings › Privacy & Security**.
@@ -77,7 +77,7 @@ If you'd rather not trust a download, [build it from source](#build-from-source)
 To check the download, compare its SHA-256 with the one in the release notes:
 
 ```sh
-shasum -a 256 ~/Downloads/Clipnoir-<version>.dmg
+shasum -a 256 ~/Downloads/Clipnoir.dmg
 ```
 </details>
 
