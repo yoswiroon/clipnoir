@@ -192,6 +192,10 @@ Makefile             # build, app, run, test, install, uninstall, release
 - Floating **non-activating `NSPanel`** (target app stays frontmost so paste lands there), two panes:
   - **Left:** list — Pinned section on top, then history (most recent first). Pinned rows are **24 pt** and History rows **28 pt**, so more fit (decided 2026-11-23; before, all rows were 32 pt).
   - **Right:** preview of the selected item (text, image, file info; masked for secrets/share mode).
+- **Window level: status bar (`.statusBar`, 25), fixed 2026-12-08.** Levels below were measured on macOS 26.
+  - **Above** the app in use and its modal windows. Microsoft Teams shows its sign-in window at the modal-panel level (8), which covered the panel at the old `.floating` level (3), just when the user opened Clipnoir to paste a password.
+  - **Below** what must show over the panel: Emoji & Symbols (26), menus such as the item actions menu (101) and the system Touch ID prompt (1000).
+  - Clipnoir's own alerts keep their level: the panel closes when an alert takes the keyboard.
 - **Image rows show a thumbnail (decided 2026-11-25).** In daily use, "Image 640 × 480" didn't say which image it was without selecting it.
   - **In the row:**
     - The thumbnail takes the place of the word "Image", in a fixed slot: 36 × 22 pt in History, 30 × 18 pt in Pinned. It is aspect-fit and centred, and the pixel size follows it.

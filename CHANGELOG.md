@@ -4,6 +4,10 @@ All notable changes to Clipnoir are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Fixed
+
+- **The panel opens in front of other apps' sign-in windows.** Before, a window such as the Microsoft Teams sign-in prompt could cover the panel, just when you opened Clipnoir to paste a password.
+
 ## [1.0.1] - 2026-11-28
 
 No changes in the app. This release checks the in-app update from 1.0.0.

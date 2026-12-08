@@ -88,6 +88,8 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
 
     private static let pinDragType = NSPasteboard.PasteboardType("io.github.yoswiroon.clipnoir.pin-reorder")
     private static let cornerRadius: CGFloat = 16
+    // Above other apps’ modal windows (8) and below Emoji & Symbols (26), menus (101), and the Touch ID prompt (1000).
+    static let windowLevel: NSWindow.Level = .statusBar
     static let defaultSize = NSSize(width: 720, height: 600)
     private static let minimumSize = NSSize(width: 720, height: 460)
     private static let sizeKey = "clipboardPanelSize"
@@ -208,7 +210,7 @@ final class ClipboardPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate,
         super.init(contentRect: NSRect(origin: .zero, size: Self.defaultSize),
                    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         title = L10n.text("Clipnoir", comment: "Panel window title")
-        level = .floating; hidesOnDeactivate = false; isReleasedWhenClosed = false
+        level = Self.windowLevel; hidesOnDeactivate = false; isReleasedWhenClosed = false
         acceptsMouseMovedEvents = true
         isOpaque = false; backgroundColor = .clear; hasShadow = true
         SettingsDefaults.applyCaptureProtection(defaults, to: self, captureVisible: captureVisible)

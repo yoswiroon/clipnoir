@@ -32,7 +32,7 @@ final class BareBenchmarkPanel: NSPanel {
         // Match the clipboard panel's window configuration for the macOS reference.
         super.init(contentRect: initialFrame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         title = L10n.text("Clipnoir", comment: "Panel window title")
-        level = .floating
+        level = ClipboardPanel.windowLevel
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
         isOpaque = false
