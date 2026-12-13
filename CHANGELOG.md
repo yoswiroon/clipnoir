@@ -4,6 +4,8 @@ All notable changes to Clipnoir are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-14
+
 ### Fixed
 
 - **The panel opens in front of other apps' sign-in windows.** Before, a window such as the Microsoft Teams sign-in prompt could cover the panel, just when you opened Clipnoir to paste a password.
@@ -51,6 +53,7 @@ The first public release.
 - **Languages:** English and Thai, following the macOS language.
 - **Universal build** for Apple silicon and Intel, on macOS 26 or later.
 
-[Unreleased]: https://github.com/yoswiroon/clipnoir/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/yoswiroon/clipnoir/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/yoswiroon/clipnoir/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/yoswiroon/clipnoir/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/yoswiroon/clipnoir/releases/tag/v1.0.0
